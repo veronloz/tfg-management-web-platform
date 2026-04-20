@@ -43,17 +43,32 @@ export default function ProposalList() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <h1>Proposals</h1>
-        <select
-          value={mentionFilter}
-          onChange={(e) => setMentionFilter(e.target.value)}
-          style={{ padding: '8px' }}
-        >
-          <option value="">All mentions</option>
-          <option value="1">Enginyeria del Software</option>
-          <option value="2">Enginyeria de Computadors </option>
-          <option value="3">Computació</option>
-          <option value="4">Tecnologies de la Informació</option>
-        </select>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <select
+            value={mentionFilter}
+            onChange={(e) => setMentionFilter(e.target.value)}
+            style={{ padding: '8px' }}
+          >
+            <option value="">All mentions</option>
+            <option value="1">Enginyeria del Software</option>
+            <option value="2">Enginyeria de Computadors </option>
+            <option value="3">Computació</option>
+            <option value="4">Tecnologies de la Informació</option>
+          </select>
+          <Link
+            to="/proposals/new"
+            style={{
+              padding: '8px 14px',
+              backgroundColor: '#1a1a2e',
+              color: 'white',
+              borderRadius: '4px',
+              textDecoration: 'none',
+              fontSize: '14px'
+            }}
+          >
+            New Proposal
+          </Link>
+        </div>
       </div>
 
       {proposals.length === 0 ? (

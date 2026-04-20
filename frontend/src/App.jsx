@@ -5,6 +5,9 @@ import Layout from './components/Layout';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ProposalList from './pages/ProposalList';
+import ProposalDetail from './pages/ProposalDetail';
+import CreateProposal from './pages/CreateProposal';
+import MyProposals from './pages/MyProposals';
 
 function Home() {
   const { user } = useAuth();
@@ -29,6 +32,21 @@ function AppRoutes() {
       <Route path="/proposals" element={
         <ProtectedRoute>
           <Layout><ProposalList /></Layout>
+        </ProtectedRoute>
+      } />
+      <Route path="/proposals/new" element={
+        <ProtectedRoute>
+          <Layout><CreateProposal /></Layout>
+        </ProtectedRoute>
+      } />
+      <Route path="/proposals/:id" element={
+        <ProtectedRoute>
+          <Layout><ProposalDetail /></Layout>
+        </ProtectedRoute>
+      } />
+      <Route path="/my-proposals" element={
+        <ProtectedRoute>
+          <Layout><MyProposals /></Layout>
         </ProtectedRoute>
       } />
 

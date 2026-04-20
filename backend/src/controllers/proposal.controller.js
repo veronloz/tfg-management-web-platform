@@ -49,12 +49,13 @@ const createProposal = async (req, res) => {
 // GET /api/proposals
 const getAllProposals = async (req, res) => {
   try {
-    const { mentionId, status } = req.query;
+    const { mentionId, status, creatorId } = req.query;
 
     // Build filters dynamically
     const where = {};
     if (mentionId) where.mentionId = parseInt(mentionId);
     if (status) where.status = status;
+    if (creatorId) where.creatorId = parseInt(creatorId);
 
     const proposals = await prisma.proposal.findMany({
       where,
