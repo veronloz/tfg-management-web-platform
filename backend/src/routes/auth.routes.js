@@ -1,20 +1,15 @@
 const express = require('express');
 const router = express.Router();
+const { register, login } = require('../controllers/auth.controller');
+const { verifyToken } = require('../middlewares/auth.middleware');
 
-router.post('/register',async(req,res) => {
-  try {
-   res.json({message:"This is the register route!"})
-  }
-  catch(err) {
-   console.error(err.message)
-  }
-})
+// Public routes
+router.post('/register', register);
+router.post('/login', login);
 
-router.post('/login',async(req,res) => {
-  try {
-   res.json({message:"This is the login route!"})
-  }
-  catch(err) {
-   console.error(err.message)
-  }
-})
+// Protected test route
+router.get('/me', verifyToken, (req, res) => {
+  res.json({ message: 'Authenticated', user: req.user });
+});
+
+module.exports = router;
