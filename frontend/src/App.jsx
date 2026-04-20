@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ProposalList from './pages/ProposalList';
 
 function Home() {
   const { user } = useAuth();
@@ -23,6 +24,11 @@ function AppRoutes() {
       <Route path="/" element={
         <ProtectedRoute>
           <Layout><Home /></Layout>
+        </ProtectedRoute>
+      } />
+      <Route path="/proposals" element={
+        <ProtectedRoute>
+          <Layout><ProposalList /></Layout>
         </ProtectedRoute>
       } />
 

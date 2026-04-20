@@ -1,0 +1,102 @@
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import api from '../services/api';
+
+export default function ProposalList() {
+  const [proposals, setProposals] = useState([]);
+  const [mentionFilter, setMentionFilter] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    fetchProposals();
+  }, [mentionFilter]);
+
+  const fetchProposals = async () => {
+    try {
+      setLoading(true);
+      const params = {};
+      if (mentionFilter) params.mentionId = mentionFilter;
+
+      const { data } = await api.get('/proposals', { params });
+      setProposals(data);
+    } catch (err) {
+      setError('Failed to load proposals');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const statusColors = {
+    PENDING_VALIDATION: '#f0ad4e',
+    VALIDATED: '#5cb85c',
+    REJECTED: '#d9534f',
+    WITHOUT_TUTOR: '#5bc0de',
+    TUTOR_ASSIGNED: '#0275d8',
+    STUDENT_ASSIGNED: '#6c757d'
+  };
+
+  if (loading) return <p>Loading proposals...</p>;
+  if (error) return <p style={{ color: 'red' }}>{error}</p>;
+
+  return (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <h1>Proposals</h1>
+        <select
+          value={mentionFilter}
+          onChange={(e) => setMentionFilter(e.target.value)}
+          style={{ padding: '8px' }}
+        >
+          <option value="">All mentions</option>
+          <option value="1">Enginyeria del Software</option>
+          <option value="2">Enginyeria de Computadors </option>
+          <option value="3">Computació</option>
+          <option value="4">Tecnologies de la Informació</option>
+        </select>
+      </div>
+
+      {proposals.length === 0 ? (
+        <p>No proposals found.</p>
+      ) : (
+        <div style={{ display: 'grid', gap: '16px' }}>
+          {proposals.map((proposal) => (
+            <Link
+              key={proposal.id}
+              to={`/proposals/${proposal.id}`}
+              style={{ textDecoration: 'none', color: 'inherit' }}
+            >
+              <div style={{
+                padding: '16px',
+                backgroundColor: 'white',
+                borderRadius: '8px',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}>
+                <div>
+                  <h3 style={{ marginBottom: '4px' }}>{proposal.title}</h3>
+                  <p style={{ color: '#666', fontSize: '14px' }}>
+                    {proposal.mention?.name} · Created by {proposal.creator?.firstName} {proposal.creator?.lastName}
+                    {proposal.tutor && ` · Tutor: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
+                  </p>
+                </div>
+                <span style={{
+                  padding: '4px 12px',
+                  borderRadius: '12px',
+                  fontSize: '12px',
+                  fontWeight: 'bold',
+                  color: 'white',
+                  backgroundColor: statusColors[proposal.status] || '#999'
+                }}>
+                  {proposal.status.replace(/_/g, ' ')}
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
