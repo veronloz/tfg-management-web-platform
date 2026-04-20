@@ -28,9 +28,14 @@ export default function Layout({ children }) {
             </Link>
 
             {user.role === 'COORDINATOR' && (
-              <Link to="/dashboard" style={{ color: 'white', textDecoration: 'none' }}>
-                Dashboard
-              </Link>
+              <>
+                <Link to="/pending-proposals" style={{ color: 'white', textDecoration: 'none' }}>
+                  Pending
+                </Link>
+                <Link to="/dashboard" style={{ color: 'white', textDecoration: 'none' }}>
+                  Dashboard
+                </Link>
+              </>
             )}
 
             <span style={{ color: '#aaa', fontSize: '14px' }}>

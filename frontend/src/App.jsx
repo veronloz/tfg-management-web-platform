@@ -8,6 +8,8 @@ import ProposalList from './pages/ProposalList';
 import ProposalDetail from './pages/ProposalDetail';
 import CreateProposal from './pages/CreateProposal';
 import MyProposals from './pages/MyProposals';
+import PendingProposals from './pages/PendingProposals';
+import Dashboard from './pages/Dashboard';
 
 function Home() {
   const { user } = useAuth();
@@ -47,6 +49,16 @@ function AppRoutes() {
       <Route path="/my-proposals" element={
         <ProtectedRoute>
           <Layout><MyProposals /></Layout>
+        </ProtectedRoute>
+      } />
+      <Route path="/pending-proposals" element={
+        <ProtectedRoute allowedRoles={['COORDINATOR']}>
+          <Layout><PendingProposals /></Layout>
+        </ProtectedRoute>
+      } />
+      <Route path="/dashboard" element={
+        <ProtectedRoute allowedRoles={['COORDINATOR']}>
+          <Layout><Dashboard /></Layout>
         </ProtectedRoute>
       } />
 
