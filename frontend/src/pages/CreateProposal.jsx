@@ -37,7 +37,10 @@ export default function CreateProposal() {
         maxSlots: parseInt(formData.maxSlots) || 1,
         isGroup: formData.isGroup
       });
-      navigate('/proposals');
+      const successMessage = user?.role === 'STUDENT'
+        ? 'Proposal created. Awaiting coordinator validation.'
+        : 'Proposal created and validated.';
+      navigate('/proposals', { state: { flash: successMessage } });
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to create proposal');
       setSubmitting(false);

@@ -1,12 +1,23 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 
 export default function ProposalList() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [proposals, setProposals] = useState([]);
   const [mentionFilter, setMentionFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [flash, setFlash] = useState(location.state?.flash || '');
+
+  useEffect(() => {
+    if (location.state?.flash) {
+      navigate(location.pathname, { replace: true, state: {} });
+      const timer = setTimeout(() => setFlash(''), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, []);
 
   useEffect(() => {
     fetchProposals();
@@ -41,6 +52,19 @@ export default function ProposalList() {
 
   return (
     <div>
+      {flash && (
+        <div style={{
+          padding: '12px 16px',
+          marginBottom: '16px',
+          backgroundColor: '#dff0d8',
+          color: '#3c763d',
+          border: '1px solid #d6e9c6',
+          borderRadius: '4px'
+        }}>
+          {flash}
+        </div>
+      )}
+
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <h1>Proposals</h1>
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>

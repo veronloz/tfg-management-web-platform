@@ -6,18 +6,21 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSubmitting(true);
 
     try {
       await login(email, password);
       navigate('/');
     } catch (err) {
       setError(err.response?.data?.error || 'Login failed');
+      setSubmitting(false);
     }
   };
 
@@ -44,8 +47,20 @@ export default function Login() {
           required
           style={{ padding: '8px' }}
         />
-        <button type="submit" style={{ padding: '10px', backgroundColor: '#1a1a2e', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-          Login
+        <button
+          type="submit"
+          disabled={submitting}
+          style={{
+            padding: '10px',
+            backgroundColor: '#1a1a2e',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: submitting ? 'not-allowed' : 'pointer',
+            opacity: submitting ? 0.7 : 1
+          }}
+        >
+          {submitting ? 'Signing in...' : 'Login'}
         </button>
       </form>
 
