@@ -1,0 +1,198 @@
+const { PrismaClient } = require('@prisma/client');
+const bcrypt = require('bcrypt');
+
+const prisma = new PrismaClient();
+
+async function main() {
+  console.log('Cleaning existing data...');
+  await prisma.tfgSelection.deleteMany();
+  await prisma.proposal.deleteMany();
+  await prisma.professorMention.deleteMany();
+  await prisma.user.deleteMany();
+  await prisma.mention.deleteMany();
+
+  console.log('Seeding mentions...');
+  const mentions = await Promise.all([
+    prisma.mention.create({ data: { name: 'Enginyeria del Software' } }),
+    prisma.mention.create({ data: { name: 'Enginyeria de Computadors' } }),
+    prisma.mention.create({ data: { name: 'Computació' } }),
+    prisma.mention.create({ data: { name: 'Tecnologies de la Informació' } })
+  ]);
+  const [mES, mEC, mComp, mTI] = mentions;
+
+  const passwordHash = await bcrypt.hash('Password1', 10);
+
+  console.log('Seeding users...');
+  const coordinator = await prisma.user.create({
+    data: {
+      firstName: 'Carla',
+      lastName: 'Coordinadora',
+      email: 'coord@autonoma.cat',
+      passwordHash,
+      niu: '1000001',
+      role: 'COORDINATOR'
+    }
+  });
+
+  const prof1 = await prisma.user.create({
+    data: {
+      firstName: 'Pablo',
+      lastName: 'Profesor',
+      email: 'pablo@autonoma.cat',
+      passwordHash,
+      niu: '2000001',
+      role: 'PROFESSOR'
+    }
+  });
+
+  const prof2 = await prisma.user.create({
+    data: {
+      firstName: 'Paula',
+      lastName: 'Profesora',
+      email: 'paula@autonoma.cat',
+      passwordHash,
+      niu: '2000002',
+      role: 'PROFESSOR'
+    }
+  });
+
+  const student1 = await prisma.user.create({
+    data: {
+      firstName: 'Ana',
+      lastName: 'Alumna',
+      email: 'ana@autonoma.cat',
+      passwordHash,
+      niu: '3000001',
+      role: 'STUDENT',
+      mentionId: mES.id
+    }
+  });
+
+  const student2 = await prisma.user.create({
+    data: {
+      firstName: 'Bruno',
+      lastName: 'Alumno',
+      email: 'bruno@autonoma.cat',
+      passwordHash,
+      niu: '3000002',
+      role: 'STUDENT',
+      mentionId: mComp.id
+    }
+  });
+
+  const student3 = await prisma.user.create({
+    data: {
+      firstName: 'Clara',
+      lastName: 'Alumna',
+      email: 'clara@autonoma.cat',
+      passwordHash,
+      niu: '3000003',
+      role: 'STUDENT',
+      mentionId: mTI.id
+    }
+  });
+
+  console.log('Linking professors to mentions...');
+  await prisma.professorMention.createMany({
+    data: [
+      { professorId: prof1.id, mentionId: mES.id },
+      { professorId: prof1.id, mentionId: mComp.id },
+      { professorId: prof2.id, mentionId: mEC.id },
+      { professorId: prof2.id, mentionId: mTI.id }
+    ]
+  });
+
+  console.log('Seeding proposals...');
+  await prisma.proposal.create({
+    data: {
+      title: 'Plataforma web para gestión de TFGs',
+      description: 'Diseño y desarrollo de una plataforma web para la gestión del ciclo de vida de los TFGs en la Escola.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'VALIDATED',
+      mentionId: mES.id,
+      creatorId: prof1.id,
+      tutorId: prof1.id
+    }
+  });
+
+  await prisma.proposal.create({
+    data: {
+      title: 'Análisis de rendimiento en bases de datos distribuidas',
+      description: 'Estudio comparativo del rendimiento de distintas bases de datos distribuidas bajo carga.',
+      academicYear: '2025-2026',
+      maxSlots: 2,
+      status: 'TUTOR_ASSIGNED',
+      mentionId: mEC.id,
+      creatorId: prof2.id,
+      tutorId: prof2.id
+    }
+  });
+
+  await prisma.proposal.create({
+    data: {
+      title: 'Detección de anomalías con aprendizaje no supervisado',
+      description: 'Aplicación de técnicas de clustering y autoencoders para detección de anomalías en logs.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'PENDING_VALIDATION',
+      mentionId: mComp.id,
+      creatorId: student1.id
+    }
+  });
+
+  await prisma.proposal.create({
+    data: {
+      title: 'Chatbot para la secretaría de la Escola',
+      description: 'Asistente conversacional que responde a dudas frecuentes de estudiantes.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'PENDING_VALIDATION',
+      mentionId: mTI.id,
+      creatorId: student2.id
+    }
+  });
+
+  await prisma.proposal.create({
+    data: {
+      title: 'App móvil para reserva de laboratorios',
+      description: 'Sistema multiplataforma para reservar salas y equipos de laboratorio.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'REJECTED',
+      rejectionReason: 'El alcance propuesto solapa con un TFG ya aceptado del curso anterior.',
+      mentionId: mTI.id,
+      creatorId: student3.id
+    }
+  });
+
+  await prisma.proposal.create({
+    data: {
+      title: 'Visualización interactiva de datos académicos',
+      description: 'Dashboard con D3.js para explorar matrículas y rendimiento de asignaturas.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'WITHOUT_TUTOR',
+      mentionId: mES.id,
+      creatorId: coordinator.id
+    }
+  });
+
+  console.log('Seed completed.');
+  console.log('Login with any account using password: Password1');
+  console.log('  - coord@autonoma.cat     (COORDINATOR)');
+  console.log('  - pablo@autonoma.cat     (PROFESSOR)');
+  console.log('  - paula@autonoma.cat     (PROFESSOR)');
+  console.log('  - ana@autonoma.cat       (STUDENT)');
+  console.log('  - bruno@autonoma.cat     (STUDENT)');
+  console.log('  - clara@autonoma.cat     (STUDENT)');
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

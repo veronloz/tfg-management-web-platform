@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
@@ -13,7 +13,56 @@ import Dashboard from './pages/Dashboard';
 
 function Home() {
   const { user } = useAuth();
-  return <h1>Welcome, {user.firstName}!</h1>;
+
+  const shortcutsByRole = {
+    STUDENT: [
+      { to: '/proposals', label: 'Browse proposals' },
+      { to: '/proposals/new', label: 'Create a proposal' },
+      { to: '/my-proposals', label: 'My proposals' }
+    ],
+    PROFESSOR: [
+      { to: '/proposals', label: 'Browse proposals' },
+      { to: '/proposals/new', label: 'Offer a proposal' },
+      { to: '/my-proposals', label: 'My proposals' }
+    ],
+    COORDINATOR: [
+      { to: '/dashboard', label: 'Dashboard' },
+      { to: '/pending-proposals', label: 'Pending validations' },
+      { to: '/proposals', label: 'All proposals' }
+    ]
+  };
+
+  const shortcuts = shortcutsByRole[user.role] || [];
+
+  return (
+    <div style={{ maxWidth: '720px', margin: '0 auto' }}>
+      <h1>Welcome, {user.firstName}!</h1>
+      <p style={{ color: '#666', marginBottom: '24px' }}>
+        You are signed in as <strong>{user.role}</strong>. Pick where to start:
+      </p>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
+        {shortcuts.map((s) => (
+          <Link
+            key={s.to}
+            to={s.to}
+            style={{
+              padding: '20px',
+              backgroundColor: 'white',
+              borderRadius: '8px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+              textDecoration: 'none',
+              color: '#1a1a2e',
+              fontWeight: 'bold',
+              textAlign: 'center'
+            }}
+          >
+            {s.label}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function AppRoutes() {

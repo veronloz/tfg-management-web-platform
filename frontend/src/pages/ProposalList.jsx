@@ -75,7 +75,7 @@ export default function ProposalList() {
           >
             <option value="">All mentions</option>
             <option value="1">Enginyeria del Software</option>
-            <option value="2">Enginyeria de Computadors </option>
+            <option value="2">Enginyeria de Computadors</option>
             <option value="3">Computació</option>
             <option value="4">Tecnologies de la Informació</option>
           </select>
