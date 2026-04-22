@@ -43,7 +43,6 @@ export default function MyProposals() {
 
   const statusColors = {
     PENDING_VALIDATION: '#f0ad4e',
-    VALIDATED: '#5cb85c',
     REJECTED: '#d9534f',
     WITHOUT_TUTOR: '#5bc0de',
     TUTOR_ASSIGNED: '#0275d8',

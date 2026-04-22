@@ -1,12 +1,22 @@
 import { useState, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../services/api';
+
+const STATUS_OPTIONS = [
+  { value: 'PENDING_VALIDATION', label: 'Pending validation' },
+  { value: 'REJECTED', label: 'Rejected' },
+  { value: 'WITHOUT_TUTOR', label: 'Without tutor' },
+  { value: 'TUTOR_ASSIGNED', label: 'Tutor assigned' },
+  { value: 'STUDENT_ASSIGNED', label: 'Student assigned' }
+];
 
 export default function ProposalList() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [proposals, setProposals] = useState([]);
-  const [mentionFilter, setMentionFilter] = useState('');
+  const mentionFilter = searchParams.get('mentionId') || '';
+  const statusFilter = searchParams.get('status') || '';
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [flash, setFlash] = useState(location.state?.flash || '');
@@ -21,13 +31,14 @@ export default function ProposalList() {
 
   useEffect(() => {
     fetchProposals();
-  }, [mentionFilter]);
+  }, [mentionFilter, statusFilter]);
 
   const fetchProposals = async () => {
     try {
       setLoading(true);
       const params = {};
       if (mentionFilter) params.mentionId = mentionFilter;
+      if (statusFilter) params.status = statusFilter;
 
       const { data } = await api.get('/proposals', { params });
       setProposals(data);
@@ -38,9 +49,15 @@ export default function ProposalList() {
     }
   };
 
+  const updateFilter = (key, value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setSearchParams(next);
+  };
+
   const statusColors = {
     PENDING_VALIDATION: '#f0ad4e',
-    VALIDATED: '#5cb85c',
     REJECTED: '#d9534f',
     WITHOUT_TUTOR: '#5bc0de',
     TUTOR_ASSIGNED: '#0275d8',
@@ -67,10 +84,10 @@ export default function ProposalList() {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <h1>Proposals</h1>
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
           <select
             value={mentionFilter}
-            onChange={(e) => setMentionFilter(e.target.value)}
+            onChange={(e) => updateFilter('mentionId', e.target.value)}
             style={{ padding: '8px' }}
           >
             <option value="">All mentions</option>
@@ -78,6 +95,16 @@ export default function ProposalList() {
             <option value="2">Enginyeria de Computadors</option>
             <option value="3">Computació</option>
             <option value="4">Tecnologies de la Informació</option>
+          </select>
+          <select
+            value={statusFilter}
+            onChange={(e) => updateFilter('status', e.target.value)}
+            style={{ padding: '8px' }}
+          >
+            <option value="">All statuses</option>
+            {STATUS_OPTIONS.map((s) => (
+              <option key={s.value} value={s.value}>{s.label}</option>
+            ))}
           </select>
           <Link
             to="/proposals/new"

@@ -109,7 +109,7 @@ async function main() {
       description: 'Diseño y desarrollo de una plataforma web para la gestión del ciclo de vida de los TFGs en la Escola.',
       academicYear: '2025-2026',
       maxSlots: 1,
-      status: 'VALIDATED',
+      status: 'TUTOR_ASSIGNED',
       mentionId: mES.id,
       creatorId: prof1.id,
       tutorId: prof1.id
@@ -122,7 +122,7 @@ async function main() {
       description: 'Estudio comparativo del rendimiento de distintas bases de datos distribuidas bajo carga.',
       academicYear: '2025-2026',
       maxSlots: 2,
-      status: 'TUTOR_ASSIGNED',
+      status: 'STUDENT_ASSIGNED',
       mentionId: mEC.id,
       creatorId: prof2.id,
       tutorId: prof2.id
@@ -172,9 +172,10 @@ async function main() {
       description: 'Dashboard con D3.js para explorar matrículas y rendimiento de asignaturas.',
       academicYear: '2025-2026',
       maxSlots: 1,
-      status: 'WITHOUT_TUTOR',
+      status: 'TUTOR_ASSIGNED',
       mentionId: mES.id,
-      creatorId: coordinator.id
+      creatorId: coordinator.id,
+      tutorId: coordinator.id
     }
   });
 

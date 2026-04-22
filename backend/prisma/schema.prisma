@@ -20,7 +20,6 @@ enum Role {
 
 enum ProposalStatus {
   PENDING_VALIDATION
-  VALIDATED
   REJECTED
   WITHOUT_TUTOR
   TUTOR_ASSIGNED

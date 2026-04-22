@@ -14,8 +14,10 @@ const createProposal = async (req, res) => {
     }
 
     // Determine status and tutor based on role
+    // - STUDENT: proposal awaits coordinator validation, no tutor yet
+    // - PROFESSOR/COORDINATOR: creator becomes tutor immediately, proposal goes live
     const isStudent = req.user.role === 'STUDENT';
-    const status = isStudent ? 'PENDING_VALIDATION' : 'VALIDATED';
+    const status = isStudent ? 'PENDING_VALIDATION' : 'TUTOR_ASSIGNED';
     const tutorId = isStudent ? null : req.user.id;
 
     const proposal = await prisma.proposal.create({
@@ -162,10 +164,11 @@ const validateProposal = async (req, res) => {
       return res.status(400).json({ error: 'Rejection reason is required' });
     }
 
+    // Accepted student proposals go to WITHOUT_TUTOR: approved but still need a professor to tutor them.
     const updated = await prisma.proposal.update({
       where: { id: parseInt(id) },
       data: {
-        status: action === 'accept' ? 'VALIDATED' : 'REJECTED',
+        status: action === 'accept' ? 'WITHOUT_TUTOR' : 'REJECTED',
         rejectionReason: action === 'reject' ? rejectionReason : null
       },
       include: {
