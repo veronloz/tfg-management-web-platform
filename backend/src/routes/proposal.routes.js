@@ -1,0 +1,21 @@
+const express = require('express');
+const router = express.Router();
+const { verifyToken, verifyRole } = require('../middlewares/auth.middleware');
+const {
+  createProposal,
+  getAllProposals,
+  getProposalById,
+  deleteProposal,
+  validateProposal
+} = require('../controllers/proposal.controller');
+
+// All routes require authentication
+router.use(verifyToken);
+
+router.post('/', verifyRole('STUDENT', 'PROFESSOR', 'COORDINATOR'), createProposal);
+router.get('/', getAllProposals);
+router.get('/:id', getProposalById);
+router.delete('/:id', deleteProposal);
+router.patch('/:id/validate', verifyRole('COORDINATOR'), validateProposal);
+
+module.exports = router;
