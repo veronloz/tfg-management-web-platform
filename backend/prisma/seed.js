@@ -103,81 +103,119 @@ async function main() {
   });
 
   console.log('Seeding proposals...');
-  await prisma.proposal.create({
-    data: {
+  const proposalsData = [
+    {
       title: 'Plataforma web para gestión de TFGs',
       description: 'Diseño y desarrollo de una plataforma web para la gestión del ciclo de vida de los TFGs en la Escola.',
       academicYear: '2025-2026',
       maxSlots: 1,
       status: 'TUTOR_ASSIGNED',
+      offerCode: 'TFG-2025-001',
+      offerOrigin: 'Escola d\'Enginyeria',
+      call: 'Ordinària',
+      period: 'Anual',
+      offerPeriod: '2025-09 / 2026-06',
+      subjectType: 'Desenvolupament',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
       mentionId: mES.id,
       creatorId: prof1.id,
       tutorId: prof1.id
-    }
-  });
-
-  await prisma.proposal.create({
-    data: {
+    },
+    {
       title: 'Análisis de rendimiento en bases de datos distribuidas',
       description: 'Estudio comparativo del rendimiento de distintas bases de datos distribuidas bajo carga.',
       academicYear: '2025-2026',
       maxSlots: 2,
       status: 'STUDENT_ASSIGNED',
+      offerCode: 'TFG-2025-002',
+      offerOrigin: 'Escola d\'Enginyeria',
+      call: 'Ordinària',
+      period: 'Semestral',
+      offerPeriod: '2026-02 / 2026-06',
+      subjectType: 'Recerca',
+      department: 'Arquitectura de Computadors i Sistemes Operatius',
+      institution: 'Universitat Autònoma de Barcelona',
       mentionId: mEC.id,
       creatorId: prof2.id,
       tutorId: prof2.id
-    }
-  });
-
-  await prisma.proposal.create({
-    data: {
+    },
+    {
       title: 'Detección de anomalías con aprendizaje no supervisado',
       description: 'Aplicación de técnicas de clustering y autoencoders para detección de anomalías en logs.',
       academicYear: '2025-2026',
       maxSlots: 1,
       status: 'PENDING_VALIDATION',
+      offerCode: 'TFG-2025-003',
+      offerOrigin: 'Proposta d\'estudiant',
+      call: 'Ordinària',
+      period: 'Semestral',
+      offerPeriod: '2025-09 / 2026-01',
+      subjectType: 'Recerca',
+      department: 'Ciències de la Computació',
+      institution: 'Universitat Autònoma de Barcelona',
       mentionId: mComp.id,
       creatorId: student1.id
-    }
-  });
-
-  await prisma.proposal.create({
-    data: {
+    },
+    {
       title: 'Chatbot para la secretaría de la Escola',
       description: 'Asistente conversacional que responde a dudas frecuentes de estudiantes.',
       academicYear: '2025-2026',
       maxSlots: 1,
       status: 'PENDING_VALIDATION',
+      offerCode: 'TFG-2025-004',
+      offerOrigin: 'Proposta d\'estudiant',
+      call: 'Ordinària',
+      period: 'Semestral',
+      offerPeriod: '2026-02 / 2026-06',
+      subjectType: 'Desenvolupament',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
       mentionId: mTI.id,
       creatorId: student2.id
-    }
-  });
-
-  await prisma.proposal.create({
-    data: {
+    },
+    {
       title: 'App móvil para reserva de laboratorios',
       description: 'Sistema multiplataforma para reservar salas y equipos de laboratorio.',
       academicYear: '2025-2026',
       maxSlots: 1,
       status: 'REJECTED',
       rejectionReason: 'El alcance propuesto solapa con un TFG ya aceptado del curso anterior.',
+      offerCode: 'TFG-2025-005',
+      offerOrigin: 'Proposta d\'estudiant',
+      call: 'Ordinària',
+      period: 'Anual',
+      offerPeriod: '2025-09 / 2026-06',
+      subjectType: 'Desenvolupament',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
       mentionId: mTI.id,
       creatorId: student3.id
-    }
-  });
-
-  await prisma.proposal.create({
-    data: {
+    },
+    {
       title: 'Visualización interactiva de datos académicos',
       description: 'Dashboard con D3.js para explorar matrículas y rendimiento de asignaturas.',
       academicYear: '2025-2026',
       maxSlots: 1,
       status: 'TUTOR_ASSIGNED',
+      offerCode: 'TFG-2025-006',
+      offerOrigin: 'Escola d\'Enginyeria',
+      call: 'Ordinària',
+      period: 'Semestral',
+      offerPeriod: '2025-09 / 2026-01',
+      subjectType: 'Desenvolupament',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
       mentionId: mES.id,
       creatorId: coordinator.id,
       tutorId: coordinator.id
     }
-  });
+  ];
+
+  for (const data of proposalsData) {
+    const assignedSlots = data.status === 'STUDENT_ASSIGNED' ? data.maxSlots : 0;
+    await prisma.proposal.create({ data: { ...data, assignedSlots } });
+  }
 
   console.log('Seed completed.');
   console.log('Login with any account using password: Password1');

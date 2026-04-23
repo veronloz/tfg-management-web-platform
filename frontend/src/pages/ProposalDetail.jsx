@@ -73,12 +73,28 @@ export default function ProposalDetail() {
           <span>{proposal.academicYear}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Max slots</span>
-          <span>{proposal.maxSlots}</span>
+          <span style={labelStyle}>Slots</span>
+          <span>{proposal.assignedSlots ?? 0} / {proposal.maxSlots}</span>
         </div>
         <div style={rowStyle}>
           <span style={labelStyle}>Group proposal</span>
           <span>{proposal.isGroup ? 'Yes' : 'No'}</span>
+        </div>
+        <div style={rowStyle}>
+          <span style={labelStyle}>Offer code</span>
+          <span>{proposal.offerCode || '—'}</span>
+        </div>
+        <div style={rowStyle}>
+          <span style={labelStyle}>Offer origin</span>
+          <span>{proposal.offerOrigin || '—'}</span>
+        </div>
+        <div style={rowStyle}>
+          <span style={labelStyle}>Period</span>
+          <span>{proposal.period || '—'}</span>
+        </div>
+        <div style={rowStyle}>
+          <span style={labelStyle}>Institution</span>
+          <span>{proposal.institution || '—'}</span>
         </div>
         <div style={rowStyle}>
           <span style={labelStyle}>Creator</span>
