@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import useHasProposal from '../hooks/useHasProposal';
 import api from '../services/api';
 
 const STATUS_OPTIONS = [
@@ -20,6 +22,10 @@ export default function ProposalList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [flash, setFlash] = useState(location.state?.flash || '');
+  const { user } = useAuth();
+  const { hasProposal } = useHasProposal();
+
+  const newProposalDisabled = user?.role === 'STUDENT' && hasProposal;
 
   useEffect(() => {
     if (location.state?.flash) {
@@ -106,19 +112,36 @@ export default function ProposalList() {
               <option key={s.value} value={s.value}>{s.label}</option>
             ))}
           </select>
-          <Link
-            to="/proposals/new"
-            style={{
-              padding: '8px 14px',
-              backgroundColor: '#1a1a2e',
-              color: 'white',
-              borderRadius: '4px',
-              textDecoration: 'none',
-              fontSize: '14px'
-            }}
-          >
-            New Proposal
-          </Link>
+          { newProposalDisabled ? (
+            <span
+              title="You already have a proposal created"
+              style={{
+                padding: '8px 14px',
+                backgroundColor: '#1a1a2e',
+                color: 'white',
+                borderRadius: '4px',
+                fontSize: '14px',
+                opacity: 0.5,
+                cursor: 'not-allowed'
+              }}
+            >
+              New Proposal
+            </span>
+          ) : (
+            <Link
+              to="/proposals/new"
+              style={{
+                padding: '8px 14px',
+                backgroundColor: '#1a1a2e',
+                color: 'white',
+                borderRadius: '4px',
+                textDecoration: 'none',
+                fontSize: '14px'
+              }}
+            >
+              New Proposal
+            </Link>
+          )}
         </div>
       </div>
 

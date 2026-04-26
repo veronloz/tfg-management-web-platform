@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import useHasProposal from '../hooks/useHasProposal';
+import { useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 
@@ -10,6 +12,13 @@ const inputStyle = { padding: '8px', width: '100%', boxSizing: 'border-box', fon
 export default function CreateProposal() {
   const { user } = useAuth();
   const navigate = useNavigate();
+
+  const { hasProposal, loading: checkingProposal } = useHasProposal();
+  useEffect(() => {
+    if (!checkingProposal && hasProposal) {
+      navigate('/proposals', { state: { flash: 'Ja tens una proposta creada' } });
+    }
+  }, [checkingProposal, hasProposal, navigate]);
 
   const [formData, setFormData] = useState({
     offerCode: '',
@@ -195,6 +204,7 @@ export default function CreateProposal() {
             required
             style={inputStyle}
           >
+            <option value="">Selecciona una menció</option>
             <option value="1">Enginyeria del Software</option>
             <option value="2">Enginyeria de Computadors</option>
             <option value="3">Computació</option>

@@ -51,23 +51,43 @@ export default function MyProposals() {
 
   if (loading) return <p>Loading your proposals...</p>;
 
+  const isStudent = user?.role === 'STUDENT';
+  const newProposalDisabled = isStudent && proposals.length > 0;
+
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <h1>My Proposals</h1>
-        <Link
-          to="/proposals/new"
-          style={{
-            padding: '8px 14px',
-            backgroundColor: '#1a1a2e',
-            color: 'white',
-            borderRadius: '4px',
-            textDecoration: 'none',
-            fontSize: '14px'
-          }}
-        >
-          New Proposal
-        </Link>
+        {newProposalDisabled ? (
+          <span
+            title="Ya tens una proposta creada"
+            style={{
+              padding: '8px 14px',
+              backgroundColor: '#1a1a2e',
+              color: 'white',
+              borderRadius: '4px',
+              fontSize: '14px',
+              opacity: 0.5,
+              cursor: 'not-allowed'
+            }}
+          >
+            New Proposal
+          </span>
+        ) : (
+          <Link
+            to="/proposals/new"
+            style={{
+              padding: '8px 14px',
+              backgroundColor: '#1a1a2e',
+              color: 'white',
+              borderRadius: '4px',
+              textDecoration: 'none',
+              fontSize: '14px'
+            }}
+          >
+            New Proposal
+          </Link>
+        )}
       </div>
 
       {error && <p style={{ color: 'red' }}>{error}</p>}
