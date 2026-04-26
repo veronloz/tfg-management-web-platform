@@ -2,6 +2,11 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 
+if (!process.env.STUDENT_EMAIL_DOMAINS) {
+    console.error('Missing required env variable: STUDENT_EMAIL_DOMAINS')
+    process.exit(1)
+}
+
 const authRoutes = require('./routes/auth.routes');
 const proposalRoutes = require('./routes/proposal.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');

@@ -14,6 +14,9 @@ const register = async (req, res) => {
       return res.status(400).json({ error: "All fields are required" });
     }
 
+    //Normalized email
+    const normalizedEmail = email.trim().toLowerCase()
+
     // Validate first and last name (no numbers)
     const nameRegex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'-]+$/;
     if (!nameRegex.test(firstName) || !nameRegex.test(lastName)) {
@@ -22,10 +25,11 @@ const register = async (req, res) => {
         .json({ error: "Names cannot contain numbers or special characters" });
     }
 
-    /* // Validate institutional email -- doble check if this email is the only option
-    if (!email.endsWith('@autonoma.cat')) {
-    return res.status(400).json({ error: 'Must use a UAB institutional email (@autonoma.cat)' });
-    } */
+    // Validate institutional email -- only for students
+    const validDomains = process.env.STUDENT_EMAIL_DOMAINS.split(',')
+    if (role === "STUDENT" && !validDomains.some(domain => normalizedEmail.endsWith('@' + domain)) ) {
+    return res.status(400).json({ error: `Must use a UAB institutional email (${validDomains.join(" or ")})` });
+    }
 
     // Validate NIU (7 digits)
     if (!/^\d{7}$/.test(niu)) {
@@ -55,7 +59,7 @@ const register = async (req, res) => {
     // Check if email or NIU already exist
     const existingUser = await prisma.user.findFirst({
       where: {
-        OR: [{ email }, { niu }],
+        OR: [{ email: normalizedEmail }, { niu }],
       },
     });
 
@@ -71,7 +75,7 @@ const register = async (req, res) => {
       data: {
         firstName,
         lastName,
-        email,
+        email: normalizedEmail,
         passwordHash,
         niu,
         role,
@@ -103,8 +107,9 @@ const login = async (req, res) => {
       return res.status(400).json({ error: "Email and password are required" });
     }
 
+    const normalizedEmail = email.trim().toLowerCase()
     // Find user by email
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
 
     if (!user) {
       return res.status(401).json({ error: "Invalid credentials" });
