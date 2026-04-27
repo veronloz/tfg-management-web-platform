@@ -10,6 +10,7 @@ import CreateProposal from './pages/CreateProposal';
 import MyProposals from './pages/MyProposals';
 import PendingProposals from './pages/PendingProposals';
 import Dashboard from './pages/Dashboard';
+import BrowseAvailable from './pages/BrowseAvailable';
 
 function Home() {
   const { user } = useAuth();
@@ -21,7 +22,7 @@ function Home() {
       { to: '/my-proposals', label: 'My proposals' }
     ],
     PROFESSOR: [
-      { to: '/proposals', label: 'Browse proposals' },
+      { to: '/proposals/available', label: 'Browse proposals' },
       { to: '/proposals/new', label: 'Offer a proposal' },
       { to: '/my-proposals', label: 'My proposals' }
     ],
@@ -88,6 +89,11 @@ function AppRoutes() {
       <Route path="/proposals/new" element={
         <ProtectedRoute>
           <Layout><CreateProposal /></Layout>
+        </ProtectedRoute>
+      } />
+      <Route path="/proposals/available" element={
+        <ProtectedRoute allowedRoles={['PROFESSOR']}>
+          <Layout><BrowseAvailable /></Layout>
         </ProtectedRoute>
       } />
       <Route path="/proposals/:id" element={

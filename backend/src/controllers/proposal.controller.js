@@ -230,10 +230,45 @@ const validateProposal = async (req, res) => {
   }
 };
 
+// GET /api/proposals/available-for-tutoring
+// Returns WITHOUT_TUTOR proposals whose mention is one of the authenticated professor's mentions
+const getAvailableForTutoring = async (req, res) => {
+  try {
+    const professorMentions = await prisma.professorMention.findMany({
+      where: { professorId: req.user.id },
+      select: { mentionId: true },
+    });
+    const mentionIds = professorMentions.map((pm) => pm.mentionId);
+
+    if (mentionIds.length === 0) {
+      return res.json([]);
+    }
+
+    const proposals = await prisma.proposal.findMany({
+      where: {
+        status: "WITHOUT_TUTOR",
+        mentionId: { in: mentionIds },
+      },
+      include: {
+        mention: true,
+        creator: { select: { id: true, firstName: true, lastName: true } },
+        tutor: { select: { id: true, firstName: true, lastName: true } },
+      },
+      orderBy: { id: "desc" },
+    });
+
+    res.json(proposals);
+  } catch (error) {
+    console.error("Get available for tutoring error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
 module.exports = {
   createProposal,
   getAllProposals,
   getProposalById,
   deleteProposal,
   validateProposal,
+  getAvailableForTutoring,
 };

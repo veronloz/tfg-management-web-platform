@@ -75,11 +75,12 @@ export default function Register() {
 
                 {formData.role === 'STUDENT' && (
                     <select name="mentionId" value={formData.mentionId} onChange={handleChange} required style={{ padding: '8px' }}>
+                        {/* Fix this harcoded values that were broken by a reseed */}
                         <option value="">Select mention</option>
-                        <option value="1">Enginyeria del Software</option>
-                        <option value="2">Enginyeria de Computadors</option>
-                        <option value="3">Computació</option>
-                        <option value="4">Tecnologies de la Informació</option>
+                        <option value="5">Enginyeria del Software</option>
+                        <option value="8">Enginyeria de Computadors</option>
+                        <option value="7">Computació</option>
+                        <option value="6">Tecnologies de la Informació</option>
                     </select>
                 )}
 

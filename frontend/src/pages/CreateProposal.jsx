@@ -204,11 +204,12 @@ export default function CreateProposal() {
             required
             style={inputStyle}
           >
+            {/* Fix this harcoded values that were broken by a reseed */}
             <option value="">Selecciona una menció</option>
-            <option value="1">Enginyeria del Software</option>
-            <option value="2">Enginyeria de Computadors</option>
-            <option value="3">Computació</option>
-            <option value="4">Tecnologies de la Informació</option>
+            <option value="5">Enginyeria del Software</option>
+            <option value="8">Enginyeria de Computadors</option>
+            <option value="7">Computació</option>
+            <option value="6">Tecnologies de la Informació</option>
           </select>
         </div>
 
