@@ -58,7 +58,17 @@ export default function CreateProposal() {
         mentionId: parseInt(formData.mentionId),
         academicYear: formData.academicYear,
         maxSlots: parseInt(formData.maxSlots) || 1,
-        isGroup: formData.isGroup
+        isGroup: formData.isGroup,
+        isPaid: formData.isPaid,
+        offerCode: formData.offerCode ? parseInt(formData.offerCode) : null,
+        offerOrigin: formData.offerOrigin || null,
+        callPeriod: formData.callPeriod || null,
+        period: formData.period || null,
+        offerPeriod: formData.offerPeriod || null,
+        subjectType: formData.subjectType || null,
+        department: formData.department || null,
+        institution: formData.institution || null,
+        requiredKnowledge: formData.requiredKnowledge || null
       });
       const successMessage = user?.role === 'STUDENT'
         ? 'Proposal created. Awaiting coordinator validation.'
@@ -204,12 +214,11 @@ export default function CreateProposal() {
             required
             style={inputStyle}
           >
-            {/* Fix this harcoded values that were broken by a reseed */}
             <option value="">Selecciona una menció</option>
-            <option value="5">Enginyeria del Software</option>
-            <option value="8">Enginyeria de Computadors</option>
-            <option value="7">Computació</option>
-            <option value="6">Tecnologies de la Informació</option>
+            <option value="1">Enginyeria del Software</option>
+            <option value="2">Enginyeria de Computadors</option>
+            <option value="3">Computació</option>
+            <option value="4">Tecnologies de la Informació</option>
           </select>
         </div>
 

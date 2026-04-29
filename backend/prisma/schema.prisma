@@ -75,19 +75,21 @@ model ProfessorMention {
 
 model Proposal {
   id              Int             @id @default(autoincrement())
-  offerCode       String?         @db.VarChar(50) @map("offer_code")
+  offerCode       Int?            @map("offer_code")
   offerOrigin     String?         @db.VarChar(100) @map("offer_origin")
-  call            String?         @db.VarChar(50)
+  callPeriod      String?         @db.VarChar(50) @map("call_period")
   academicYear    String          @db.VarChar(10) @map("academic_year")
   period          String?         @db.VarChar(50)
   offerPeriod     String?         @db.VarChar(50) @map("offer_period")
   subjectType     String?         @db.VarChar(100) @map("subject_type")
   title           String          @db.VarChar(255)
   description     String          @db.Text
+  requiredKnowledge String?       @db.Text @map("required_knowledge")
   maxSlots        Int             @default(1) @map("max_slots")
   assignedSlots   Int             @default(0) @map("assigned_slots")
   status          ProposalStatus  @default(PENDING_VALIDATION)
   isGroup         Boolean         @default(false) @map("is_group")
+  isPaid          Boolean         @default(false) @map("is_paid")
   department      String?         @db.VarChar(150)
   institution     String?         @db.VarChar(150)
   rejectionReason String?         @db.Text @map("rejection_reason")

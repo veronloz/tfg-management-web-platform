@@ -82,19 +82,43 @@ export default function ProposalDetail() {
         </div>
         <div style={rowStyle}>
           <span style={labelStyle}>Offer code</span>
-          <span>{proposal.offerCode || '—'}</span>
+          <span>{proposal.offerCode ?? '—'}</span>
         </div>
         <div style={rowStyle}>
           <span style={labelStyle}>Offer origin</span>
           <span>{proposal.offerOrigin || '—'}</span>
         </div>
         <div style={rowStyle}>
+          <span style={labelStyle}>Call period</span>
+          <span>{proposal.callPeriod || '—'}</span>
+        </div>
+        <div style={rowStyle}>
           <span style={labelStyle}>Period</span>
           <span>{proposal.period || '—'}</span>
         </div>
         <div style={rowStyle}>
+          <span style={labelStyle}>Offer period</span>
+          <span>{proposal.offerPeriod || '—'}</span>
+        </div>
+        <div style={rowStyle}>
+          <span style={labelStyle}>Subject type</span>
+          <span>{proposal.subjectType || '—'}</span>
+        </div>
+        <div style={rowStyle}>
+          <span style={labelStyle}>Required knowledge</span>
+          <span>{proposal.requiredKnowledge || '—'}</span>
+        </div>
+        <div style={rowStyle}>
+          <span style={labelStyle}>Department</span>
+          <span>{proposal.department || '—'}</span>
+        </div>
+        <div style={rowStyle}>
           <span style={labelStyle}>Institution</span>
           <span>{proposal.institution || '—'}</span>
+        </div>
+        <div style={rowStyle}>
+          <span style={labelStyle}>Paid</span>
+          <span>{proposal.isPaid ? 'Yes' : 'No'}</span>
         </div>
         <div style={rowStyle}>
           <span style={labelStyle}>Creator</span>
