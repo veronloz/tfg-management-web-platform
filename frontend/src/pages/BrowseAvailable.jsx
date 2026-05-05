@@ -75,8 +75,8 @@ export default function BrowseAvailable() {
                     backgroundColor: '#1a1a2e',
                     color: 'white',
                     borderRadius: '4px',
-                    fontSize: '14px',
-                    opacity: 0.5,
+                    textDecoration: 'none',
+                    fontSize: '14px'
                   }}
                   onClick={async (e) => {
                     e.preventDefault();

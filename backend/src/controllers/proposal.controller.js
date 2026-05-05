@@ -89,7 +89,7 @@ const createProposal = async (req, res) => {
 // GET /api/proposals
 const getAllProposals = async (req, res) => {
   try {
-    const { mentionId, status, userId } = req.query;
+    const { mentionId, status, creatorId, userId } = req.query;
 
     // Build filters dynamically
     const where = {};
@@ -97,6 +97,7 @@ const getAllProposals = async (req, res) => {
     if (status) where.status = status;
     if (!status && !userId) where.status = { not: "REJECTED" };
     if (userId) where.OR = [{ creatorId: parseInt(userId) }, { tutorId: parseInt(userId) }];
+    if (creatorId) where.creatorId = parseInt(creatorId)
 
     const proposals = await prisma.proposal.findMany({
       where,
