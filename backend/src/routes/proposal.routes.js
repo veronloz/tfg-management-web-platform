@@ -7,7 +7,8 @@ const {
   getProposalById,
   deleteProposal,
   validateProposal,
-  getAvailableForTutoring
+  getAvailableForTutoring,
+  tutorProposal
 } = require('../controllers/proposal.controller');
 
 // All routes require authentication
@@ -19,5 +20,6 @@ router.get('/available-for-tutoring', verifyRole('PROFESSOR'), getAvailableForTu
 router.get('/:id', getProposalById);
 router.delete('/:id', deleteProposal);
 router.patch('/:id/validate', verifyRole('COORDINATOR'), validateProposal);
+router.patch('/:id/tutor', verifyRole('PROFESSOR', 'COORDINATOR'), tutorProposal);
 
 module.exports = router;

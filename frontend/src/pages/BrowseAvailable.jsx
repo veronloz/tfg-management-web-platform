@@ -69,6 +69,28 @@ export default function BrowseAvailable() {
                 }}>
                   WITHOUT TUTOR
                 </span>
+                <button
+                  style={{
+                    padding: '8px 14px',
+                    backgroundColor: '#1a1a2e',
+                    color: 'white',
+                    borderRadius: '4px',
+                    fontSize: '14px',
+                    opacity: 0.5,
+                  }}
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await api.patch(`/proposals/${proposal.id}/tutor`);
+                      // Refresh the list after successful tutoring
+                      setProposals(proposals.filter(p => p.id !== proposal.id));
+                    } catch (err) {
+                      alert(err.response?.data?.error || 'Failed to tutor this proposal');
+                    }
+                  }}
+                >
+                  Tutor
+                </button>
               </div>
             </Link>
           ))}

@@ -17,7 +17,7 @@ export default function MyProposals() {
   const fetchProposals = async () => {
     try {
       setLoading(true);
-      const { data } = await api.get('/proposals', { params: { creatorId: user.id } });
+      const { data } = await api.get('/proposals', { params: { userId: user.id } });
       setProposals(data);
     } catch (err) {
       setError('Failed to load proposals');

@@ -25,11 +25,9 @@ const createProposal = async (req, res) => {
 
     // Validate required fields
     if (!title || !description || !mentionId || !academicYear) {
-      return res
-        .status(400)
-        .json({
-          error: "Title, description, mentionId and academicYear are required",
-        });
+      return res.status(400).json({
+        error: "Title, description, mentionId and academicYear are required",
+      });
     }
 
     // Determine status and tutor based on role
@@ -70,6 +68,9 @@ const createProposal = async (req, res) => {
         department,
         institution,
         requiredKnowledge,
+        assignedStudents: isStudent
+          ? { connect: [{ id: req.user.id }] }
+          : undefined,
       },
       include: {
         mention: true,
@@ -88,14 +89,14 @@ const createProposal = async (req, res) => {
 // GET /api/proposals
 const getAllProposals = async (req, res) => {
   try {
-    const { mentionId, status, creatorId } = req.query;
+    const { mentionId, status, userId } = req.query;
 
     // Build filters dynamically
     const where = {};
     if (mentionId) where.mentionId = parseInt(mentionId);
     if (status) where.status = status;
-    if (!status && !creatorId) where.status = { not: "REJECTED" };
-    if (creatorId) where.creatorId = parseInt(creatorId);
+    if (!status && !userId) where.status = { not: "REJECTED" };
+    if (userId) where.OR = [{ creatorId: parseInt(userId) }, { tutorId: parseInt(userId) }];
 
     const proposals = await prisma.proposal.findMany({
       where,
@@ -268,6 +269,49 @@ const getAvailableForTutoring = async (req, res) => {
   }
 };
 
+// PATCH /api/proposals/:id/tutor
+const tutorProposal = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const tutorId = req.user.id;
+
+    const proposal = await prisma.proposal.findUnique({
+      where: { id: parseInt(id) },
+    });
+
+    if (!proposal) {
+      return res.status(404).json({ error: "Proposal not found" });
+    }
+
+    // Can only assign a tutor to proposals that are without a tutor
+    if (proposal.status !== "WITHOUT_TUTOR") {
+      return res
+        .status(400)
+        .json({
+          error: "Only proposals without a tutor can be chosen to tutor",
+        });
+    }
+
+    const updated = await prisma.proposal.update({
+      where: { id: parseInt(id) },
+      data: {
+        tutorId: parseInt(tutorId),
+        status: "STUDENT_ASSIGNED",
+      },
+      include: {
+        mention: true,
+        creator: { select: { id: true, firstName: true, lastName: true } },
+        tutor: { select: { id: true, firstName: true, lastName: true } },
+      },
+    });
+
+    res.json(updated);
+  } catch (error) {
+    console.error("Assign tutor error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
 module.exports = {
   createProposal,
   getAllProposals,
@@ -275,4 +319,5 @@ module.exports = {
   deleteProposal,
   validateProposal,
   getAvailableForTutoring,
+  tutorProposal,
 };
