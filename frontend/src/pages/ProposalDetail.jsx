@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '../services/api';
 
 export default function ProposalDetail() {
   const { id } = useParams();
+  const { t } = useTranslation();
   const [proposal, setProposal] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -31,7 +33,7 @@ export default function ProposalDetail() {
     STUDENT_ASSIGNED: '#6c757d'
   };
 
-  if (loading) return <p>Loading proposal...</p>;
+  if (loading) return <p>{t('proposalDetail.loading')}</p>;
   if (error) return <p style={{ color: 'red' }}>{error}</p>;
   if (!proposal) return null;
 
@@ -50,7 +52,7 @@ export default function ProposalDetail() {
           color: 'white',
           backgroundColor: statusColors[proposal.status] || '#999'
         }}>
-          {proposal.status.replace(/_/g, ' ')}
+          {t(`proposalDetail.status.${proposal.status}`)}
         </span>
       </div>
 
@@ -61,67 +63,67 @@ export default function ProposalDetail() {
         boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
       }}>
         <div style={rowStyle}>
-          <span style={labelStyle}>Description</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.description')}</span>
           <span>{proposal.description}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Mention</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.mention')}</span>
           <span>{proposal.mention?.name || '—'}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Academic year</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.academicYear')}</span>
           <span>{proposal.academicYear}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Slots</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.slots')}</span>
           <span>{proposal.assignedSlots ?? 0} / {proposal.maxSlots}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Group proposal</span>
-          <span>{proposal.isGroup ? 'Yes' : 'No'}</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.groupProposal')}</span>
+          <span>{proposal.isGroup ? t('proposalDetail.yes') : t('proposalDetail.no')}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Offer code</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.offerCode')}</span>
           <span>{proposal.offerCode ?? '—'}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Offer origin</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.offerOrigin')}</span>
           <span>{proposal.offerOrigin || '—'}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Call period</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.callPeriod')}</span>
           <span>{proposal.callPeriod || '—'}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Period</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.period')}</span>
           <span>{proposal.period || '—'}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Offer period</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.offerPeriod')}</span>
           <span>{proposal.offerPeriod || '—'}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Subject type</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.subjectType')}</span>
           <span>{proposal.subjectType || '—'}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Required knowledge</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.requiredKnowledge')}</span>
           <span>{proposal.requiredKnowledge || '—'}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Department</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.department')}</span>
           <span>{proposal.department || '—'}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Institution</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.institution')}</span>
           <span>{proposal.institution || '—'}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Paid</span>
-          <span>{proposal.isPaid ? 'Yes' : 'No'}</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.paid')}</span>
+          <span>{proposal.isPaid ? t('proposalDetail.yes') : t('proposalDetail.no')}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Creator</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.creator')}</span>
           <span>
             {proposal.creator
               ? `${proposal.creator.firstName} ${proposal.creator.lastName}${proposal.creator.email ? ` (${proposal.creator.email})` : ''}`
@@ -129,23 +131,23 @@ export default function ProposalDetail() {
           </span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>Tutor</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.tutor')}</span>
           <span>
             {proposal.tutor
               ? `${proposal.tutor.firstName} ${proposal.tutor.lastName}${proposal.tutor.email ? ` (${proposal.tutor.email})` : ''}`
-              : 'Not assigned'}
+              : t('proposalDetail.notAssigned')}
           </span>
         </div>
         {proposal.rejectionReason && (
           <div style={rowStyle}>
-            <span style={labelStyle}>Rejection reason</span>
+            <span style={labelStyle}>{t('proposalDetail.fields.rejectionReason')}</span>
             <span>{proposal.rejectionReason}</span>
           </div>
         )}
       </div>
 
       <p style={{ marginTop: '20px' }}>
-        <Link to="/proposals">← Back to proposals</Link>
+        <Link to="/proposals">{t('proposalDetail.back')}</Link>
       </p>
     </div>
   );
