@@ -111,7 +111,10 @@ export default function ProposalDetail() {
           <span>{proposal.requiredKnowledge || '—'}</span>
         </div>
         <div style={rowStyle}>
-          <span style={labelStyle}>{t('proposalDetail.fields.department')}</span>
+          <span style={labelStyle}>{t('proposalDetail.fields.department1')}
+            <br />
+            {t('proposalDetail.fields.department2')}
+          </span>
           <span>{proposal.department || '—'}</span>
         </div>
         <div style={rowStyle}>
