@@ -95,7 +95,7 @@ const getAllProposals = async (req, res) => {
     const where = {};
     if (mentionId) where.mentionId = parseInt(mentionId);
     if (status) where.status = status;
-    if (!status && !userId) where.status = { not: "REJECTED" };
+    if (!status && !userId) where.status = { not: "REJECTED" }; //TODO: OPEN TO TUTOR
     if (userId) where.OR = [{ creatorId: parseInt(userId) }, { tutorId: parseInt(userId) }];
     if (creatorId) where.creatorId = parseInt(creatorId)
 

@@ -96,6 +96,7 @@ export default function ProposalList() {
             onChange={(e) => updateFilter('mentionId', e.target.value)}
             style={{ padding: '8px' }}
           >
+            {/*Filter is broken, I need to remove this harcoded values*/}
             <option value="">All mentions</option>
             <option value="1">Enginyeria del Software</option>
             <option value="2">Enginyeria de Computadors</option>

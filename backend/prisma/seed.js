@@ -92,6 +92,18 @@ async function main() {
     }
   });
 
+  const student4 = await prisma.user.create({
+    data: {
+      firstName: 'Sergio',
+      lastName: 'Torres',
+      email: 'sergio@autonoma.cat',
+      passwordHash,
+      niu: '3000004',
+      role: 'STUDENT',
+      mentionId: mES.id
+    }
+  });
+
   console.log('Linking professors to mentions...');
   await prisma.professorMention.createMany({
     data: [
@@ -221,6 +233,66 @@ async function main() {
       mentionId: mES.id,
       creatorId: coordinator.id,
       tutorId: coordinator.id
+    },
+    {
+      title: 'Seguretat en aplicacions web modernes',
+      description: 'Estudi de vulnerabilitats OWASP Top 10 i implementació de contramedides en una app de demostració.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'TUTOR_ASSIGNED',
+      offerCode: 12007,
+      requiredKnowledge: 'Fonaments de seguretat, HTTP, autenticació.',
+      isPaid: false,
+      offerOrigin: 'Escola d\'Enginyeria',
+      callPeriod: 'Ordinària',
+      period: 'Anual',
+      offerPeriod: '2025-09 / 2026-06',
+      subjectType: 'Recerca',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mES.id,
+      creatorId: prof1.id,
+      tutorId: prof1.id
+    },
+    {
+      title: 'Integració de LLMs en eines de suport educatiu',
+      description: 'Exploració de models de llenguatge per generar feedback automàtic en exercicis de programació.',
+      academicYear: '2025-2026',
+      maxSlots: 2,
+      status: 'TUTOR_ASSIGNED',
+      offerCode: 12008,
+      requiredKnowledge: 'Python, APIs REST, nocions de NLP.',
+      isPaid: false,
+      offerOrigin: 'Escola d\'Enginyeria',
+      callPeriod: 'Ordinària',
+      period: 'Anual',
+      offerPeriod: '2025-09 / 2026-06',
+      subjectType: 'Recerca',
+      department: 'Ciències de la Computació',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mComp.id,
+      creatorId: prof1.id,
+      tutorId: prof1.id
+    },
+    {
+      title: 'Optimització de pipelines CI/CD amb contenidors',
+      description: 'Disseny i avaluació de pipelines de desplegament continu usant Docker i GitHub Actions.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'TUTOR_ASSIGNED',
+      offerCode: 12009,
+      requiredKnowledge: 'Docker, Git, Linux bàsic.',
+      isPaid: false,
+      offerOrigin: 'Escola d\'Enginyeria',
+      callPeriod: 'Ordinària',
+      period: 'Semestral',
+      offerPeriod: '2026-02 / 2026-06',
+      subjectType: 'Desenvolupament',
+      department: 'Arquitectura de Computadors i Sistemes Operatius',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mEC.id,
+      creatorId: prof2.id,
+      tutorId: prof2.id
     }
   ];
 
@@ -237,6 +309,7 @@ async function main() {
   console.log('  - ana@autonoma.cat       (STUDENT)');
   console.log('  - bruno@autonoma.cat     (STUDENT)');
   console.log('  - clara@autonoma.cat     (STUDENT)');
+  console.log('  - sergio@autonoma.cat    (STUDENT - no proposals)');
 }
 
 main()
