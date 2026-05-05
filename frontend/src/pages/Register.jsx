@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
 
 export default function Register() {
     const [formData, setFormData] = useState({
@@ -14,8 +15,29 @@ export default function Register() {
     });
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [loading, setLoading] = useState(true);
+    const [mentions, setMentions] = useState([]);
     const { register } = useAuth();
     const navigate = useNavigate();
+
+    useEffect(() => {
+        const fetchMentions = async () => {
+            try {
+                setLoading(true);
+                const { data } = await api.get('/auth/all-mentions');
+                setMentions(data);
+                console.log(data)
+            } catch (err) {
+                setError(err.response?.data?.error || 'Failed to load available mentions');
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchMentions();
+    }, []);
+
+    if (loading) return <p>Loading available mentions...</p>;
+    if (error) return <p style={{ color: 'red' }}>{error}</p>;
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -75,12 +97,7 @@ export default function Register() {
 
                 {formData.role === 'STUDENT' && (
                     <select name="mentionId" value={formData.mentionId} onChange={handleChange} required style={{ padding: '8px' }}>
-                        {/* Fix this harcoded values that were broken by a reseed */}
-                        <option value="">Select mention</option>
-                        <option value="5">Enginyeria del Software</option>
-                        <option value="8">Enginyeria de Computadors</option>
-                        <option value="7">Computació</option>
-                        <option value="6">Tecnologies de la Informació</option>
+                        { mentions.map((mention) => <option value={mention.id}>{mention.name}</option> ) }
                     </select>
                 )}
 
@@ -92,6 +109,6 @@ export default function Register() {
             <p style={{ marginTop: '16px' }}>
                 Already have an account? <Link to="/login">Login</Link>
             </p>
-        </div>
+        </div >
     );
 }

@@ -146,4 +146,17 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { register, login };
+// GET /api/mentions
+const getAllMentions = async (req, res) => {
+  try {
+    const mentions = await prisma.mention.findMany();
+    res.json(mentions)
+
+  } catch (error) {
+    console.error("Get mentions error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+
+}
+
+module.exports = { register, login, getAllMentions };
