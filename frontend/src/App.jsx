@@ -11,7 +11,9 @@ import CreateProposal from './pages/CreateProposal';
 import MyProposals from './pages/MyProposals';
 import PendingProposals from './pages/PendingProposals';
 import Dashboard from './pages/Dashboard';
+import RegisteredStudents from './pages/RegisteredStudents';
 import BrowseAvailable from './pages/BrowseAvailable';
+import BrowseAvailableStudent from './pages/BrowseAvailableStudent';
 
 function Home() {
   const { user } = useAuth();
@@ -19,7 +21,7 @@ function Home() {
 
   const shortcutsByRole = {
     STUDENT: [
-      { to: '/proposals', label: t('home.exploreProposals') },
+      { to: '/proposals/available-for-selection', label: t('home.exploreProposals') },
       { to: '/proposals/new', label: t('home.createProposal') },
       { to: '/my-proposals', label: t('home.myProposals') }
     ],
@@ -93,6 +95,11 @@ function AppRoutes() {
           <Layout><CreateProposal /></Layout>
         </ProtectedRoute>
       } />
+      <Route path="/proposals/available-for-selection" element={
+        <ProtectedRoute allowedRoles={['STUDENT']}>
+          <Layout><BrowseAvailableStudent /></Layout>
+        </ProtectedRoute>
+      } />
       <Route path="/proposals/available" element={
         <ProtectedRoute allowedRoles={['PROFESSOR']}>
           <Layout><BrowseAvailable /></Layout>
@@ -116,6 +123,11 @@ function AppRoutes() {
       <Route path="/dashboard" element={
         <ProtectedRoute allowedRoles={['COORDINATOR']}>
           <Layout><Dashboard /></Layout>
+        </ProtectedRoute>
+      } />
+      <Route path="/registered-students" element={
+        <ProtectedRoute allowedRoles={['COORDINATOR']}>
+          <Layout><RegisteredStudents /></Layout>
         </ProtectedRoute>
       } />
 

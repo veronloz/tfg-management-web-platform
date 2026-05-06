@@ -54,6 +54,12 @@ export default function Dashboard() {
       label: 'Registered students',
       value: stats.registeredStudents,
       color: '#0275d8',
+      link: ' /registered-students'
+    },
+    {
+      label: 'Registered teachers',
+      value: stats.registeredTeachers,
+      color: '#29d802',
       link: null
     }
   ];
@@ -62,7 +68,7 @@ export default function Dashboard() {
     <div>
       <h1 style={{ marginBottom: '20px' }}>Dashboard</h1>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', gap: '16px' }}>
         {cards.map((card) => {
           const content = (
             <div style={{ ...cardStyle, borderTop: `4px solid ${card.color}` }}>
