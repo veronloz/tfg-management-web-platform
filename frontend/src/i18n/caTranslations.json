@@ -25,7 +25,16 @@
        "existingUser": "Correu o NIU ja registrat."
     }
   },
-  "login": {},
+  "login": {
+    "title": "Inicia sessió",
+    "email": "Correu electrònic",
+    "password": "Contrasenya",
+    "submit": "Inicia sessió",
+    "submitting": "Iniciant sessió...",
+    "error": "No s'ha pogut iniciar sessió.",
+    "noAccount": "No tens un compte?",
+    "registerLink": "Registra't"
+  },
 
   "home": {
     "welcome": "Benvingut {{firstName}}!",

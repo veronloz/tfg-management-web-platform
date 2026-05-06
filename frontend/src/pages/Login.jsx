@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
@@ -9,6 +10,7 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -19,21 +21,21 @@ export default function Login() {
       await login(email, password);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.error || 'Login failed');
+      setError(err.response?.data?.error || t('login.error'));
       setSubmitting(false);
     }
   };
 
   return (
     <div style={{ maxWidth: '400px', margin: '80px auto' }}>
-      <h1>Login</h1>
+      <h1>{t('login.title')}</h1>
 
       {error && <p style={{ color: 'red' }}>{error}</p>}
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <input
           type="email"
-          placeholder="Email"
+          placeholder={t('login.email')}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
@@ -41,7 +43,7 @@ export default function Login() {
         />
         <input
           type="password"
-          placeholder="Password"
+          placeholder={t('login.password')}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
@@ -60,12 +62,12 @@ export default function Login() {
             opacity: submitting ? 0.7 : 1
           }}
         >
-          {submitting ? 'Signing in...' : 'Login'}
+          {submitting ? t('login.submitting') : t('login.submit')}
         </button>
       </form>
 
       <p style={{ marginTop: '16px' }}>
-        Don't have an account? <Link to="/register">Register</Link>
+        {t('login.noAccount')} <Link to="/register">{t('login.registerLink')}</Link>
       </p>
     </div>
   );
