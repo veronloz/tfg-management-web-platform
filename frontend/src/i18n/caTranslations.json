@@ -1,4 +1,9 @@
 {
+  "role" : {
+      "STUDENT": "ALUMNE",
+      "PROFESSOR": "PROFESSOR",
+      "COORDINATOR": "COORDINADOR"
+    },
   "register": {
     "registerTitle": "Registre",
     "creationSuccess": "Compte creat correctament!",
@@ -8,11 +13,6 @@
     "institutionalEmail": "Correu electrònic",
     "password": "Contrasenya",
     "niu": "NIU",
-    "role" : {
-      "student": "Alumne",
-      "professor": "Professor",
-      "coordinator": "Coordinador"
-    },
     "actionButton": "Registrar-se",
     "existingAccount": "Ja tens un compte?",
     "loginButton": "Inicia sessió",
@@ -24,8 +24,21 @@
        "password": "La contrasenya ha de tenir almenys 8 caràcters, 1 majúscula i 1 número.",
        "existingUser": "Correu o NIU ja registrat."
     }
-
   },
+  "login": {},
+
+  "home": {
+    "welcome": "Benvingut {{firstName}}!",
+    "signedInAs": "Has iniciat sessió com a ({{role}})",
+    "getStarted": "Escull per on vols començar",
+    "exploreProposals": "Explorar propostes",
+    "myProposals": "Les meves propostes",
+    "createProposal": "Crear nova proposta",
+    "dashboard": "Dashboard",
+    "pendingValidation": "Validacions pendents",
+    "allProposals": "Totes les propostes"
+  },
+
   "proposalDetail": {
     "loading": "Carregant proposta...",
     "error": "Error en carregar la proposta",

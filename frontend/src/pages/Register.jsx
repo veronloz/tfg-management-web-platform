@@ -84,9 +84,9 @@ export default function Register() {
                 <input name="niu" placeholder={t("register.niu")} value={formData.niu} onChange={handleChange} required style={{ padding: '8px' }} />
 
                 <select name="role" value={formData.role} onChange={handleChange} style={{ padding: '8px' }}>
-                    <option value="STUDENT">{t("register.role.student")}</option>
-                    <option value="PROFESSOR">{t("register.role.professor")}</option>
-                    <option value="COORDINATOR">{t("register.role.coordinator")}</option>
+                    <option value="STUDENT">{t("role.student")}</option>
+                    <option value="PROFESSOR">{t("role.professor")}</option>
+                    <option value="COORDINATOR">{t("role.coordinator")}</option>
                 </select>
 
                 {formData.role === 'STUDENT' && (

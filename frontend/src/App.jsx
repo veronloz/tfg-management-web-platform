@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { useTranslation } from 'react-i18next';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 import Login from './pages/Login';
@@ -14,22 +15,23 @@ import BrowseAvailable from './pages/BrowseAvailable';
 
 function Home() {
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const shortcutsByRole = {
     STUDENT: [
-      { to: '/proposals', label: 'Browse proposals' },
-      { to: '/proposals/new', label: 'Create a proposal' },
-      { to: '/my-proposals', label: 'My proposals' }
+      { to: '/proposals', label: t('home.exploreProposals') },
+      { to: '/proposals/new', label: t('home.createProposal') },
+      { to: '/my-proposals', label: t('home.myProposals') }
     ],
     PROFESSOR: [
-      { to: '/proposals/available', label: 'Browse proposals' },
-      { to: '/proposals/new', label: 'Offer a proposal' },
-      { to: '/my-proposals', label: 'My proposals' }
+      { to: '/proposals/available', label: t('home.exploreProposals') },
+      { to: '/proposals/new', label: t('home.createProposal') },
+      { to: '/my-proposals', label: t('home.myProposals') }
     ],
     COORDINATOR: [
-      { to: '/dashboard', label: 'Dashboard' },
-      { to: '/pending-proposals', label: 'Pending validations' },
-      { to: '/proposals', label: 'All proposals' }
+      { to: '/dashboard', label: t('home.dashboard') },
+      { to: '/pending-proposals', label: t('home.pendingValidation') },
+      { to: '/proposals', label: t('home.allProposals') }
     ]
   };
 
@@ -37,9 +39,9 @@ function Home() {
 
   return (
     <div style={{ maxWidth: '720px', margin: '0 auto' }}>
-      <h1>Welcome, {user.firstName}!</h1>
+      <h1>{t("home.welcome", { firstName: user.firstName })}!</h1>
       <p style={{ color: '#666', marginBottom: '24px' }}>
-        You are signed in as <strong>{user.role}</strong>. Pick where to start:
+        {t("home.signedInAs", { role: t(`role.${user.role}`) })} {t("home.getStarted")}
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
