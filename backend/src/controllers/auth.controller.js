@@ -11,7 +11,7 @@ const register = async (req, res) => {
 
     // Validate required fields
     if (!firstName || !lastName || !email || !password || !niu || !role) {
-      return res.status(400).json({ error: "All fields are required" });
+      return res.status(400).json({ error: "register.requireFields" });
     }
 
     //Normalized email
@@ -22,18 +22,18 @@ const register = async (req, res) => {
     if (!nameRegex.test(firstName) || !nameRegex.test(lastName)) {
       return res
         .status(400)
-        .json({ error: "Names cannot contain numbers or special characters" });
+        .json({ error: "register.error.namesAllowed" });
     }
 
     // Validate institutional email -- only for students
     const validDomains = process.env.STUDENT_EMAIL_DOMAINS.split(',')
     if (role === "STUDENT" && !validDomains.some(domain => normalizedEmail.endsWith('@' + domain)) ) {
-    return res.status(400).json({ error: `Must use a UAB institutional email (${validDomains.join(" or ")})` });
+    return res.status(400).json({ error: `register.error.invalidEmail`, domains: validDomains.join(" or ")});
     }
 
     // Validate NIU (7 digits)
     if (!/^\d{7}$/.test(niu)) {
-      return res.status(400).json({ error: "NIU must be exactly 7 digits" });
+      return res.status(400).json({ error: "register.error.niu" });
     }
 
     // Validate password strength (min 8 chars, 1 uppercase, 1 number)
@@ -46,7 +46,7 @@ const register = async (req, res) => {
         .status(400)
         .json({
           error:
-            "Password must be at least 8 characters with 1 uppercase letter and 1 number",
+            "register.error.password"
         });
     }
 
@@ -64,7 +64,7 @@ const register = async (req, res) => {
     });
 
     if (existingUser) {
-      return res.status(409).json({ error: "Email or NIU already registered" });
+      return res.status(409).json({ error: "register.error.existingUser" });
     }
 
     // Hash password

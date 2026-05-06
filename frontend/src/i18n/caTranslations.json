@@ -1,4 +1,31 @@
 {
+  "register": {
+    "registerTitle": "Registre",
+    "creationSuccess": "Compte creat correctament!",
+    "creationError": "Error en crear el compte.",
+    "name": "Nom",
+    "lastName": "Cognoms",
+    "institutionalEmail": "Correu electrònic",
+    "password": "Contrasenya",
+    "niu": "NIU",
+    "role" : {
+      "student": "Alumne",
+      "professor": "Professor",
+      "coordinator": "Coordinador"
+    },
+    "actionButton": "Registrar-se",
+    "existingAccount": "Ja tens un compte?",
+    "loginButton": "Inicia sessió",
+    "error": {
+       "requireFields": "Tots els camps són obligatoris.",
+       "namesAllowed": "Nom i cognoms només no poden contenir caràcters especials ni números.",
+       "invalidEmail": "Si us plau, utilitza una adreça de correu electrònic institucional vàlida ({{domains}}).",
+       "niu": "El NIU ha de ser un número vàlid.",
+       "password": "La contrasenya ha de tenir almenys 8 caràcters, 1 majúscula i 1 número.",
+       "existingUser": "Correu o NIU ja registrat."
+    }
+
+  },
   "proposalDetail": {
     "loading": "Carregant proposta...",
     "error": "Error en carregar la proposta",
