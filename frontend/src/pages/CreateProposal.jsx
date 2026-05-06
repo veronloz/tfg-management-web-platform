@@ -10,6 +10,9 @@ const labelStyle = { fontWeight: '500', fontSize: '14px' };
 const inputStyle = { padding: '8px', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' };
 
 export default function CreateProposal() {
+  const [mentions, setMentions] = useState([]);
+  const [success, setSuccess] = useState('');
+  const [loading, setLoading] = useState(true);
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -20,14 +23,47 @@ export default function CreateProposal() {
     }
   }, [checkingProposal, hasProposal, navigate]);
 
+  useEffect(() => {
+    const fetchMentions = async () => {
+      try {
+        setLoading(true);
+        const { data } = await api.get('/auth/all-mentions');
+        setMentions(data);
+        console.log(data)
+      } catch (err) {
+        setError(err.response?.data?.error || 'Failed to load available mentions');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchMentions();
+  }, []);
+
+  const defaultAcademicYear = `${new Date().getFullYear() - 1}-${new Date().getFullYear()}`; // 2025-2026
+  const defaultPeriod = (new Date().getMonth() > 7) ? 'Primer semestre' : 'Segon semestre'; // After agost
+  const defaulSubjectType = "Treball fi d'estudis de Grau/Màster"
+  // TODO: fix them when I know the real values
+  const hardcodedCallPeriods = [
+    'GEI Enginyeria del Software - 1r semestre',
+    'GEI Enginyeria del Software - 2n semestre',
+    'GEI Enginyeria de Computadors - 1r semestre',
+    'GEI Enginyeria de Computadors - 2n semestre',
+    'GEI Tecnologie de la Informació - 1r semestre',
+    'GEI Tecnologie de la Informació - 2n semestre',
+    'GEI Computació - 1r semestre',
+    'GEI Computació - 2n semestre',
+    'Altres convocatòries'
+  ];
+
+
   const [formData, setFormData] = useState({
     offerCode: '',
     offerOrigin: '',
     callPeriod: '',
-    academicYear: '',
-    period: '',
-    offerPeriod: '',
-    subjectType: '',
+    academicYear: defaultAcademicYear,
+    period: defaultPeriod,
+    offerPeriod: defaultPeriod,
+    subjectType: defaulSubjectType,
     title: '',
     description: '',
     requiredKnowledge: '',
@@ -101,24 +137,33 @@ export default function CreateProposal() {
 
         <div style={fieldStyle}>
           <label htmlFor="offerOrigin" style={labelStyle}>Origen de l'oferta</label>
-          <input
+          <select
             id="offerOrigin"
             name="offerOrigin"
             value={formData.offerOrigin}
             onChange={handleChange}
             style={inputStyle}
-          />
+          >
+            <option value="">Selecciona un origen</option>
+            <option value="Alumne">Alumne</option>
+            <option value="Professor">Professor</option>
+            <option value="Empresa">Empresa</option>
+            <option value="Altres">Altres</option>
+          </select>
         </div>
 
         <div style={fieldStyle}>
           <label htmlFor="callPeriod" style={labelStyle}>Convocatòria</label>
-          <input
+          <select
             id="callPeriod"
             name="callPeriod"
             value={formData.callPeriod}
             onChange={handleChange}
             style={inputStyle}
-          />
+          >
+            <option value="">Selecciona una convocatòria</option>
+            {hardcodedCallPeriods.map((cp) => <option value={cp}>{cp}</option>)}
+          </select>
         </div>
 
         <div style={fieldStyle}>
@@ -136,35 +181,44 @@ export default function CreateProposal() {
 
         <div style={fieldStyle}>
           <label htmlFor="period" style={labelStyle}>Període</label>
-          <input
+          <select
             id="period"
             name="period"
             value={formData.period}
             onChange={handleChange}
             style={inputStyle}
-          />
+          >
+            <option value="Primer semestre">Primer semestre</option>
+            <option value="Segon semestre">Segon semestre</option>
+          </select>
         </div>
 
         <div style={fieldStyle}>
           <label htmlFor="offerPeriod" style={labelStyle}>Període de l'oferta</label>
-          <input
+          <select
             id="offerPeriod"
             name="offerPeriod"
             value={formData.offerPeriod}
             onChange={handleChange}
             style={inputStyle}
-          />
+          >
+            <option value="Primer semestre">Primer semestre</option>
+            <option value="Segon semestre">Segon semestre</option>
+          </select>
         </div>
 
         <div style={fieldStyle}>
           <label htmlFor="subjectType" style={labelStyle}>Tipus d'assignatura</label>
-          <input
+          <select
             id="subjectType"
             name="subjectType"
             value={formData.subjectType}
             onChange={handleChange}
             style={inputStyle}
-          />
+          >
+            <option value="19">Treball fi d'estudis de Grau/Màster</option>
+            <option value="">Altres</option>
+          </select>
         </div>
 
         <div style={fieldStyle}>
@@ -215,15 +269,12 @@ export default function CreateProposal() {
             style={inputStyle}
           >
             <option value="">Selecciona una menció</option>
-            <option value="1">Enginyeria del Software</option>
-            <option value="2">Enginyeria de Computadors</option>
-            <option value="3">Computació</option>
-            <option value="4">Tecnologies de la Informació</option>
+            {mentions.map((mention) => <option value={mention.id}>{mention.name}</option>)}
           </select>
         </div>
 
         <div style={fieldStyle}>
-          <label htmlFor="maxSlots" style={labelStyle}>Nombre de places / assignades</label>
+          <label htmlFor="maxSlots" style={labelStyle}>Nombre de places</label>
           <input
             id="maxSlots"
             name="maxSlots"
