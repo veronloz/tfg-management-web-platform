@@ -13,6 +13,8 @@
     "institutionalEmail": "Correu electrònic",
     "password": "Contrasenya",
     "niu": "NIU",
+    "role": "Rol",
+    "mention": "Menció",
     "actionButton": "Registrar-se",
     "existingAccount": "Ja tens un compte?",
     "loginButton": "Inicia sessió",
@@ -24,6 +26,14 @@
        "password": "La contrasenya ha de tenir almenys 8 caràcters, 1 majúscula i 1 número.",
        "existingUser": "Correu o NIU ja registrat."
     }
+  },
+  "nav": {
+    "appName": "Plataforma de gestió de propostes de TFGs",
+    "proposals": "Totes les propostes",
+    "myProposals": "Les meves propostes",
+    "pending": "Pendents de validació",
+    "dashboard": "Dashboard",
+    "logout": "Tanca sessió"
   },
   "login": {
     "title": "Inicia sessió",
