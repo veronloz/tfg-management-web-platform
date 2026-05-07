@@ -54,7 +54,7 @@ export default function Dashboard() {
       label: 'Registered students',
       value: stats.registeredStudents,
       color: '#0275d8',
-      link: ' /registered-students'
+      link: '/registered-students'
     },
     {
       label: 'Registered teachers',

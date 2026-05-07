@@ -93,7 +93,7 @@ export default function MyProposals() {
       {error && <p style={{ color: 'red' }}>{error}</p>}
 
       {proposals.length === 0 ? (
-        <p>You haven't created any proposals yet.</p>
+        <p>You haven't created or selected any proposals yet.</p>
       ) : (
         <div style={{ display: 'grid', gap: '16px' }}>
           {proposals.map((proposal) => (

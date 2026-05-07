@@ -64,7 +64,8 @@ async function main() {
       passwordHash,
       niu: '3000001',
       role: 'STUDENT',
-      mentionId: mES.id
+      mentionId: mES.id,
+      averageGrade: 8.45
     }
   });
 
@@ -76,7 +77,8 @@ async function main() {
       passwordHash,
       niu: '3000002',
       role: 'STUDENT',
-      mentionId: mComp.id
+      mentionId: mComp.id,
+      averageGrade: 7.10
     }
   });
 
@@ -88,7 +90,8 @@ async function main() {
       passwordHash,
       niu: '3000003',
       role: 'STUDENT',
-      mentionId: mTI.id
+      mentionId: mTI.id,
+      averageGrade: 9.20
     }
   });
 
@@ -100,7 +103,8 @@ async function main() {
       passwordHash,
       niu: '3000004',
       role: 'STUDENT',
-      mentionId: mES.id
+      mentionId: mES.id,
+      averageGrade: 6.75
     }
   });
 
