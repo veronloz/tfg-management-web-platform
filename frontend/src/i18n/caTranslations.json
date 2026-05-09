@@ -15,6 +15,7 @@
     "niu": "NIU",
     "role": "Rol",
     "mention": "Menció",
+    "selectMention": "Selecciona una menció",
     "actionButton": "Registrar-se",
     "existingAccount": "Ja tens un compte?",
     "loginButton": "Inicia sessió",
@@ -93,5 +94,12 @@
       "TUTOR_ASSIGNED": "Tutor assignat",
       "STUDENT_ASSIGNED": "Alumne assignat"
     }
-  }
+  },
+      "browseAvailableStudent": {
+      "title": "Explorar propostes disponibles",
+      "description": "Aquí pots veure totes les propostes disponibles per a seleccionar",
+      "availableSlots": "Places disponibles",
+      "selectButton": "Seleccionar proposta"
+
+    }
 }

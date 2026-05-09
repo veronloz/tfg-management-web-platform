@@ -286,6 +286,10 @@ const getAvailableForSelection = async (req, res) => {
       }
     });
 
+    if (!studentMention?.mentionId) {
+      return res.json([]);
+    }
+
     const studentMentionProposals = await prisma.proposal.findMany({
       where: {
         mentionId: studentMention.mentionId,

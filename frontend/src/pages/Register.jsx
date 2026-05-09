@@ -33,7 +33,6 @@ export default function Register() {
                 setLoading(true);
                 const { data } = await api.get('/auth/all-mentions');
                 setMentions(data);
-                console.log(data)
             } catch (err) {
                 setError(err.response?.data?.error || 'Failed to load available mentions');
             } finally {
@@ -115,6 +114,7 @@ export default function Register() {
                     <div style={fieldStyle}>
                         <label htmlFor="mentionId">{t("register.mention")}</label>
                         <select name="mentionId" value={formData.mentionId} onChange={handleChange} required style={{ padding: '8px' }}>
+                            <option value="">{t("register.selectMention")}</option>
                             {mentions.map((mention) => <option value={mention.id}>{mention.name}</option>)}
                         </select>
                     </div>
