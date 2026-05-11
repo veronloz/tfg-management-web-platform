@@ -46,7 +46,7 @@ export default function BrowseAvailable() {
               className={styles.proposalLink}
             >
               <div className={styles.proposalCard}>
-                <div>
+                <div className={styles.proposalInfo}>
                   <h3 className={styles.proposalTitle}>{proposal.title}</h3>
                   <p className={styles.proposalMeta}>
                     {proposal.mention?.name} · Created by {proposal.creator?.firstName} {proposal.creator?.lastName}
@@ -58,6 +58,7 @@ export default function BrowseAvailable() {
                 <button
                   className={styles.tutorBtn}
                   onClick={async (e) => {
+                    if (!window.confirm(`Are you sure you want to tutor "${proposal.title}"?`)) return;
                     e.preventDefault();
                     try {
                       await api.patch(`/proposals/${proposal.id}/tutor`);
