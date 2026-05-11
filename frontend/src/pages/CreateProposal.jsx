@@ -4,10 +4,7 @@ import useHasProposal from '../hooks/useHasProposal';
 import { useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
-
-const fieldStyle = { display: 'flex', flexDirection: 'column', gap: '4px' };
-const labelStyle = { fontWeight: '500', fontSize: '14px' };
-const inputStyle = { padding: '8px', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' };
+import styles from './CreateProposal.module.css';
 
 export default function CreateProposal() {
   const [mentions, setMentions] = useState([]);
@@ -117,32 +114,32 @@ export default function CreateProposal() {
   };
 
   return (
-    <div style={{ maxWidth: '600px', margin: '0 auto', padding: '0 16px' }}>
+    <div className={styles.container}>
       <h1>New Proposal</h1>
-      {user && <p style={{ color: '#666', fontSize: '14px' }}>Creating as {user.firstName} {user.lastName} ({user.role})</p>}
+      {user && <p className={styles.subtitle}>Creating as {user.firstName} {user.lastName} ({user.role})</p>}
 
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {error && <p className={styles.error}>{error}</p>}
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        <div style={fieldStyle}>
-          <label htmlFor="offerCode" style={labelStyle}>Codi d'oferta</label>
+      <form onSubmit={handleSubmit} className={styles.form}>
+        <div className={styles.field}>
+          <label htmlFor="offerCode" className={styles.label}>Codi d'oferta</label>
           <input
             id="offerCode"
             name="offerCode"
             value={formData.offerCode}
             onChange={handleChange}
-            style={inputStyle}
+            className={styles.input}
           />
         </div>
 
-        <div style={fieldStyle}>
-          <label htmlFor="offerOrigin" style={labelStyle}>Origen de l'oferta</label>
+        <div className={styles.field}>
+          <label htmlFor="offerOrigin" className={styles.label}>Origen de l'oferta</label>
           <select
             id="offerOrigin"
             name="offerOrigin"
             value={formData.offerOrigin}
             onChange={handleChange}
-            style={inputStyle}
+            className={styles.input}
           >
             <option value="">Selecciona un origen</option>
             <option value="Alumne">Alumne</option>
@@ -152,22 +149,22 @@ export default function CreateProposal() {
           </select>
         </div>
 
-        <div style={fieldStyle}>
-          <label htmlFor="callPeriod" style={labelStyle}>Convocatòria</label>
+        <div className={styles.field}>
+          <label htmlFor="callPeriod" className={styles.label}>Convocatòria</label>
           <select
             id="callPeriod"
             name="callPeriod"
             value={formData.callPeriod}
             onChange={handleChange}
-            style={inputStyle}
+            className={styles.input}
           >
             <option value="">Selecciona una convocatòria</option>
             {hardcodedCallPeriods.map((cp) => <option value={cp}>{cp}</option>)}
           </select>
         </div>
 
-        <div style={fieldStyle}>
-          <label htmlFor="academicYear" style={labelStyle}>Any acadèmic</label>
+        <div className={styles.field}>
+          <label htmlFor="academicYear" className={styles.label}>Any acadèmic</label>
           <input
             id="academicYear"
             name="academicYear"
@@ -175,66 +172,66 @@ export default function CreateProposal() {
             value={formData.academicYear}
             onChange={handleChange}
             required
-            style={inputStyle}
+            className={styles.input}
           />
         </div>
 
-        <div style={fieldStyle}>
-          <label htmlFor="period" style={labelStyle}>Període</label>
+        <div className={styles.field}>
+          <label htmlFor="period" className={styles.label}>Període</label>
           <select
             id="period"
             name="period"
             value={formData.period}
             onChange={handleChange}
-            style={inputStyle}
+            className={styles.input}
           >
             <option value="Primer semestre">Primer semestre</option>
             <option value="Segon semestre">Segon semestre</option>
           </select>
         </div>
 
-        <div style={fieldStyle}>
-          <label htmlFor="offerPeriod" style={labelStyle}>Període de l'oferta</label>
+        <div className={styles.field}>
+          <label htmlFor="offerPeriod" className={styles.label}>Període de l'oferta</label>
           <select
             id="offerPeriod"
             name="offerPeriod"
             value={formData.offerPeriod}
             onChange={handleChange}
-            style={inputStyle}
+            className={styles.input}
           >
             <option value="Primer semestre">Primer semestre</option>
             <option value="Segon semestre">Segon semestre</option>
           </select>
         </div>
 
-        <div style={fieldStyle}>
-          <label htmlFor="subjectType" style={labelStyle}>Tipus d'assignatura</label>
+        <div className={styles.field}>
+          <label htmlFor="subjectType" className={styles.label}>Tipus d'assignatura</label>
           <select
             id="subjectType"
             name="subjectType"
             value={formData.subjectType}
             onChange={handleChange}
-            style={inputStyle}
+            className={styles.input}
           >
             <option value="19">Treball fi d'estudis de Grau/Màster</option>
             <option value="">Altres</option>
           </select>
         </div>
 
-        <div style={fieldStyle}>
-          <label htmlFor="title" style={labelStyle}>Títol</label>
+        <div className={styles.field}>
+          <label htmlFor="title" className={styles.label}>Títol</label>
           <input
             id="title"
             name="title"
             value={formData.title}
             onChange={handleChange}
             required
-            style={inputStyle}
+            className={styles.input}
           />
         </div>
 
-        <div style={fieldStyle}>
-          <label htmlFor="description" style={labelStyle}>Descripció</label>
+        <div className={styles.field}>
+          <label htmlFor="description" className={styles.label}>Descripció</label>
           <textarea
             id="description"
             name="description"
@@ -242,39 +239,39 @@ export default function CreateProposal() {
             onChange={handleChange}
             required
             rows={5}
-            style={inputStyle}
+            className={styles.input}
           />
         </div>
 
-        <div style={fieldStyle}>
-          <label htmlFor="requiredKnowledge" style={labelStyle}>Coneixements o formació</label>
+        <div className={styles.field}>
+          <label htmlFor="requiredKnowledge" className={styles.label}>Coneixements o formació</label>
           <textarea
             id="requiredKnowledge"
             name="requiredKnowledge"
             value={formData.requiredKnowledge}
             onChange={handleChange}
             rows={3}
-            style={inputStyle}
+            className={styles.input}
           />
         </div>
 
-        <div style={fieldStyle}>
-          <label htmlFor="mentionId" style={labelStyle}>Menció</label>
+        <div className={styles.field}>
+          <label htmlFor="mentionId" className={styles.label}>Menció</label>
           <select
             id="mentionId"
             name="mentionId"
             value={formData.mentionId}
             onChange={handleChange}
             required
-            style={inputStyle}
+            className={styles.input}
           >
             <option value="">Selecciona una menció</option>
             {mentions.map((mention) => <option value={mention.id}>{mention.name}</option>)}
           </select>
         </div>
 
-        <div style={fieldStyle}>
-          <label htmlFor="maxSlots" style={labelStyle}>Nombre de places</label>
+        <div className={styles.field}>
+          <label htmlFor="maxSlots" className={styles.label}>Nombre de places</label>
           <input
             id="maxSlots"
             name="maxSlots"
@@ -283,11 +280,11 @@ export default function CreateProposal() {
             value={formData.maxSlots}
             onChange={handleChange}
             required
-            style={inputStyle}
+            className={styles.input}
           />
         </div>
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <label className={styles.checkboxLabel}>
           <input
             name="isGroup"
             type="checkbox"
@@ -297,29 +294,29 @@ export default function CreateProposal() {
           Realitzar en grup
         </label>
 
-        <div style={fieldStyle}>
-          <label htmlFor="department" style={labelStyle}>Departament/Àrea/Servei on es realitzarà la pràctica</label>
+        <div className={styles.field}>
+          <label htmlFor="department" className={styles.label}>Departament/Àrea/Servei on es realitzarà la pràctica</label>
           <input
             id="department"
             name="department"
             value={formData.department}
             onChange={handleChange}
-            style={inputStyle}
+            className={styles.input}
           />
         </div>
 
-        <div style={fieldStyle}>
-          <label htmlFor="institution" style={labelStyle}>Institució</label>
+        <div className={styles.field}>
+          <label htmlFor="institution" className={styles.label}>Institució</label>
           <input
             id="institution"
             name="institution"
             value={formData.institution}
             onChange={handleChange}
-            style={inputStyle}
+            className={styles.input}
           />
         </div>
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <label className={styles.checkboxLabel}>
           <input
             name="isPaid"
             type="checkbox"
@@ -332,22 +329,13 @@ export default function CreateProposal() {
         <button
           type="submit"
           disabled={submitting}
-          style={{
-            padding: '10px',
-            backgroundColor: '#1a1a2e',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: submitting ? 'not-allowed' : 'pointer',
-            opacity: submitting ? 0.7 : 1,
-            marginTop: '8px'
-          }}
+          className={styles.submitBtn}
         >
           {submitting ? 'Creating...' : 'Create Proposal'}
         </button>
       </form>
 
-      <p style={{ marginTop: '16px' }}>
+      <p className={styles.footer}>
         <Link to="/proposals">← Back to proposals</Link>
       </p>
     </div>

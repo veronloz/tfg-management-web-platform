@@ -2,6 +2,15 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import styles from './MyProposals.module.css';
+
+const statusColors = {
+  PENDING_VALIDATION: '#f0ad4e',
+  REJECTED: '#d9534f',
+  WITHOUT_TUTOR: '#5bc0de',
+  TUTOR_ASSIGNED: '#0275d8',
+  STUDENT_ASSIGNED: '#6c757d'
+};
 
 export default function MyProposals() {
   const { user } = useAuth();
@@ -41,14 +50,6 @@ export default function MyProposals() {
     }
   };
 
-  const statusColors = {
-    PENDING_VALIDATION: '#f0ad4e',
-    REJECTED: '#d9534f',
-    WITHOUT_TUTOR: '#5bc0de',
-    TUTOR_ASSIGNED: '#0275d8',
-    STUDENT_ASSIGNED: '#6c757d'
-  };
-
   if (loading) return <p>Loading your proposals...</p>;
 
   const isStudent = user?.role === 'STUDENT';
@@ -56,98 +57,60 @@ export default function MyProposals() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+      <div className={styles.header}>
         <h1>My Proposals</h1>
         {newProposalDisabled ? (
           <span
             title="Ya tens una proposta creada"
-            style={{
-              padding: '8px 14px',
-              backgroundColor: '#1a1a2e',
-              color: 'white',
-              borderRadius: '4px',
-              fontSize: '14px',
-              opacity: 0.5,
-              cursor: 'not-allowed'
-            }}
+            className={styles.newProposalBtnDisabled}
           >
             New Proposal
           </span>
         ) : (
           <Link
             to="/proposals/new"
-            style={{
-              padding: '8px 14px',
-              backgroundColor: '#1a1a2e',
-              color: 'white',
-              borderRadius: '4px',
-              textDecoration: 'none',
-              fontSize: '14px'
-            }}
+            className={styles.newProposalBtn}
           >
             New Proposal
           </Link>
         )}
       </div>
 
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {error && <p className={styles.error}>{error}</p>}
 
       {proposals.length === 0 ? (
         <p>You haven't created or selected any proposals yet.</p>
       ) : (
-        <div style={{ display: 'grid', gap: '16px' }}>
+        <div className={styles.proposalGrid}>
           {proposals.map((proposal) => (
-            <div
-              key={proposal.id}
-              style={{
-                padding: '16px',
-                backgroundColor: 'white',
-                borderRadius: '8px',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '16px'
-              }}
-            >
+            <div key={proposal.id} className={styles.proposalCard}>
               <Link
                 to={`/proposals/${proposal.id}`}
-                style={{ textDecoration: 'none', color: 'inherit', flex: 1 }}
+                className={styles.proposalLink}
               >
-                <h3 style={{ marginBottom: '4px' }}>{proposal.title}</h3>
-                <p style={{ color: '#666', fontSize: '14px' }}>
+                <h3 className={styles.proposalTitle}>{proposal.title}</h3>
+                <p className={styles.proposalMeta}>
                   {proposal.mention?.name}
                   {proposal.tutor && ` · Tutor: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
                 </p>
               </Link>
 
-              <span style={{
-                padding: '4px 12px',
-                borderRadius: '12px',
-                fontSize: '12px',
-                fontWeight: 'bold',
-                color: 'white',
-                backgroundColor: statusColors[proposal.status] || '#999'
-              }}>
+              <span
+                className={styles.statusBadge}
+                style={{ backgroundColor: statusColors[proposal.status] || '#999' }}
+              >
                 {proposal.status.replace(/_/g, ' ')}
               </span>
 
-              <button
-                onClick={() => handleDelete(proposal.id, proposal.title)}
-                disabled={deletingId === proposal.id}
-                style={{
-                  padding: '6px 12px',
-                  backgroundColor: '#d9534f',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: deletingId === proposal.id ? 'not-allowed' : 'pointer',
-                  opacity: deletingId === proposal.id ? 0.7 : 1,
-                  fontSize: '14px'
-                }}
-              >
-                {deletingId === proposal.id ? 'Deleting...' : 'Delete'}
-              </button>
+              {(proposal.status != 'PENDING_VALIDATION' && proposal.status != 'STUDENT_ASSIGNED') ? (
+                <button
+                  onClick={() => handleDelete(proposal.id, proposal.title)}
+                  disabled={deletingId === proposal.id}
+                  className={styles.deleteBtn}
+                >
+                  {deletingId === proposal.id ? 'Deleting...' : 'Delete'}
+                </button>
+              ): null }
             </div>
           ))}
         </div>
