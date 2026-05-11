@@ -1,16 +1,74 @@
 const { PrismaClient } = require("@prisma/client");
-  const prisma = new PrismaClient();
+const prisma = new PrismaClient();
 
-  const submitSelections = async (req, res) => {
-    // 1. Validar rol
-    const { proposalId, motivation } = req.body
-    // 2. Extraer selections del body
-    // 3. Validar cantidad, prioridades únicas, rango 1-6, no propia
-    // 4. Validar que las propuestas existen y no están en estados inválidos
-    // 5. Borrar selecciones previas del estudiante + insertar nuevas (transacción)
-    // 6. Responder
+const submitSelection = async (req, res) => {
+  const MAX_SELECTIONS = 6;
 
-    prisma.tfgSelection.count({ where: { studentId: req.user.id } })
-  };
+  const existingSelections = await prisma.tfgSelection.count({
+    where: { studentId: req.user.id },
+  });
+  if (existingSelections >= MAX_SELECTIONS) {
+    return res
+      .status(403)
+      .json({ error: "Només pots tenir 6 propostes escullides" });
+  }
 
-  module.exports = { submitSelections };
+  const { proposalId, motivation } = req.body;
+
+  // Porposal exist
+  const proposal = await prisma.proposal.findUnique({
+    where: {
+      id: proposalId,
+    },
+  });
+
+  if (!proposal) {
+    return res.status(404).json({ error: "Proposta no trobada" });
+  }
+
+  // Proposal is not already selected
+  const existingSelection = await prisma.tfgSelection.findFirst({
+    where: {
+      proposalId: proposalId,
+      studentId: req.user.id,
+    },
+  });
+
+  if (existingSelection) {
+    return res
+      .status(400)
+      .json({ error: "Ja has seleccionat aquesta proposta" });
+  }
+
+  // Proposal exists and has the right status
+  if (proposal.status != "TUTOR_ASSIGNED" && proposal.status != "STUDENT_ASSIGNED") {
+    return res.status(400).json({
+      error: "Aquesta proposta no està disponible per a ser seleccionada",
+    });
+  }
+
+  // Proposal exists and has available slots
+  if (proposal.maxSlots == proposal.assignedSlots) {
+    return res
+      .status(400)
+      .json({ error: "Aquesta proposta no té places disponibles" });
+  }
+
+  // Add proposal to selection
+  try {
+    const selection = await prisma.tfgSelection.create({
+      data: {
+        studentId: req.user.id,
+        proposalId: proposal.id,
+        priority: existingSelections + 1,
+        motivation,
+      },
+    });
+    res.status(201).json(selection);
+  } catch (error) {
+    console.error("Create selection error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+module.exports = { submitSelection };

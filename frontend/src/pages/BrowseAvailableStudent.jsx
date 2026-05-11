@@ -3,33 +3,57 @@ import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { t } from 'i18next';
 
+import { Dialog } from 'primereact/dialog';
+
 export default function BrowseAvailableStudent() {
   const [proposals, setProposals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedProposal, setSelectedProposal] = useState(null);
+  const [visible, setVisible] = useState(false);
+
+  const fetchProposals = async () => {
+    try {
+      setLoading(true);
+      const { data } = await api.get('/proposals/available-for-selection');
+      setProposals(data);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to load available proposals in your mentions');
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   useEffect(() => {
-    const fetchProposals = async () => {
-      try {
-        setLoading(true);
-        const { data } = await api.get('/proposals/available-for-selection');
-        setProposals(data);
-      } catch (err) {
-        setError(err.response?.data?.error || 'Failed to load available proposals in your mentions');
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchProposals();
   }, []);
 
   if (loading) return <p>Loading available proposals...</p>;
   if (error) return <p style={{ color: 'red' }}>{error}</p>;
 
+  const footerContent = (
+    <div>
+      <button onClick={() => setVisible(false)} > Rechazar </button>
+      <button onClick={async (e) => {
+        try {
+          await api.post(`/selections`, {
+            proposalId: selectedProposal.id,
+            motivation: document.getElementById('motivation').value
+          })
+          await fetchProposals();
+          setVisible(false);
+        } catch (err) {
+          alert(err.response?.data?.error || 'Failed to select this proposal');
+        }
+      }} > Aceptar </button>
+    </div >
+  );
+
   return (
     <div>
       <div style={{ marginBottom: '20px' }}>
-        <h1>Available proposals for tutoring</h1>
+        <h1>{t('browseAvailableStudent.title')}</h1>
         <p style={{ color: '#666', fontSize: '14px' }}>
           {t('browseAvailableStudent.description')}
         </p>
@@ -68,7 +92,7 @@ export default function BrowseAvailableStudent() {
                   color: 'white',
                   backgroundColor: '#238200'
                 }}>
-                 {t('browse.availableSlots')} {proposal.maxSlots - proposal.assignedSlots}
+                  {t('browseAvailableStudent.availableSlots')} {proposal.maxSlots - proposal.assignedSlots}
                 </span>
                 <button
                   style={{
@@ -79,17 +103,23 @@ export default function BrowseAvailableStudent() {
                     textDecoration: 'none',
                     fontSize: '14px'
                   }}
-                  onClick={async (e) => {
+                  onClick={(e) => {
                     e.preventDefault();
+                    setSelectedProposal(proposal);
+                    setVisible(true)
                   }}
                 >
-                  {t('browseAvailable.select')}
+                  {t('browseAvailableStudent.selectButton')}
                 </button>
               </div>
             </Link>
           ))}
+          <Dialog header={selectedProposal?.title} visible={visible} style={{ width: '50vw', height: '50vh' }} onHide={() => { if (!visible) return; setVisible(false); }} footer={footerContent}>
+            <textarea name="motivation" id="motivation" placeholder="Inserta la teva motivació" style={{ width: '100%', height: '100px' }} />
+          </Dialog>
         </div>
-      )}
-    </div>
+      )
+      }
+    </div >
   );
 }

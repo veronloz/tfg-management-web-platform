@@ -282,18 +282,25 @@ const getAvailableForSelection = async (req, res) => {
         id: req.user.id,
       },
       select: {
-        mentionId: true
-      }
+        mentionId: true,
+      },
     });
 
     if (!studentMention?.mentionId) {
       return res.json([]);
     }
 
+    const studentSelections = await prisma.tfgSelection.findMany({
+      where: { studentId: req.user.id },
+      select: { proposalId: true },
+    });
+    const selectedProposalIds = studentSelections.map((s) => s.proposalId);
+
     const studentMentionProposals = await prisma.proposal.findMany({
       where: {
         mentionId: studentMention.mentionId,
-        status: {in: ["TUTOR_ASSIGNED", "STUDENT_ASSIGNED"]}
+        status: { in: ["TUTOR_ASSIGNED", "STUDENT_ASSIGNED"] },
+        id: { notIn: selectedProposalIds }
       },
       include: {
         mention: true,
@@ -301,9 +308,11 @@ const getAvailableForSelection = async (req, res) => {
         tutor: { select: { id: true, firstName: true, lastName: true } },
       },
       orderBy: { id: "desc" },
-    })
+    });
 
-    const studentAvailableProposals = studentMentionProposals.filter((p) => p.maxSlots > p.assignedSlots)
+    const studentAvailableProposals = studentMentionProposals.filter(
+      (p) => p.maxSlots > p.assignedSlots,
+    );
 
     res.json(studentAvailableProposals);
   } catch (error) {
