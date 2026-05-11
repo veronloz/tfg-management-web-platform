@@ -289,6 +289,10 @@ const getAvailableForSelection = async (req, res) => {
     if (!studentMention?.mentionId) {
       return res.json([]);
     }
+    const hasCreatedProposal = await prisma.proposal.findFirst({ where: { creatorId: req.user.id } });
+    if (hasCreatedProposal) {
+      return res.json([]);
+    }
 
     const studentSelections = await prisma.tfgSelection.findMany({
       where: { studentId: req.user.id },

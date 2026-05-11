@@ -15,19 +15,25 @@ const statusColors = {
 export default function MyProposals() {
   const { user } = useAuth();
   const [proposals, setProposals] = useState([]);
+  const [selections, setSelections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [deletingId, setDeletingId] = useState(null);
 
+  const isStudent = user?.role === 'STUDENT';
+
   useEffect(() => {
-    fetchProposals();
+    fetchData();
   }, []);
 
-  const fetchProposals = async () => {
+  const fetchData = async () => {
     try {
       setLoading(true);
-      const { data } = await api.get('/proposals', { params: { userId: user.id } });
-      setProposals(data);
+      const requests = [api.get('/proposals', { params: { userId: user.id } })];
+      if (isStudent) requests.push(api.get('/selections/mine'));
+      const [proposalsRes, selectionsRes] = await Promise.all(requests);
+      setProposals(proposalsRes.data);
+      if (selectionsRes) setSelections(selectionsRes.data);
     } catch (err) {
       setError('Failed to load proposals');
     } finally {
@@ -52,7 +58,6 @@ export default function MyProposals() {
 
   if (loading) return <p>Loading your proposals...</p>;
 
-  const isStudent = user?.role === 'STUDENT';
   const newProposalDisabled = isStudent && proposals.length > 0;
 
   return (
@@ -78,42 +83,80 @@ export default function MyProposals() {
 
       {error && <p className={styles.error}>{error}</p>}
 
-      {proposals.length === 0 ? (
+      {proposals.length === 0 && selections.length === 0 ? (
         <p>You haven't created or selected any proposals yet.</p>
       ) : (
-        <div className={styles.proposalGrid}>
-          {proposals.map((proposal) => (
-            <div key={proposal.id} className={styles.proposalCard}>
-              <Link
-                to={`/proposals/${proposal.id}`}
-                className={styles.proposalLink}
-              >
-                <h3 className={styles.proposalTitle}>{proposal.title}</h3>
-                <p className={styles.proposalMeta}>
-                  {proposal.mention?.name}
-                  {proposal.tutor && ` · Tutor: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
-                </p>
-              </Link>
+        <>
+          {proposals.length > 0 && (
+            <div className={styles.proposalGrid}>
+              {proposals.map((proposal) => (
+                <div key={proposal.id} className={styles.proposalCard}>
+                  <Link
+                    to={`/proposals/${proposal.id}`}
+                    className={styles.proposalLink}
+                  >
+                    <h3 className={styles.proposalTitle}>{proposal.title}</h3>
+                    <p className={styles.proposalMeta}>
+                      {proposal.mention?.name}
+                      {proposal.tutor && ` · Tutor: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
+                    </p>
+                  </Link>
 
-              <span
-                className={styles.statusBadge}
-                style={{ backgroundColor: statusColors[proposal.status] || '#999' }}
-              >
-                {proposal.status.replace(/_/g, ' ')}
-              </span>
+                  <span
+                    className={styles.statusBadge}
+                    style={{ backgroundColor: statusColors[proposal.status] || '#999' }}
+                  >
+                    {proposal.status.replace(/_/g, ' ')}
+                  </span>
 
-              {(proposal.status != 'PENDING_VALIDATION' && proposal.status != 'STUDENT_ASSIGNED') ? (
-                <button
-                  onClick={() => handleDelete(proposal.id, proposal.title)}
-                  disabled={deletingId === proposal.id}
-                  className={styles.deleteBtn}
-                >
-                  {deletingId === proposal.id ? 'Deleting...' : 'Delete'}
-                </button>
-              ): null }
+                  {(proposal.status != 'PENDING_VALIDATION' && proposal.status != 'STUDENT_ASSIGNED') ? (
+                    <button
+                      onClick={() => handleDelete(proposal.id, proposal.title)}
+                      disabled={deletingId === proposal.id}
+                      className={styles.deleteBtn}
+                    >
+                      {deletingId === proposal.id ? 'Deleting...' : 'Delete'}
+                    </button>
+                  ): null }
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          )}
+
+          {isStudent && selections.length > 0 && (
+            <>
+              <h2 className={styles.sectionTitle}>Propostes seleccionades</h2>
+              <div className={styles.proposalGrid}>
+                {selections.map((selection) => {
+                  const proposal = selection.proposal;
+                  return (
+                    <div key={selection.id} className={styles.proposalCard}>
+                      <span className={styles.priorityBadge} title="Prioritat">
+                        #{selection.priority}
+                      </span>
+                      <Link
+                        to={`/proposals/${proposal.id}`}
+                        className={styles.proposalLink}
+                      >
+                        <h3 className={styles.proposalTitle}>{proposal.title}</h3>
+                        <p className={styles.proposalMeta}>
+                          {proposal.mention?.name}
+                          {proposal.tutor && ` · Tutor: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
+                        </p>
+                      </Link>
+                      <span
+                        className={styles.statusBadge}
+                        style={{ backgroundColor: statusColors[proposal.status] || '#999' }}
+                      >
+                        {proposal.status.replace(/_/g, ' ')}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </>
       )}
     </div>
   );

@@ -71,4 +71,25 @@ const submitSelection = async (req, res) => {
   }
 };
 
-module.exports = { submitSelection };
+const getMySelections = async (req, res) => {
+  try {
+    const selections = await prisma.tfgSelection.findMany({
+      where: { studentId: req.user.id },
+      orderBy: { priority: "asc" },
+      include: {
+        proposal: {
+          include: {
+            mention: true,
+            tutor: { select: { id: true, firstName: true, lastName: true } },
+          },
+        },
+      },
+    });
+    res.json(selections);
+  } catch (error) {
+    console.error("Get my selections error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+module.exports = { submitSelection, getMySelections };
