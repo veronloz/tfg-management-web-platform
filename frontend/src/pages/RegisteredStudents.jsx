@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
+import styles from './RegisteredStudents.module.css';
 
 export default function RegisteredStudents() {
   const [students, setStudents] = useState([]);
@@ -24,7 +25,7 @@ export default function RegisteredStudents() {
   }, []);
 
   if (loading) return <p>Loading students...</p>;
-  if (error) return <p style={{ color: 'red' }}>{error}</p>;
+  if (error) return <p className={styles.error}>{error}</p>;
 
   const visible = students.filter((s) => {
     if (filter === 'ASSIGNED') return !!s.assignedProposal;
@@ -35,70 +36,65 @@ export default function RegisteredStudents() {
   const assignedCount = students.filter((s) => s.assignedProposal).length;
   const unassignedCount = students.length - assignedCount;
 
-  const tabStyle = (active) => ({
-    padding: '6px 12px',
-    border: '1px solid #ddd',
-    borderRadius: '4px',
-    backgroundColor: active ? '#1a1a2e' : 'white',
-    color: active ? 'white' : '#1a1a2e',
-    cursor: 'pointer',
-    fontSize: '14px'
-  });
-
-  const badgeStyle = (assigned) => ({
-    display: 'inline-block',
-    padding: '2px 8px',
-    borderRadius: '12px',
-    fontSize: '12px',
-    fontWeight: 'bold',
-    backgroundColor: assigned ? '#dff0d8' : '#fcf8e3',
-    color: assigned ? '#3c763d' : '#8a6d3b'
-  });
-
   return (
     <div>
-      <h1 style={{ marginBottom: '8px' }}>Registered Students</h1>
-      <p style={{ color: '#666', marginBottom: '16px' }}>
+      <h1 className={styles.heading}>Registered Students</h1>
+      <p className={styles.subtitle}>
         {students.length} total · {assignedCount} assigned · {unassignedCount} without proposal
       </p>
 
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
-        <button onClick={() => setFilter('ALL')} style={tabStyle(filter === 'ALL')}>All</button>
-        <button onClick={() => setFilter('ASSIGNED')} style={tabStyle(filter === 'ASSIGNED')}>Assigned</button>
-        <button onClick={() => setFilter('UNASSIGNED')} style={tabStyle(filter === 'UNASSIGNED')}>Without proposal</button>
+      <div className={styles.tabs}>
+        <button
+          onClick={() => setFilter('ALL')}
+          className={`${styles.tab} ${filter === 'ALL' ? styles.tabActive : ''}`}
+        >
+          All
+        </button>
+        <button
+          onClick={() => setFilter('ASSIGNED')}
+          className={`${styles.tab} ${filter === 'ASSIGNED' ? styles.tabActive : ''}`}
+        >
+          Assigned
+        </button>
+        <button
+          onClick={() => setFilter('UNASSIGNED')}
+          className={`${styles.tab} ${filter === 'UNASSIGNED' ? styles.tabActive : ''}`}
+        >
+          Without proposal
+        </button>
       </div>
 
       {visible.length === 0 ? (
         <p>No students to show.</p>
       ) : (
-        <div style={{ backgroundColor: 'white', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflow: 'hidden' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead style={{ backgroundColor: '#f7f7f9' }}>
+        <div className={styles.tableWrapper}>
+          <table className={styles.table}>
+            <thead className={styles.thead}>
               <tr>
-                <th style={{ textAlign: 'left', padding: '10px 16px', fontSize: '13px', color: '#666' }}>NIU</th>
-                <th style={{ textAlign: 'left', padding: '10px 16px', fontSize: '13px', color: '#666' }}>Name</th>
-                <th style={{ textAlign: 'left', padding: '10px 16px', fontSize: '13px', color: '#666' }}>Email</th>
-                <th style={{ textAlign: 'left', padding: '10px 16px', fontSize: '13px', color: '#666' }}>Mention</th>
-                <th style={{ textAlign: 'left', padding: '10px 16px', fontSize: '13px', color: '#666' }}>Status</th>
+                <th className={styles.th}>NIU</th>
+                <th className={styles.th}>Name</th>
+                <th className={styles.th}>Email</th>
+                <th className={styles.th}>Mention</th>
+                <th className={styles.th}>Status</th>
               </tr>
             </thead>
             <tbody>
               {visible.map((s) => (
-                <tr key={s.id} style={{ borderTop: '1px solid #eee' }}>
-                  <td style={{ padding: '10px 16px', fontSize: '14px' }}>{s.niu}</td>
-                  <td style={{ padding: '10px 16px', fontSize: '14px' }}>{s.firstName} {s.lastName}</td>
-                  <td style={{ padding: '10px 16px', fontSize: '14px', color: '#555' }}>{s.email}</td>
-                  <td style={{ padding: '10px 16px', fontSize: '14px' }}>{s.mention?.name || '—'}</td>
-                  <td style={{ padding: '10px 16px', fontSize: '14px' }}>
+                <tr key={s.id} className={styles.tr}>
+                  <td className={styles.td}>{s.niu}</td>
+                  <td className={styles.td}>{s.firstName} {s.lastName}</td>
+                  <td className={`${styles.td} ${styles.tdEmail}`}>{s.email}</td>
+                  <td className={styles.td}>{s.mention?.name || '—'}</td>
+                  <td className={styles.td}>
                     {s.assignedProposal ? (
                       <span>
-                        <span style={badgeStyle(true)}>Assigned</span>{' '}
-                        <Link to={`/proposals/${s.assignedProposal.id}`} style={{ color: '#0275d8', textDecoration: 'none', marginLeft: '6px' }}>
+                        <span className={`${styles.badge} ${styles.badgeAssigned}`}>Assigned</span>{' '}
+                        <Link to={`/proposals/${s.assignedProposal.id}`} className={styles.proposalLink}>
                           {s.assignedProposal.title}
                         </Link>
                       </span>
                     ) : (
-                      <span style={badgeStyle(false)}>Without proposal</span>
+                      <span className={`${styles.badge} ${styles.badgeUnassigned}`}>Without proposal</span>
                     )}
                   </td>
                 </tr>

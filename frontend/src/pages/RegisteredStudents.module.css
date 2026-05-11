@@ -1,0 +1,93 @@
+.heading {
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #666;
+  margin-bottom: 16px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tab {
+  padding: 6px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: white;
+  color: #1a1a2e;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.tabActive {
+  background-color: #1a1a2e;
+  color: white;
+}
+
+.tableWrapper {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.thead {
+  background-color: #f7f7f9;
+}
+
+.th {
+  text-align: left;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: #666;
+}
+
+.td {
+  padding: 10px 16px;
+  font-size: 14px;
+}
+
+.tdEmail {
+  color: #555;
+}
+
+.tr {
+  border-top: 1px solid #eee;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.badgeAssigned {
+  background-color: #dff0d8;
+  color: #3c763d;
+}
+
+.badgeUnassigned {
+  background-color: #fcf8e3;
+  color: #8a6d3b;
+}
+
+.proposalLink {
+  color: #0275d8;
+  text-decoration: none;
+  margin-left: 6px;
+}
+
+.error {
+  color: red;
+}
