@@ -1,0 +1,46 @@
+.container {
+  max-width: 400px;
+  margin: 80px auto;
+}
+
+.error {
+  color: red;
+}
+
+.success {
+  color: green;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.input {
+  padding: 8px;
+}
+
+.submitBtn {
+  padding: 10px;
+  background-color: #1a1a2e;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.footer {
+  margin-top: 16px;
+}
