@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
+import styles from './BrowseAvailable.module.css';
 
 export default function BrowseAvailable() {
   const [proposals, setProposals] = useState([]);
@@ -23,13 +24,13 @@ export default function BrowseAvailable() {
   }, []);
 
   if (loading) return <p>Loading available proposals...</p>;
-  if (error) return <p style={{ color: 'red' }}>{error}</p>;
+  if (error) return <p className={styles.error}>{error}</p>;
 
   return (
     <div>
-      <div style={{ marginBottom: '20px' }}>
+      <div className={styles.header}>
         <h1>Available proposals for tutoring</h1>
-        <p style={{ color: '#666', fontSize: '14px' }}>
+        <p className={styles.subtitle}>
           Proposals without tutor in your mentions.
         </p>
       </div>
@@ -37,47 +38,25 @@ export default function BrowseAvailable() {
       {proposals.length === 0 ? (
         <p>No proposals available in your mentions right now.</p>
       ) : (
-        <div style={{ display: 'grid', gap: '16px' }}>
+        <div className={styles.proposalGrid}>
           {proposals.map((proposal) => (
             <Link
               key={proposal.id}
               to={`/proposals/${proposal.id}`}
-              style={{ textDecoration: 'none', color: 'inherit' }}
+              className={styles.proposalLink}
             >
-              <div style={{
-                padding: '16px',
-                backgroundColor: 'white',
-                borderRadius: '8px',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}>
+              <div className={styles.proposalCard}>
                 <div>
-                  <h3 style={{ marginBottom: '4px' }}>{proposal.title}</h3>
-                  <p style={{ color: '#666', fontSize: '14px' }}>
+                  <h3 className={styles.proposalTitle}>{proposal.title}</h3>
+                  <p className={styles.proposalMeta}>
                     {proposal.mention?.name} · Created by {proposal.creator?.firstName} {proposal.creator?.lastName}
                   </p>
                 </div>
-                <span style={{
-                  padding: '4px 12px',
-                  borderRadius: '12px',
-                  fontSize: '12px',
-                  fontWeight: 'bold',
-                  color: 'white',
-                  backgroundColor: '#5bc0de'
-                }}>
+                <span className={styles.statusBadge}>
                   WITHOUT TUTOR
                 </span>
                 <button
-                  style={{
-                    padding: '8px 14px',
-                    backgroundColor: '#1a1a2e',
-                    color: 'white',
-                    borderRadius: '4px',
-                    textDecoration: 'none',
-                    fontSize: '14px'
-                  }}
+                  className={styles.tutorBtn}
                   onClick={async (e) => {
                     e.preventDefault();
                     try {

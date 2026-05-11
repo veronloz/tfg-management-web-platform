@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { t } from 'i18next';
-
 import { Dialog } from 'primereact/dialog';
+import styles from './BrowseAvailableStudent.module.css';
 
 export default function BrowseAvailableStudent() {
   const [proposals, setProposals] = useState([]);
@@ -30,7 +30,7 @@ export default function BrowseAvailableStudent() {
   }, []);
 
   if (loading) return <p>Loading available proposals...</p>;
-  if (error) return <p style={{ color: 'red' }}>{error}</p>;
+  if (error) return <p className={styles.error}>{error}</p>;
 
   const footerContent = (
     <div>
@@ -47,14 +47,14 @@ export default function BrowseAvailableStudent() {
           alert(err.response?.data?.error || 'Failed to select this proposal');
         }
       }} > Aceptar </button>
-    </div >
+    </div>
   );
 
   return (
     <div>
-      <div style={{ marginBottom: '20px' }}>
+      <div className={styles.header}>
         <h1>{t('browseAvailableStudent.title')}</h1>
-        <p style={{ color: '#666', fontSize: '14px' }}>
+        <p className={styles.subtitle}>
           {t('browseAvailableStudent.description')}
         </p>
       </div>
@@ -62,51 +62,29 @@ export default function BrowseAvailableStudent() {
       {proposals.length === 0 ? (
         <p>No proposals available in your mentions right now.</p>
       ) : (
-        <div style={{ display: 'grid', gap: '16px' }}>
+        <div className={styles.proposalGrid}>
           {proposals.map((proposal) => (
             <Link
               key={proposal.id}
               to={`/proposals/${proposal.id}`}
-              style={{ textDecoration: 'none', color: 'inherit' }}
+              className={styles.proposalLink}
             >
-              <div style={{
-                padding: '16px',
-                backgroundColor: 'white',
-                borderRadius: '8px',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}>
+              <div className={styles.proposalCard}>
                 <div>
-                  <h3 style={{ marginBottom: '4px' }}>{proposal.title}</h3>
-                  <p style={{ color: '#666', fontSize: '14px' }}>
+                  <h3 className={styles.proposalTitle}>{proposal.title}</h3>
+                  <p className={styles.proposalMeta}>
                     {proposal.mention?.name} · Created by {proposal.creator?.firstName} {proposal.creator?.lastName}
                   </p>
                 </div>
-                <span style={{
-                  padding: '4px 12px',
-                  borderRadius: '12px',
-                  fontSize: '12px',
-                  fontWeight: 'bold',
-                  color: 'white',
-                  backgroundColor: '#238200'
-                }}>
+                <span className={styles.availabilityBadge}>
                   {t('browseAvailableStudent.availableSlots')} {proposal.maxSlots - proposal.assignedSlots}
                 </span>
                 <button
-                  style={{
-                    padding: '8px 14px',
-                    backgroundColor: '#f53c2fa7',
-                    color: 'white',
-                    borderRadius: '4px',
-                    textDecoration: 'none',
-                    fontSize: '14px'
-                  }}
+                  className={styles.selectBtn}
                   onClick={(e) => {
                     e.preventDefault();
                     setSelectedProposal(proposal);
-                    setVisible(true)
+                    setVisible(true);
                   }}
                 >
                   {t('browseAvailableStudent.selectButton')}
@@ -115,11 +93,10 @@ export default function BrowseAvailableStudent() {
             </Link>
           ))}
           <Dialog header={selectedProposal?.title} visible={visible} style={{ width: '50vw', height: '50vh' }} onHide={() => { if (!visible) return; setVisible(false); }} footer={footerContent}>
-            <textarea name="motivation" id="motivation" placeholder="Inserta la teva motivació" style={{ width: '100%', height: '100px' }} />
+            <textarea name="motivation" id="motivation" placeholder="Inserta la teva motivació" className={styles.dialogTextarea} />
           </Dialog>
         </div>
-      )
-      }
-    </div >
+      )}
+    </div>
   );
 }
