@@ -4,6 +4,15 @@ const prisma = new PrismaClient();
 const submitSelection = async (req, res) => {
   const MAX_SELECTIONS = 6;
 
+  const hasCreatedProposal = await prisma.proposal.findFirst({
+    where: { creatorId: req.user.id },
+  });
+  if (hasCreatedProposal) {
+    return res
+      .status(403)
+      .json({ error: "No pots escollir propostes si en tens una creada" });
+  }
+
   const existingSelections = await prisma.tfgSelection.count({
     where: { studentId: req.user.id },
   });
@@ -41,7 +50,10 @@ const submitSelection = async (req, res) => {
   }
 
   // Proposal exists and has the right status
-  if (proposal.status != "TUTOR_ASSIGNED" && proposal.status != "STUDENT_ASSIGNED") {
+  if (
+    proposal.status != "TUTOR_ASSIGNED" &&
+    proposal.status != "STUDENT_ASSIGNED"
+  ) {
     return res.status(400).json({
       error: "Aquesta proposta no està disponible per a ser seleccionada",
     });
