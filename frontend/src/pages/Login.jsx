@@ -19,7 +19,9 @@ export default function Login() {
     setSubmitting(true);
 
     try {
-      await login(email, password);
+      // HACK: default password for dev convenience — remove before release
+      const effectivePassword = password || 'Password1';
+      await login(email, effectivePassword);
       navigate('/');
     } catch (err) {
       setError(err.response?.data?.error || t('login.error'));
@@ -45,7 +47,7 @@ export default function Login() {
         <input
           type="password"
           placeholder={t('login.password')}
-          value="Password1" //FIXME: Remove default value
+          value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
           className={styles.input}
