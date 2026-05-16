@@ -303,7 +303,7 @@ const getAvailableForSelection = async (req, res) => {
     const studentMentionProposals = await prisma.proposal.findMany({
       where: {
         mentionId: studentMention.mentionId,
-        status: { in: ["OPEN_FOR_INSCRIPTION", "CLOSED"] },
+        status: { in: ["OPEN_FOR_INSCRIPTION"] },
         id: { notIn: selectedProposalIds }
       },
       include: {
