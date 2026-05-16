@@ -6,19 +6,19 @@ import api from '../services/api';
 import styles from './ProposalList.module.css';
 
 const STATUS_OPTIONS = [
-  { value: 'PENDING_VALIDATION', label: 'Pending validation' },
+  { value: 'PENDING', label: 'Pending' },
   { value: 'REJECTED', label: 'Rejected' },
-  { value: 'WITHOUT_TUTOR', label: 'Without tutor' },
-  { value: 'TUTOR_ASSIGNED', label: 'Tutor assigned' },
-  { value: 'STUDENT_ASSIGNED', label: 'Student assigned' }
+  { value: 'OPEN_FOR_TUTORING', label: 'Open for tutoring' },
+  { value: 'OPEN_FOR_INSCRIPTION', label: 'Open for inscription' },
+  { value: 'CLOSED', label: 'Closed' }
 ];
 
 const statusColors = {
-  PENDING_VALIDATION: '#f0ad4e',
+  PENDING: '#f0ad4e',
   REJECTED: '#d9534f',
-  WITHOUT_TUTOR: '#5bc0de',
-  TUTOR_ASSIGNED: '#0275d8',
-  STUDENT_ASSIGNED: '#6c757d'
+  OPEN_FOR_TUTORING: '#5bc0de',
+  OPEN_FOR_INSCRIPTION: '#0275d8',
+  CLOSED: '#6c757d'
 };
 
 export default function ProposalList() {

@@ -38,7 +38,7 @@ export default function Dashboard() {
       label: 'Proposals without tutor',
       value: stats.withoutTutorProposals,
       color: '#5bc0de',
-      link: '/proposals?status=WITHOUT_TUTOR'
+      link: '/proposals?status=OPEN_FOR_TUTORING'
     },
     {
       label: 'Registered students',

@@ -18,7 +18,7 @@ export default function PendingProposals() {
   const fetchPending = async () => {
     try {
       setLoading(true);
-      const { data } = await api.get('/proposals', { params: { status: 'PENDING_VALIDATION' } });
+      const { data } = await api.get('/proposals', { params: { status: 'PENDING' } });
       setProposals(data);
     } catch (err) {
       setError('Failed to load pending proposals');

@@ -88,11 +88,11 @@
       "rejectionReason": "Motiu de rebuig"
     },
     "status": {
-      "PENDING_VALIDATION": "Pendent de validació",
+      "PENDING": "Pendent",
       "REJECTED": "Rebutjada",
-      "WITHOUT_TUTOR": "Sense tutor",
-      "TUTOR_ASSIGNED": "Tutor assignat",
-      "STUDENT_ASSIGNED": "Alumne assignat"
+      "OPEN_FOR_TUTORING": "Oberta per a tutoria",
+      "OPEN_FOR_INSCRIPTION": "Oberta per a inscripció",
+      "CLOSED": "Tancada"
     }
   },
       "browseAvailableStudent": {

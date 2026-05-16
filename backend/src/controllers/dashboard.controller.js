@@ -5,8 +5,8 @@ const prisma = new PrismaClient();
 const getDashboard = async (req, res) => {
   try {
     const [pendingProposals, withoutTutorProposals, registeredStudents, registeredProfessors] = await Promise.all([
-      prisma.proposal.count({ where: { status: 'PENDING_VALIDATION' } }),
-      prisma.proposal.count({ where: { status: 'WITHOUT_TUTOR' } }),
+      prisma.proposal.count({ where: { status: 'PENDING' } }),
+      prisma.proposal.count({ where: { status: 'OPEN_FOR_TUTORING' } }),
       prisma.user.count({ where: { role: 'STUDENT' } }),
       prisma.user.count({ where: { role: 'PROFESSOR' } })
     ]);

@@ -45,7 +45,7 @@ export default function Login() {
         <input
           type="password"
           placeholder={t('login.password')}
-          value={password}
+          value="Password1" //FIXME: Remove default value
           onChange={(e) => setPassword(e.target.value)}
           required
           className={styles.input}

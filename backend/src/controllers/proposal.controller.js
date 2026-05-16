@@ -44,7 +44,7 @@ const createProposal = async (req, res) => {
           .json({ error: "Ya tienes una propuesta creada" });
       }
     }
-    const status = isStudent ? "PENDING_VALIDATION" : "TUTOR_ASSIGNED";
+    const status = isStudent ? "PENDING" : "OPEN_FOR_INSCRIPTION";
     const tutorId = isStudent ? null : req.user.id;
 
     const proposal = await prisma.proposal.create({
@@ -95,7 +95,7 @@ const getAllProposals = async (req, res) => {
     const where = {};
     if (mentionId) where.mentionId = parseInt(mentionId);
     if (status) where.status = status;
-    if (!status && !userId) where.status = { not: "REJECTED" }; //TODO: OPEN TO TUTOR
+    if (!status && !userId) where.status = { not: "REJECTED" };
     if (userId)
       where.OR = [
         { creatorId: parseInt(userId) },
@@ -169,8 +169,8 @@ const deleteProposal = async (req, res) => {
         .json({ error: "You can only delete your own proposals" });
     }
 
-    // Cannot delete if a student is already assigned
-    if (proposal.status === "STUDENT_ASSIGNED") {
+    // Cannot delete if any student is already assigned
+    if (proposal.assignedSlots > 0) {
       return res
         .status(400)
         .json({ error: "Cannot delete a proposal with assigned students" });
@@ -209,7 +209,7 @@ const validateProposal = async (req, res) => {
     }
 
     // Can only validate proposals that are pending
-    if (proposal.status !== "PENDING_VALIDATION") {
+    if (proposal.status !== "PENDING") {
       return res
         .status(400)
         .json({ error: "Only pending proposals can be validated" });
@@ -220,11 +220,11 @@ const validateProposal = async (req, res) => {
       return res.status(400).json({ error: "Rejection reason is required" });
     }
 
-    // Accepted student proposals go to WITHOUT_TUTOR: approved but still need a professor to tutor them.
+    // Accepted student proposals go to OPEN_FOR_TUTORING: approved but still need a professor to tutor them.
     const updated = await prisma.proposal.update({
       where: { id: parseInt(id) },
       data: {
-        status: action === "accept" ? "WITHOUT_TUTOR" : "REJECTED",
+        status: action === "accept" ? "OPEN_FOR_TUTORING" : "REJECTED",
         rejectionReason: action === "reject" ? rejectionReason : null,
       },
       include: {
@@ -241,7 +241,7 @@ const validateProposal = async (req, res) => {
 };
 
 // GET /api/proposals/available-for-tutoring
-// Returns WITHOUT_TUTOR proposals whose mention is one of the authenticated professor's mentions
+// Returns OPEN_FOR_TUTORING proposals whose mention is one of the authenticated professor's mentions
 const getAvailableForTutoring = async (req, res) => {
   try {
     const professorMentions = await prisma.professorMention.findMany({
@@ -256,7 +256,7 @@ const getAvailableForTutoring = async (req, res) => {
 
     const proposals = await prisma.proposal.findMany({
       where: {
-        status: "WITHOUT_TUTOR",
+        status: "OPEN_FOR_TUTORING",
         mentionId: { in: mentionIds },
       },
       include: {
@@ -303,7 +303,7 @@ const getAvailableForSelection = async (req, res) => {
     const studentMentionProposals = await prisma.proposal.findMany({
       where: {
         mentionId: studentMention.mentionId,
-        status: { in: ["TUTOR_ASSIGNED", "STUDENT_ASSIGNED"] },
+        status: { in: ["OPEN_FOR_INSCRIPTION", "CLOSED"] },
         id: { notIn: selectedProposalIds }
       },
       include: {
@@ -339,8 +339,8 @@ const tutorProposal = async (req, res) => {
       return res.status(404).json({ error: "Proposal not found" });
     }
 
-    // Can only assign a tutor to proposals that are without a tutor
-    if (proposal.status !== "WITHOUT_TUTOR") {
+    // Can only assign a tutor to proposals that are open for tutoring
+    if (proposal.status !== "OPEN_FOR_TUTORING") {
       return res.status(400).json({
         error: "Only proposals without a tutor can be chosen to tutor",
       });
@@ -350,7 +350,7 @@ const tutorProposal = async (req, res) => {
       where: { id: parseInt(id) },
       data: {
         tutorId: parseInt(tutorId),
-        status: "STUDENT_ASSIGNED",
+        status: "OPEN_FOR_INSCRIPTION",
       },
       include: {
         mention: true,
@@ -430,7 +430,7 @@ const assignStudent = async (req, res) => {
         .json({ error: "Only the proposal tutor can assign students" });
     }
 
-    if (proposal.status !== "TUTOR_ASSIGNED") {
+    if (proposal.status !== "OPEN_FOR_INSCRIPTION") {
       return res
         .status(400)
         .json({ error: "Proposal is not open for student assignment" });
@@ -467,8 +467,8 @@ const assignStudent = async (req, res) => {
     const newAssignedSlots = proposal.assignedSlots + 1;
     const newStatus =
       newAssignedSlots >= proposal.maxSlots
-        ? "STUDENT_ASSIGNED"
-        : "TUTOR_ASSIGNED";
+        ? "CLOSED"
+        : "OPEN_FOR_INSCRIPTION";
 
     await prisma.$transaction([
       prisma.user.update({

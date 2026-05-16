@@ -71,7 +71,7 @@ async function main() {
   // NIU range 3001001–3001007 reserved for scenario students.
   console.log('Seeding scenario students...');
 
-  // Scenario 1: student has created a proposal still PENDING_VALIDATION
+  // Scenario 1: student has created a proposal still PENDING
   const studentPendingProposal = await prisma.user.create({
     data: {
       firstName: 'student_pending',
@@ -85,7 +85,7 @@ async function main() {
     }
   });
 
-  // Scenario 2: student has created a proposal that was validated (WITHOUT_TUTOR)
+  // Scenario 2: student has created a proposal that was validated (OPEN_FOR_TUTORING)
   const studentValidatedProposal = await prisma.user.create({
     data: {
       firstName: 'student_validated',
@@ -141,7 +141,7 @@ async function main() {
     }
   });
 
-  // Bonus 1: student has created a proposal with a tutor already assigned (TUTOR_ASSIGNED)
+  // Bonus 1: student has created a proposal with a tutor already assigned (OPEN_FOR_INSCRIPTION)
   // Useful for testing the "submitted and accepted with tutor" view.
   const studentTutorAssignedProposal = await prisma.user.create({
     data: {
@@ -156,7 +156,7 @@ async function main() {
     }
   });
 
-  // Bonus 2: student who is the final assignee on a professor's STUDENT_ASSIGNED proposal.
+  // Bonus 2: student who is the final assignee on a professor's CLOSED proposal.
   // assignedProposalId is set after the proposal is created below.
   const studentFinalAssignedProposal = await prisma.user.create({
     data: {
@@ -179,7 +179,7 @@ async function main() {
       description: 'Diseño y desarrollo de una plataforma web para la gestión del ciclo de vida de los TFGs en la Escola.',
       academicYear: '2025-2026',
       maxSlots: 1,
-      status: 'TUTOR_ASSIGNED',
+      status: 'OPEN_FOR_INSCRIPTION',
       offerCode: 12001,
       requiredKnowledge: 'Coneixements de JavaScript, React i bases de dades relacionals.',
       isPaid: false,
@@ -199,7 +199,7 @@ async function main() {
       description: 'Estudi de vulnerabilitats OWASP Top 10 i implementació de contramedides en una app de demostració.',
       academicYear: '2025-2026',
       maxSlots: 1,
-      status: 'TUTOR_ASSIGNED',
+      status: 'OPEN_FOR_INSCRIPTION',
       offerCode: 12002,
       requiredKnowledge: 'Fonaments de seguretat, HTTP, autenticació.',
       isPaid: false,
@@ -219,7 +219,7 @@ async function main() {
       description: 'Exploració de models de llenguatge per generar feedback automàtic en exercicis de programació.',
       academicYear: '2025-2026',
       maxSlots: 2,
-      status: 'TUTOR_ASSIGNED',
+      status: 'OPEN_FOR_INSCRIPTION',
       offerCode: 12003,
       requiredKnowledge: 'Python, APIs REST, nocions de NLP.',
       isPaid: false,
@@ -239,7 +239,7 @@ async function main() {
       description: 'Disseny i avaluació de pipelines de desplegament continu usant Docker i GitHub Actions.',
       academicYear: '2025-2026',
       maxSlots: 1,
-      status: 'TUTOR_ASSIGNED',
+      status: 'OPEN_FOR_INSCRIPTION',
       offerCode: 12004,
       requiredKnowledge: 'Docker, Git, Linux bàsic.',
       isPaid: false,
@@ -259,7 +259,7 @@ async function main() {
       description: 'Dashboard amb D3.js per explorar matrícules i rendiment d\'assignatures.',
       academicYear: '2025-2026',
       maxSlots: 1,
-      status: 'TUTOR_ASSIGNED',
+      status: 'OPEN_FOR_INSCRIPTION',
       offerCode: 12005,
       requiredKnowledge: 'JavaScript, D3.js, visualització de dades.',
       isPaid: true,
@@ -280,7 +280,7 @@ async function main() {
     await prisma.proposal.create({ data: { ...data, assignedSlots: 0 } });
   }
 
-  // This STUDENT_ASSIGNED proposal needs its ID to link studentFinalAssignedProposal below.
+  // This CLOSED proposal needs its ID to link studentFinalAssignedProposal below.
   const proposalFullyAssigned = await prisma.proposal.create({
     data: {
       title: 'Anàlisi de rendiment en bases de dades distribuïdes',
@@ -288,7 +288,7 @@ async function main() {
       academicYear: '2025-2026',
       maxSlots: 1,
       assignedSlots: 1,
-      status: 'STUDENT_ASSIGNED',
+      status: 'CLOSED',
       offerCode: 12006,
       requiredKnowledge: 'Bases de dades, SQL, sistemes distribuïts.',
       isPaid: true,
@@ -305,7 +305,7 @@ async function main() {
     }
   });
 
-  // Link studentFinalAssignedProposal to the STUDENT_ASSIGNED proposal.
+  // Link studentFinalAssignedProposal to the CLOSED proposal.
   await prisma.user.update({
     where: { id: studentFinalAssignedProposal.id },
     data: { assignedProposalId: proposalFullyAssigned.id }
@@ -314,7 +314,7 @@ async function main() {
   // ── Student-created proposals (one per relevant scenario) ──────────────────
   console.log('Seeding student proposals...');
 
-  // Scenario 1: PENDING_VALIDATION — submitted, awaiting coordinator review
+  // Scenario 1: PENDING — submitted, awaiting coordinator review
   await prisma.proposal.create({
     data: {
       title: 'Detecció d\'anomalies amb aprenentatge no supervisat',
@@ -322,7 +322,7 @@ async function main() {
       academicYear: '2025-2026',
       maxSlots: 1,
       assignedSlots: 0,
-      status: 'PENDING_VALIDATION',
+      status: 'PENDING',
       offerCode: 12010,
       requiredKnowledge: 'Python, fonaments de Machine Learning.',
       isPaid: false,
@@ -338,7 +338,7 @@ async function main() {
     }
   });
 
-  // Scenario 2: WITHOUT_TUTOR — validated by coordinator, no tutor assigned yet
+  // Scenario 2: OPEN_FOR_TUTORING — validated by coordinator, no tutor assigned yet
   await prisma.proposal.create({
     data: {
       title: 'Chatbot per a la secretaria de l\'Escola',
@@ -346,7 +346,7 @@ async function main() {
       academicYear: '2025-2026',
       maxSlots: 1,
       assignedSlots: 0,
-      status: 'WITHOUT_TUTOR',
+      status: 'OPEN_FOR_TUTORING',
       offerCode: 12011,
       requiredKnowledge: 'NLP bàsic, integració d\'APIs.',
       isPaid: false,
@@ -387,7 +387,7 @@ async function main() {
     }
   });
 
-  // Bonus 1: TUTOR_ASSIGNED — student's proposal was validated and a tutor accepted it
+  // Bonus 1: OPEN_FOR_INSCRIPTION — student's proposal was validated and a tutor accepted it
   await prisma.proposal.create({
     data: {
       title: 'Sistema de recomanació de recursos d\'aprenentatge',
@@ -395,7 +395,7 @@ async function main() {
       academicYear: '2025-2026',
       maxSlots: 1,
       assignedSlots: 0,
-      status: 'TUTOR_ASSIGNED',
+      status: 'OPEN_FOR_INSCRIPTION',
       offerCode: 12013,
       requiredKnowledge: 'Python, algorismes de recomanació, bases de dades.',
       isPaid: false,
@@ -419,13 +419,13 @@ async function main() {
   console.log('  pablo@autonoma.cat                          (PROFESSOR)');
   console.log('  paula@autonoma.cat                          (PROFESSOR)');
   console.log('\nScenario students:');
-  console.log('  student_pending_proposal@autonoma.cat       proposal: PENDING_VALIDATION');
-  console.log('  student_validated_proposal@autonoma.cat     proposal: WITHOUT_TUTOR (validated)');
+  console.log('  student_pending_proposal@autonoma.cat       proposal: PENDING');
+  console.log('  student_validated_proposal@autonoma.cat     proposal: OPEN_FOR_TUTORING (validated)');
   console.log('  student_rejected_proposal@autonoma.cat      proposal: REJECTED');
   console.log('  student_no_proposal_1@autonoma.cat          no proposal');
   console.log('  student_no_proposal_2@autonoma.cat          no proposal');
-  console.log('  student_tutor_assigned_proposal@autonoma.cat  proposal: TUTOR_ASSIGNED (bonus)');
-  console.log('  student_final_assigned_proposal@autonoma.cat  assigned to STUDENT_ASSIGNED proposal (bonus)');
+  console.log('  student_tutor_assigned_proposal@autonoma.cat  proposal: OPEN_FOR_INSCRIPTION (bonus)');
+  console.log('  student_final_assigned_proposal@autonoma.cat  assigned to CLOSED proposal (bonus)');
 }
 
 main()

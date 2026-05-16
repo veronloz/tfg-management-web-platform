@@ -50,10 +50,7 @@ const submitSelection = async (req, res) => {
   }
 
   // Proposal exists and has the right status
-  if (
-    proposal.status != "TUTOR_ASSIGNED" &&
-    proposal.status != "STUDENT_ASSIGNED"
-  ) {
+  if (proposal.status !== "OPEN_FOR_INSCRIPTION") {
     return res.status(400).json({
       error: "Aquesta proposta no està disponible per a ser seleccionada",
     });

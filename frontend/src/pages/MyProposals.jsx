@@ -5,11 +5,11 @@ import api from '../services/api';
 import styles from './MyProposals.module.css';
 
 const statusColors = {
-  PENDING_VALIDATION: '#f0ad4e',
+  PENDING: '#f0ad4e',
   REJECTED: '#d9534f',
-  WITHOUT_TUTOR: '#5bc0de',
-  TUTOR_ASSIGNED: '#0275d8',
-  STUDENT_ASSIGNED: '#6c757d'
+  OPEN_FOR_TUTORING: '#5bc0de',
+  OPEN_FOR_INSCRIPTION: '#0275d8',
+  CLOSED: '#6c757d'
 };
 
 export default function MyProposals() {
@@ -130,7 +130,7 @@ export default function MyProposals() {
                       {proposal.status.replace(/_/g, ' ')}
                     </span>
 
-                    {(proposal.status !== 'PENDING_VALIDATION' && proposal.status !== 'STUDENT_ASSIGNED') ? (
+                    {(proposal.status !== 'PENDING' && proposal.status !== 'CLOSED') ? (
                       <button
                         onClick={() => handleDelete(proposal.id, proposal.title)}
                         disabled={deletingId === proposal.id}
@@ -156,7 +156,7 @@ export default function MyProposals() {
                     </div>
                   )}
 
-                  {!isStudent && proposal.status === 'TUTOR_ASSIGNED' && (
+                  {!isStudent && proposal.status === 'OPEN_FOR_INSCRIPTION' && (
                     <div className={styles.candidatesSection}>
                       <p className={styles.candidatesTitle}>
                         Candidats ({proposal.selections?.length ?? 0}):

@@ -14,11 +14,11 @@ enum Role {
 }
 
 enum ProposalStatus {
-  PENDING_VALIDATION
+  PENDING
   REJECTED
-  WITHOUT_TUTOR
-  TUTOR_ASSIGNED
-  STUDENT_ASSIGNED
+  OPEN_FOR_TUTORING
+  OPEN_FOR_INSCRIPTION
+  CLOSED
 }
 
 model Mention {
@@ -81,7 +81,7 @@ model Proposal {
   requiredKnowledge String?        @map("required_knowledge")
   maxSlots          Int            @default(1) @map("max_slots")
   assignedSlots   Int            @default(0) @map("assigned_slots")
-  status          ProposalStatus @default(PENDING_VALIDATION)
+  status          ProposalStatus @default(PENDING)
   isGroup         Boolean        @default(false) @map("is_group")
   isPaid          Boolean        @default(false) @map("is_paid")
   department      String?
