@@ -22,7 +22,8 @@ async function main() {
 
   const passwordHash = await bcrypt.hash('Password1', 10);
 
-  console.log('Seeding users...');
+  // ── Staff ──────────────────────────────────────────────────────────────────
+  console.log('Seeding staff...');
   const coordinator = await prisma.user.create({
     data: {
       firstName: 'Carla',
@@ -56,59 +57,6 @@ async function main() {
     }
   });
 
-  const student1 = await prisma.user.create({
-    data: {
-      firstName: 'Ana',
-      lastName: 'Alumna',
-      email: 'ana@autonoma.cat',
-      passwordHash,
-      niu: '3000001',
-      role: 'STUDENT',
-      mentionId: mES.id,
-      averageGrade: 8.45
-    }
-  });
-
-  const student2 = await prisma.user.create({
-    data: {
-      firstName: 'Bruno',
-      lastName: 'Alumno',
-      email: 'bruno@autonoma.cat',
-      passwordHash,
-      niu: '3000002',
-      role: 'STUDENT',
-      mentionId: mComp.id,
-      averageGrade: 7.10
-    }
-  });
-
-  const student3 = await prisma.user.create({
-    data: {
-      firstName: 'Clara',
-      lastName: 'Alumna',
-      email: 'clara@autonoma.cat',
-      passwordHash,
-      niu: '3000003',
-      role: 'STUDENT',
-      mentionId: mTI.id,
-      averageGrade: 9.20
-    }
-  });
-
-  const student4 = await prisma.user.create({
-    data: {
-      firstName: 'Sergio',
-      lastName: 'Torres',
-      email: 'sergio@autonoma.cat',
-      passwordHash,
-      niu: '3000004',
-      role: 'STUDENT',
-      mentionId: mES.id,
-      averageGrade: 6.75
-    }
-  });
-
-  console.log('Linking professors to mentions...');
   await prisma.professorMention.createMany({
     data: [
       { professorId: prof1.id, mentionId: mES.id },
@@ -118,8 +66,114 @@ async function main() {
     ]
   });
 
-  console.log('Seeding proposals...');
-  const proposalsData = [
+  // ── Scenario students ──────────────────────────────────────────────────────
+  // Each student's firstName+lastName and email encode their test scenario.
+  // NIU range 3001001–3001007 reserved for scenario students.
+  console.log('Seeding scenario students...');
+
+  // Scenario 1: student has created a proposal still PENDING_VALIDATION
+  const studentPendingProposal = await prisma.user.create({
+    data: {
+      firstName: 'student_pending',
+      lastName: 'proposal',
+      email: 'student_pending_proposal@autonoma.cat',
+      passwordHash,
+      niu: '3001001',
+      role: 'STUDENT',
+      mentionId: mES.id,
+      averageGrade: 7.50
+    }
+  });
+
+  // Scenario 2: student has created a proposal that was validated (WITHOUT_TUTOR)
+  const studentValidatedProposal = await prisma.user.create({
+    data: {
+      firstName: 'student_validated',
+      lastName: 'proposal',
+      email: 'student_validated_proposal@autonoma.cat',
+      passwordHash,
+      niu: '3001002',
+      role: 'STUDENT',
+      mentionId: mComp.id,
+      averageGrade: 8.00
+    }
+  });
+
+  // Scenario 3: student has created a proposal that was REJECTED
+  const studentRejectedProposal = await prisma.user.create({
+    data: {
+      firstName: 'student_rejected',
+      lastName: 'proposal',
+      email: 'student_rejected_proposal@autonoma.cat',
+      passwordHash,
+      niu: '3001003',
+      role: 'STUDENT',
+      mentionId: mTI.id,
+      averageGrade: 6.80
+    }
+  });
+
+  // Scenario 4: student has no proposal at all (first)
+  const studentNoProposal1 = await prisma.user.create({
+    data: {
+      firstName: 'student_no_proposal',
+      lastName: '1',
+      email: 'student_no_proposal_1@autonoma.cat',
+      passwordHash,
+      niu: '3001004',
+      role: 'STUDENT',
+      mentionId: mES.id,
+      averageGrade: 7.20
+    }
+  });
+
+  // Scenario 5: student has no proposal at all (second)
+  const studentNoProposal2 = await prisma.user.create({
+    data: {
+      firstName: 'student_no_proposal',
+      lastName: '2',
+      email: 'student_no_proposal_2@autonoma.cat',
+      passwordHash,
+      niu: '3001005',
+      role: 'STUDENT',
+      mentionId: mEC.id,
+      averageGrade: 8.90
+    }
+  });
+
+  // Bonus 1: student has created a proposal with a tutor already assigned (TUTOR_ASSIGNED)
+  // Useful for testing the "submitted and accepted with tutor" view.
+  const studentTutorAssignedProposal = await prisma.user.create({
+    data: {
+      firstName: 'student_tutor_assigned',
+      lastName: 'proposal',
+      email: 'student_tutor_assigned_proposal@autonoma.cat',
+      passwordHash,
+      niu: '3001006',
+      role: 'STUDENT',
+      mentionId: mES.id,
+      averageGrade: 9.10
+    }
+  });
+
+  // Bonus 2: student who is the final assignee on a professor's STUDENT_ASSIGNED proposal.
+  // assignedProposalId is set after the proposal is created below.
+  const studentFinalAssignedProposal = await prisma.user.create({
+    data: {
+      firstName: 'student_final_assigned',
+      lastName: 'proposal',
+      email: 'student_final_assigned_proposal@autonoma.cat',
+      passwordHash,
+      niu: '3001007',
+      role: 'STUDENT',
+      mentionId: mEC.id,
+      averageGrade: 8.60
+    }
+  });
+
+  // ── Professor / coordinator proposals ─────────────────────────────────────
+  console.log('Seeding professor proposals...');
+  const professorProposals = [
     {
       title: 'Plataforma web para gestión de TFGs',
       description: 'Diseño y desarrollo de una plataforma web para la gestión del ciclo de vida de los TFGs en la Escola.',
@@ -129,7 +183,7 @@ async function main() {
       offerCode: 12001,
       requiredKnowledge: 'Coneixements de JavaScript, React i bases de dades relacionals.',
       isPaid: false,
-      offerOrigin: 'Escola d\'Enginyeria',
+      offerOrigin: "Escola d'Enginyeria",
       callPeriod: 'Ordinària',
       period: 'Anual',
       offerPeriod: '2025-09 / 2026-06',
@@ -141,113 +195,15 @@ async function main() {
       tutorId: prof1.id
     },
     {
-      title: 'Análisis de rendimiento en bases de datos distribuidas',
-      description: 'Estudio comparativo del rendimiento de distintas bases de datos distribuidas bajo carga.',
-      academicYear: '2025-2026',
-      maxSlots: 2,
-      status: 'STUDENT_ASSIGNED',
-      offerCode: 12002,
-      requiredKnowledge: 'Bases de dades, SQL, sistemes distribuïts.',
-      isPaid: true,
-      offerOrigin: 'Escola d\'Enginyeria',
-      callPeriod: 'Ordinària',
-      period: 'Semestral',
-      offerPeriod: '2026-02 / 2026-06',
-      subjectType: 'Recerca',
-      department: 'Arquitectura de Computadors i Sistemes Operatius',
-      institution: 'Universitat Autònoma de Barcelona',
-      mentionId: mEC.id,
-      creatorId: prof2.id,
-      tutorId: prof2.id
-    },
-    {
-      title: 'Detección de anomalías con aprendizaje no supervisado',
-      description: 'Aplicación de técnicas de clustering y autoencoders para detección de anomalías en logs.',
-      academicYear: '2025-2026',
-      maxSlots: 1,
-      status: 'PENDING_VALIDATION',
-      offerCode: 12003,
-      requiredKnowledge: 'Python, fonaments de Machine Learning.',
-      isPaid: false,
-      offerOrigin: 'Proposta d\'estudiant',
-      callPeriod: 'Ordinària',
-      period: 'Semestral',
-      offerPeriod: '2025-09 / 2026-01',
-      subjectType: 'Recerca',
-      department: 'Ciències de la Computació',
-      institution: 'Universitat Autònoma de Barcelona',
-      mentionId: mComp.id,
-      creatorId: student1.id
-    },
-    {
-      title: 'Chatbot para la secretaría de la Escola',
-      description: 'Asistente conversacional que responde a dudas frecuentes de estudiantes.',
-      academicYear: '2025-2026',
-      maxSlots: 1,
-      status: 'PENDING_VALIDATION',
-      offerCode: 12004,
-      requiredKnowledge: 'NLP bàsic, integració d\'APIs.',
-      isPaid: false,
-      offerOrigin: 'Proposta d\'estudiant',
-      callPeriod: 'Ordinària',
-      period: 'Semestral',
-      offerPeriod: '2026-02 / 2026-06',
-      subjectType: 'Desenvolupament',
-      department: 'Enginyeria de la Informació i de les Comunicacions',
-      institution: 'Universitat Autònoma de Barcelona',
-      mentionId: mTI.id,
-      creatorId: student2.id
-    },
-    {
-      title: 'App móvil para reserva de laboratorios',
-      description: 'Sistema multiplataforma para reservar salas y equipos de laboratorio.',
-      academicYear: '2025-2026',
-      maxSlots: 1,
-      status: 'REJECTED',
-      rejectionReason: 'El alcance propuesto solapa con un TFG ya aceptado del curso anterior.',
-      offerCode: 12005,
-      requiredKnowledge: 'Desenvolupament mòbil multiplataforma.',
-      isPaid: false,
-      offerOrigin: 'Proposta d\'estudiant',
-      callPeriod: 'Ordinària',
-      period: 'Anual',
-      offerPeriod: '2025-09 / 2026-06',
-      subjectType: 'Desenvolupament',
-      department: 'Enginyeria de la Informació i de les Comunicacions',
-      institution: 'Universitat Autònoma de Barcelona',
-      mentionId: mTI.id,
-      creatorId: student3.id
-    },
-    {
-      title: 'Visualización interactiva de datos académicos',
-      description: 'Dashboard con D3.js para explorar matrículas y rendimiento de asignaturas.',
-      academicYear: '2025-2026',
-      maxSlots: 1,
-      status: 'TUTOR_ASSIGNED',
-      offerCode: 12006,
-      requiredKnowledge: 'JavaScript, D3.js, visualització de dades.',
-      isPaid: true,
-      offerOrigin: 'Escola d\'Enginyeria',
-      callPeriod: 'Ordinària',
-      period: 'Semestral',
-      offerPeriod: '2025-09 / 2026-01',
-      subjectType: 'Desenvolupament',
-      department: 'Enginyeria de la Informació i de les Comunicacions',
-      institution: 'Universitat Autònoma de Barcelona',
-      mentionId: mES.id,
-      creatorId: coordinator.id,
-      tutorId: coordinator.id
-    },
-    {
       title: 'Seguretat en aplicacions web modernes',
       description: 'Estudi de vulnerabilitats OWASP Top 10 i implementació de contramedides en una app de demostració.',
       academicYear: '2025-2026',
       maxSlots: 1,
       status: 'TUTOR_ASSIGNED',
-      offerCode: 12007,
+      offerCode: 12002,
       requiredKnowledge: 'Fonaments de seguretat, HTTP, autenticació.',
       isPaid: false,
-      offerOrigin: 'Escola d\'Enginyeria',
+      offerOrigin: "Escola d'Enginyeria",
       callPeriod: 'Ordinària',
       period: 'Anual',
       offerPeriod: '2025-09 / 2026-06',
@@ -264,10 +220,10 @@ async function main() {
       academicYear: '2025-2026',
       maxSlots: 2,
       status: 'TUTOR_ASSIGNED',
-      offerCode: 12008,
+      offerCode: 12003,
       requiredKnowledge: 'Python, APIs REST, nocions de NLP.',
       isPaid: false,
-      offerOrigin: 'Escola d\'Enginyeria',
+      offerOrigin: "Escola d'Enginyeria",
       callPeriod: 'Ordinària',
       period: 'Anual',
       offerPeriod: '2025-09 / 2026-06',
@@ -284,10 +240,10 @@ async function main() {
       academicYear: '2025-2026',
       maxSlots: 1,
       status: 'TUTOR_ASSIGNED',
-      offerCode: 12009,
+      offerCode: 12004,
       requiredKnowledge: 'Docker, Git, Linux bàsic.',
       isPaid: false,
-      offerOrigin: 'Escola d\'Enginyeria',
+      offerOrigin: "Escola d'Enginyeria",
       callPeriod: 'Ordinària',
       period: 'Semestral',
       offerPeriod: '2026-02 / 2026-06',
@@ -297,23 +253,179 @@ async function main() {
       mentionId: mEC.id,
       creatorId: prof2.id,
       tutorId: prof2.id
+    },
+    {
+      title: 'Visualització interactiva de dades acadèmiques',
+      description: 'Dashboard amb D3.js per explorar matrícules i rendiment d\'assignatures.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'TUTOR_ASSIGNED',
+      offerCode: 12005,
+      requiredKnowledge: 'JavaScript, D3.js, visualització de dades.',
+      isPaid: true,
+      offerOrigin: "Escola d'Enginyeria",
+      callPeriod: 'Ordinària',
+      period: 'Semestral',
+      offerPeriod: '2025-09 / 2026-01',
+      subjectType: 'Desenvolupament',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mES.id,
+      creatorId: coordinator.id,
+      tutorId: coordinator.id
     }
   ];
 
-  for (const data of proposalsData) {
-    const assignedSlots = data.status === 'STUDENT_ASSIGNED' ? data.maxSlots : 0;
-    await prisma.proposal.create({ data: { ...data, assignedSlots } });
+  for (const data of professorProposals) {
+    await prisma.proposal.create({ data: { ...data, assignedSlots: 0 } });
   }
 
-  console.log('Seed completed.');
-  console.log('Login with any account using password: Password1');
-  console.log('  - coord@autonoma.cat     (COORDINATOR)');
-  console.log('  - pablo@autonoma.cat     (PROFESSOR)');
-  console.log('  - paula@autonoma.cat     (PROFESSOR)');
-  console.log('  - ana@autonoma.cat       (STUDENT)');
-  console.log('  - bruno@autonoma.cat     (STUDENT)');
-  console.log('  - clara@autonoma.cat     (STUDENT)');
-  console.log('  - sergio@autonoma.cat    (STUDENT - no proposals)');
+  // This STUDENT_ASSIGNED proposal needs its ID to link studentFinalAssignedProposal below.
+  const proposalFullyAssigned = await prisma.proposal.create({
+    data: {
+      title: 'Anàlisi de rendiment en bases de dades distribuïdes',
+      description: 'Estudi comparatiu del rendiment de distintes bases de dades distribuïdes sota càrrega.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      assignedSlots: 1,
+      status: 'STUDENT_ASSIGNED',
+      offerCode: 12006,
+      requiredKnowledge: 'Bases de dades, SQL, sistemes distribuïts.',
+      isPaid: true,
+      offerOrigin: "Escola d'Enginyeria",
+      callPeriod: 'Ordinària',
+      period: 'Semestral',
+      offerPeriod: '2026-02 / 2026-06',
+      subjectType: 'Recerca',
+      department: 'Arquitectura de Computadors i Sistemes Operatius',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mEC.id,
+      creatorId: prof2.id,
+      tutorId: prof2.id
+    }
+  });
+
+  // Link studentFinalAssignedProposal to the STUDENT_ASSIGNED proposal.
+  await prisma.user.update({
+    where: { id: studentFinalAssignedProposal.id },
+    data: { assignedProposalId: proposalFullyAssigned.id }
+  });
+
+  // ── Student-created proposals (one per relevant scenario) ──────────────────
+  console.log('Seeding student proposals...');
+
+  // Scenario 1: PENDING_VALIDATION — submitted, awaiting coordinator review
+  await prisma.proposal.create({
+    data: {
+      title: 'Detecció d\'anomalies amb aprenentatge no supervisat',
+      description: 'Aplicació de tècniques de clustering i autoencoders per a la detecció d\'anomalies en logs.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      assignedSlots: 0,
+      status: 'PENDING_VALIDATION',
+      offerCode: 12010,
+      requiredKnowledge: 'Python, fonaments de Machine Learning.',
+      isPaid: false,
+      offerOrigin: "Proposta d'estudiant",
+      callPeriod: 'Ordinària',
+      period: 'Semestral',
+      offerPeriod: '2025-09 / 2026-01',
+      subjectType: 'Recerca',
+      department: 'Ciències de la Computació',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mES.id,
+      creatorId: studentPendingProposal.id
+    }
+  });
+
+  // Scenario 2: WITHOUT_TUTOR — validated by coordinator, no tutor assigned yet
+  await prisma.proposal.create({
+    data: {
+      title: 'Chatbot per a la secretaria de l\'Escola',
+      description: 'Assistent conversacional que respon a dubtes freqüents dels estudiants.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      assignedSlots: 0,
+      status: 'WITHOUT_TUTOR',
+      offerCode: 12011,
+      requiredKnowledge: 'NLP bàsic, integració d\'APIs.',
+      isPaid: false,
+      offerOrigin: "Proposta d'estudiant",
+      callPeriod: 'Ordinària',
+      period: 'Semestral',
+      offerPeriod: '2026-02 / 2026-06',
+      subjectType: 'Desenvolupament',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mComp.id,
+      creatorId: studentValidatedProposal.id
+    }
+  });
+
+  // Scenario 3: REJECTED — coordinator rejected the proposal with a reason
+  await prisma.proposal.create({
+    data: {
+      title: 'App mòbil per a reserva de laboratoris',
+      description: 'Sistema multiplataforma per reservar sales i equips de laboratori.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      assignedSlots: 0,
+      status: 'REJECTED',
+      rejectionReason: 'L\'abast proposat solapa amb un TFG ja acceptat del curs anterior.',
+      offerCode: 12012,
+      requiredKnowledge: 'Desenvolupament mòbil multiplataforma.',
+      isPaid: false,
+      offerOrigin: "Proposta d'estudiant",
+      callPeriod: 'Ordinària',
+      period: 'Anual',
+      offerPeriod: '2025-09 / 2026-06',
+      subjectType: 'Desenvolupament',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mTI.id,
+      creatorId: studentRejectedProposal.id
+    }
+  });
+
+  // Bonus 1: TUTOR_ASSIGNED — student's proposal was validated and a tutor accepted it
+  await prisma.proposal.create({
+    data: {
+      title: 'Sistema de recomanació de recursos d\'aprenentatge',
+      description: 'Motor de recomanació basat en filtrat col·laboratiu per suggerir materials a estudiants.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      assignedSlots: 0,
+      status: 'TUTOR_ASSIGNED',
+      offerCode: 12013,
+      requiredKnowledge: 'Python, algorismes de recomanació, bases de dades.',
+      isPaid: false,
+      offerOrigin: "Proposta d'estudiant",
+      callPeriod: 'Ordinària',
+      period: 'Anual',
+      offerPeriod: '2025-09 / 2026-06',
+      subjectType: 'Recerca',
+      department: 'Ciències de la Computació',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mES.id,
+      creatorId: studentTutorAssignedProposal.id,
+      tutorId: prof1.id
+    }
+  });
+
+  // ── Summary ────────────────────────────────────────────────────────────────
+  console.log('\nSeed completed. All accounts use password: Password1\n');
+  console.log('Staff:');
+  console.log('  coord@autonoma.cat                          (COORDINATOR)');
+  console.log('  pablo@autonoma.cat                          (PROFESSOR)');
+  console.log('  paula@autonoma.cat                          (PROFESSOR)');
+  console.log('\nScenario students:');
+  console.log('  student_pending_proposal@autonoma.cat       proposal: PENDING_VALIDATION');
+  console.log('  student_validated_proposal@autonoma.cat     proposal: WITHOUT_TUTOR (validated)');
+  console.log('  student_rejected_proposal@autonoma.cat      proposal: REJECTED');
+  console.log('  student_no_proposal_1@autonoma.cat          no proposal');
+  console.log('  student_no_proposal_2@autonoma.cat          no proposal');
+  console.log('  student_tutor_assigned_proposal@autonoma.cat  proposal: TUTOR_ASSIGNED (bonus)');
+  console.log('  student_final_assigned_proposal@autonoma.cat  assigned to STUDENT_ASSIGNED proposal (bonus)');
 }
 
 main()
