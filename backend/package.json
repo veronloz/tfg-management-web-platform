@@ -5,7 +5,18 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "seed": "node prisma/seed.js"
+    "db:sqlite": "node scripts/db-mode.js sqlite",
+    "db:mysql": "node scripts/db-mode.js mysql",
+    "db:mode": "node scripts/db-mode.js",
+    "seed": "node prisma/seed.js",
+    "migrate:sqlite": "prisma migrate dev --schema=prisma/sqlite/schema.prisma",
+    "generate:sqlite": "prisma generate --schema=prisma/sqlite/schema.prisma",
+    "seed:sqlite": "prisma generate --schema=prisma/sqlite/schema.prisma && node prisma/seed.js",
+    "studio:sqlite": "prisma studio --schema=prisma/sqlite/schema.prisma",
+    "migrate:mysql": "prisma migrate dev --schema=prisma/schema.prisma",
+    "generate:mysql": "prisma generate --schema=prisma/schema.prisma",
+    "seed:mysql": "prisma generate --schema=prisma/schema.prisma && node prisma/seed.js",
+    "studio:mysql": "prisma studio --schema=prisma/schema.prisma"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
