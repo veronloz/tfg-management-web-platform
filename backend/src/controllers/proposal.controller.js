@@ -366,6 +366,155 @@ const tutorProposal = async (req, res) => {
   }
 };
 
+// GET /api/proposals/mine-with-selections
+// Returns the authenticated professor's proposals with their student candidates
+const getMyProposalsWithSelections = async (req, res) => {
+  try {
+    const proposals = await prisma.proposal.findMany({
+      where: {
+        OR: [{ creatorId: req.user.id }, { tutorId: req.user.id }],
+      },
+      include: {
+        mention: true,
+        creator: { select: { id: true, firstName: true, lastName: true } },
+        tutor: { select: { id: true, firstName: true, lastName: true } },
+        selections: {
+          include: {
+            student: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                email: true,
+                averageGrade: true,
+                assignedProposalId: true,
+              },
+            },
+          },
+          orderBy: { priority: "asc" },
+        },
+        assignedStudents: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+      },
+      orderBy: { id: "desc" },
+    });
+    res.json(proposals);
+  } catch (error) {
+    console.error("Get my proposals with selections error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// PATCH /api/proposals/:id/assign-student
+const assignStudent = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { studentId } = req.body;
+
+    if (!studentId) {
+      return res.status(400).json({ error: "studentId is required" });
+    }
+
+    const proposal = await prisma.proposal.findUnique({
+      where: { id: parseInt(id) },
+    });
+
+    if (!proposal) {
+      return res.status(404).json({ error: "Proposal not found" });
+    }
+
+    if (proposal.tutorId !== req.user.id) {
+      return res
+        .status(403)
+        .json({ error: "Only the proposal tutor can assign students" });
+    }
+
+    if (proposal.status !== "TUTOR_ASSIGNED") {
+      return res
+        .status(400)
+        .json({ error: "Proposal is not open for student assignment" });
+    }
+
+    if (proposal.assignedSlots >= proposal.maxSlots) {
+      return res.status(400).json({ error: "No available slots" });
+    }
+
+    const selection = await prisma.tfgSelection.findFirst({
+      where: { proposalId: parseInt(id), studentId: parseInt(studentId) },
+    });
+
+    if (!selection) {
+      return res
+        .status(400)
+        .json({ error: "Student has not selected this proposal" });
+    }
+
+    const student = await prisma.user.findUnique({
+      where: { id: parseInt(studentId) },
+    });
+
+    if (!student) {
+      return res.status(404).json({ error: "Student not found" });
+    }
+
+    if (student.assignedProposalId) {
+      return res
+        .status(400)
+        .json({ error: "Student already has an assigned proposal" });
+    }
+
+    const newAssignedSlots = proposal.assignedSlots + 1;
+    const newStatus =
+      newAssignedSlots >= proposal.maxSlots
+        ? "STUDENT_ASSIGNED"
+        : "TUTOR_ASSIGNED";
+
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: parseInt(studentId) },
+        data: { assignedProposalId: parseInt(id) },
+      }),
+      prisma.proposal.update({
+        where: { id: parseInt(id) },
+        data: { assignedSlots: newAssignedSlots, status: newStatus },
+      }),
+    ]);
+
+    const updated = await prisma.proposal.findUnique({
+      where: { id: parseInt(id) },
+      include: {
+        mention: true,
+        creator: { select: { id: true, firstName: true, lastName: true } },
+        tutor: { select: { id: true, firstName: true, lastName: true } },
+        selections: {
+          include: {
+            student: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                email: true,
+                averageGrade: true,
+                assignedProposalId: true,
+              },
+            },
+          },
+          orderBy: { priority: "asc" },
+        },
+        assignedStudents: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+      },
+    });
+
+    res.json(updated);
+  } catch (error) {
+    console.error("Assign student error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
 module.exports = {
   createProposal,
   getAllProposals,
@@ -375,4 +524,6 @@ module.exports = {
   getAvailableForTutoring,
   getAvailableForSelection,
   tutorProposal,
+  getMyProposalsWithSelections,
+  assignStudent,
 };

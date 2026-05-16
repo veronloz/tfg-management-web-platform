@@ -19,6 +19,7 @@ export default function MyProposals() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [deletingId, setDeletingId] = useState(null);
+  const [assigningId, setAssigningId] = useState(null);
 
   const isStudent = user?.role === 'STUDENT';
 
@@ -29,9 +30,12 @@ export default function MyProposals() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const requests = [api.get('/proposals', { params: { userId: user.id } })];
-      if (isStudent) requests.push(api.get('/selections/mine'));
-      const [proposalsRes, selectionsRes] = await Promise.all(requests);
+      const [proposalsRes, selectionsRes] = await Promise.all([
+        isStudent
+          ? api.get('/proposals', { params: { userId: user.id } })
+          : api.get('/proposals/mine-with-selections'),
+        isStudent ? api.get('/selections/mine') : Promise.resolve(null),
+      ]);
       setProposals(proposalsRes.data);
       if (selectionsRes) setSelections(selectionsRes.data);
     } catch (err) {
@@ -53,6 +57,19 @@ export default function MyProposals() {
       setError(err.response?.data?.error || 'Failed to delete proposal');
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleAssign = async (proposalId, studentId) => {
+    try {
+      setAssigningId(studentId);
+      setError('');
+      const res = await api.patch(`/proposals/${proposalId}/assign-student`, { studentId });
+      setProposals((prev) => prev.map((p) => (p.id === proposalId ? res.data : p)));
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to assign student');
+    } finally {
+      setAssigningId(null);
     }
   };
 
@@ -90,34 +107,91 @@ export default function MyProposals() {
           {proposals.length > 0 && (
             <div className={styles.proposalGrid}>
               {proposals.map((proposal) => (
-                <div key={proposal.id} className={styles.proposalCard}>
-                  <Link
-                    to={`/proposals/${proposal.id}`}
-                    className={styles.proposalLink}
-                  >
-                    <h3 className={styles.proposalTitle}>{proposal.title}</h3>
-                    <p className={styles.proposalMeta}>
-                      {proposal.mention?.name}
-                      {proposal.tutor && ` · Tutor: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
-                    </p>
-                  </Link>
-
-                  <span
-                    className={styles.statusBadge}
-                    style={{ backgroundColor: statusColors[proposal.status] || '#999' }}
-                  >
-                    {proposal.status.replace(/_/g, ' ')}
-                  </span>
-
-                  {(proposal.status != 'PENDING_VALIDATION' && proposal.status != 'STUDENT_ASSIGNED') ? (
-                    <button
-                      onClick={() => handleDelete(proposal.id, proposal.title)}
-                      disabled={deletingId === proposal.id}
-                      className={styles.deleteBtn}
+                <div
+                  key={proposal.id}
+                  className={`${styles.proposalCard} ${!isStudent ? styles.proposalCardWide : ''}`}
+                >
+                  <div className={styles.proposalCardRow}>
+                    <Link
+                      to={`/proposals/${proposal.id}`}
+                      className={styles.proposalLink}
                     >
-                      {deletingId === proposal.id ? 'Deleting...' : 'Delete'}
-                    </button>
-                  ): null }
+                      <h3 className={styles.proposalTitle}>{proposal.title}</h3>
+                      <p className={styles.proposalMeta}>
+                        {proposal.mention?.name}
+                        {proposal.tutor && ` · Tutor: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
+                      </p>
+                    </Link>
+
+                    <span
+                      className={styles.statusBadge}
+                      style={{ backgroundColor: statusColors[proposal.status] || '#999' }}
+                    >
+                      {proposal.status.replace(/_/g, ' ')}
+                    </span>
+
+                    {(proposal.status !== 'PENDING_VALIDATION' && proposal.status !== 'STUDENT_ASSIGNED') ? (
+                      <button
+                        onClick={() => handleDelete(proposal.id, proposal.title)}
+                        disabled={deletingId === proposal.id}
+                        className={styles.deleteBtn}
+                      >
+                        {deletingId === proposal.id ? 'Deleting...' : 'Delete'}
+                      </button>
+                    ) : null}
+                  </div>
+
+                  {!isStudent && proposal.assignedStudents?.length > 0 && (
+                    <div className={styles.candidatesSection}>
+                      <p className={styles.candidatesTitle}>Estudiants assignats:</p>
+                      {proposal.assignedStudents.map((student) => (
+                        <div key={student.id} className={styles.candidateRow}>
+                          <span className={styles.assignedBadge}>✓</span>
+                          <span className={styles.candidateName}>
+                            {student.firstName} {student.lastName}
+                          </span>
+                          <span className={styles.candidateEmail}>{student.email}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {!isStudent && proposal.status === 'TUTOR_ASSIGNED' && (
+                    <div className={styles.candidatesSection}>
+                      <p className={styles.candidatesTitle}>
+                        Candidats ({proposal.selections?.length ?? 0}):
+                      </p>
+                      {proposal.selections?.length === 0 ? (
+                        <p className={styles.noCandidates}>
+                          Encara no hi ha candidats per aquesta proposta.
+                        </p>
+                      ) : (
+                        proposal.selections.map((sel) => (
+                          <div key={sel.id} className={styles.candidateRow}>
+                            <span className={styles.priorityBadge}>#{sel.priority}</span>
+                            <span className={styles.candidateName}>
+                              {sel.student.firstName} {sel.student.lastName}
+                              {sel.student.averageGrade != null && (
+                                <span className={styles.grade}> · {sel.student.averageGrade.toFixed(2)}</span>
+                              )}
+                            </span>
+                            <span className={styles.candidateEmail}>{sel.student.email}</span>
+                            {sel.student.assignedProposalId ? (
+                              <span className={styles.takenBadge}>Ja assignat</span>
+                            ) : (
+                              <button
+                                onClick={() => handleAssign(proposal.id, sel.student.id)}
+                                disabled={assigningId === sel.student.id}
+                                className={styles.assignBtn}
+                              >
+                                {assigningId === sel.student.id ? 'Assignant...' : 'Assignar'}
+                              </button>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
