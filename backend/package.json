@@ -4,13 +4,15 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon src/index.js",
+    "test": "jest",
     "db:sqlite": "node scripts/db-mode.js sqlite",
     "db:mysql": "node scripts/db-mode.js mysql",
     "db:mode": "node scripts/db-mode.js",
     "seed": "node prisma/seed.js",
     "migrate:sqlite": "prisma migrate dev --schema=prisma/sqlite/schema.prisma",
     "generate:sqlite": "prisma generate --schema=prisma/sqlite/schema.prisma",
+    "db:setup": "prisma migrate dev --schema=prisma/sqlite/schema.prisma && prisma generate --schema=prisma/sqlite/schema.prisma && node prisma/seed.js",
     "seed:sqlite": "prisma generate --schema=prisma/sqlite/schema.prisma && node prisma/seed.js",
     "studio:sqlite": "prisma studio --schema=prisma/sqlite/schema.prisma",
     "migrate:mysql": "prisma migrate dev --schema=prisma/schema.prisma",
@@ -32,10 +34,14 @@
     "dotenv": "^17.4.1",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.10.1",
     "nodemailer": "^8.0.7",
     "prisma": "^6.19.3"
   },
   "devDependencies": {
-    "@types/node": "^25.5.2"
+    "@types/node": "^25.5.2",
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.0.0"
   }
 }
