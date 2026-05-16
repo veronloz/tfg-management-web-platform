@@ -68,15 +68,39 @@ Entry point: [frontend/src/App.jsx](frontend/src/App.jsx) defines all React Rout
 
 ### Database (Prisma)
 
-Schema: [backend/prisma/schema.prisma](backend/prisma/schema.prisma)
+Two schema files — same models, different providers:
+
+- **[backend/prisma/schema.prisma](backend/prisma/schema.prisma)** — `provider = "sqlite"`, for local dev. No `@db.*` native-type annotations.
+- **[backend/prisma/schema.mysql.prisma](backend/prisma/schema.mysql.prisma)** — `provider = "mysql"`, for production. Includes all `@db.*` annotations.
+
+Local dev workflow (SQLite, no migration files):
+
+```bash
+npx prisma db push          # apply schema changes to dev.db
+npx prisma generate         # regenerate client after schema changes
+```
+
+Production workflow (MySQL):
+
+```bash
+npx prisma migrate deploy --schema prisma/schema.mysql.prisma
+```
+
+When changing the schema, update **both** files to keep them in sync.
+
+Local `.env`:
+
+```env
+DATABASE_URL="file:./dev.db"
+JWT_SECRET="your_secret"
+```
 
 Key models and relationships:
+
 - **User** — has a `role` (STUDENT | PROFESSOR | COORDINATOR). Students belong to one `Mention`; Professors belong to many via `ProfessorMention`.
-- **Proposal** — lifecycle: `PENDING_VALIDATION → REJECTED | WITHOUT_TUTOR → TUTOR_ASSIGNED → STUDENT_ASSIGNED`. Has a `creator` (User), optional `tutor` (User), and selected students via `TfgSelection`.
+- **Proposal** — lifecycle: `PENDING → REJECTED | OPEN_FOR_TUTORING → OPEN_FOR_INSCRIPTION → CLOSED`. Has a `creator` (User), optional `tutor` (User), and selected students via `TfgSelection`.
 - **Mention** — academic specialization (e.g., Software Engineering). Used to match proposals, professors, and students.
 - **TfgSelection** — student's ranked preferences (priority 1–N) for proposals.
-
-After any schema change, run `npx prisma migrate dev` (generates migration + regenerates client).
 
 ### Auth Flow
 
