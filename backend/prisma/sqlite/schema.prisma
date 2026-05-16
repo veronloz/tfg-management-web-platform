@@ -43,6 +43,7 @@ model User {
 
   mentionId          Int?      @map("mention_id")
   mention            Mention?  @relation(fields: [mentionId], references: [id])
+  averageGrade       Float?    @map("average_grade")
 
   assignedProposalId Int?      @map("assigned_proposal_id")
   assignedProposal   Proposal? @relation("FinalAssignment", fields: [assignedProposalId], references: [id])
@@ -68,19 +69,21 @@ model ProfessorMention {
 
 model Proposal {
   id              Int            @id @default(autoincrement())
-  offerCode       String?        @map("offer_code")
-  offerOrigin     String?        @map("offer_origin")
-  call            String?
-  academicYear    String         @map("academic_year")
+  offerCode         Int?           @map("offer_code")
+  offerOrigin       String?        @map("offer_origin")
+  callPeriod        String?        @map("call_period")
+  academicYear      String         @map("academic_year")
   period          String?
   offerPeriod     String?        @map("offer_period")
   subjectType     String?        @map("subject_type")
-  title           String
-  description     String
-  maxSlots        Int            @default(1) @map("max_slots")
+  title             String
+  description       String
+  requiredKnowledge String?        @map("required_knowledge")
+  maxSlots          Int            @default(1) @map("max_slots")
   assignedSlots   Int            @default(0) @map("assigned_slots")
   status          ProposalStatus @default(PENDING_VALIDATION)
   isGroup         Boolean        @default(false) @map("is_group")
+  isPaid          Boolean        @default(false) @map("is_paid")
   department      String?
   institution     String?
   rejectionReason String?        @map("rejection_reason")
@@ -105,7 +108,7 @@ model TfgSelection {
   studentId  Int     @map("student_id")
   proposalId Int     @map("proposal_id")
   priority   Int
-  comment    String?
+  motivation String?
 
   student  User     @relation(fields: [studentId], references: [id])
   proposal Proposal @relation(fields: [proposalId], references: [id])
