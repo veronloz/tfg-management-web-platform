@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { t } from 'i18next';
 import { Dialog } from 'primereact/dialog';
+import { Button } from 'primereact/button';
+import { Editor } from 'primereact/editor';
 import styles from './BrowseAvailableStudent.module.css';
 
 export default function BrowseAvailableStudent() {
@@ -11,6 +13,7 @@ export default function BrowseAvailableStudent() {
   const [error, setError] = useState('');
   const [selectedProposal, setSelectedProposal] = useState(null);
   const [visible, setVisible] = useState(false);
+  const [motivation, setMotivation] = useState('');
 
   const fetchProposals = async () => {
     try {
@@ -24,7 +27,6 @@ export default function BrowseAvailableStudent() {
     }
   };
 
-
   useEffect(() => {
     fetchProposals();
   }, []);
@@ -33,20 +35,32 @@ export default function BrowseAvailableStudent() {
   if (error) return <p className={styles.error}>{error}</p>;
 
   const footerContent = (
-    <div>
-      <button onClick={() => setVisible(false)} > Rechazar </button>
-      <button onClick={async (e) => {
-        try {
-          await api.post(`/selections`, {
-            proposalId: selectedProposal.id,
-            motivation: document.getElementById('motivation').value
-          })
-          await fetchProposals();
-          setVisible(false);
-        } catch (err) {
-          alert(err.response?.data?.error || 'Failed to select this proposal');
-        }
-      }} > Aceptar </button>
+    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '0.5rem 1.5rem 1rem' }}>
+      <Button
+        label="Rechazar"
+        icon="pi pi-times"
+        text
+        style={{ fontWeight: 'normal' }}
+        onClick={() => setVisible(false)}
+      />
+      <Button
+        label="Aceptar"
+        icon="pi pi-check"
+        style={{ fontWeight: 'normal' }}
+        onClick={async () => {
+          try {
+            await api.post('/selections', {
+              proposalId: selectedProposal.id,
+              motivation,
+            });
+            await fetchProposals();
+            setMotivation('');
+            setVisible(false);
+          } catch (err) {
+            alert(err.response?.data?.error || 'Failed to select this proposal');
+          }
+        }}
+      />
     </div>
   );
 
@@ -79,24 +93,42 @@ export default function BrowseAvailableStudent() {
                 <span className={styles.availabilityBadge}>
                   {t('browseAvailableStudent.availableSlots')} {proposal.maxSlots - proposal.assignedSlots}
                 </span>
-                <button
-                  className={styles.selectBtn}
+                <Button
+                  label={t('browseAvailableStudent.selectButton')}
+                  severity="danger"
+                  size="small"
                   onClick={(e) => {
                     e.preventDefault();
+                    setMotivation('');
                     setSelectedProposal(proposal);
                     setVisible(true);
                   }}
-                >
-                  {t('browseAvailableStudent.selectButton')}
-                </button>
+                />
               </div>
             </Link>
           ))}
-          <Dialog header={selectedProposal?.title} visible={visible} style={{ width: '50vw', height: '50vh' }} onHide={() => { if (!visible) return; setVisible(false); }} footer={footerContent}>
-            <textarea name="motivation" id="motivation" placeholder="Inserta la teva motivació" className={styles.dialogTextarea} />
-          </Dialog>
         </div>
       )}
+
+      <Dialog
+        header={selectedProposal?.title}
+        visible={visible}
+        style={{ width: '50vw' }}
+        headerStyle={{ padding: '1.25rem 1.5rem' }}
+        contentStyle={{ padding: '0 1.5rem 1rem' }}
+        onHide={() => {
+          if (!visible) return;
+          setVisible(false);
+        }}
+        footer={footerContent}
+      >
+        <Editor
+          value={motivation}
+          onTextChange={(e) => setMotivation(e.htmlValue)}
+          placeholder="Inserta la teva motivació"
+          style={{ height: '160px' }}
+        />
+      </Dialog>
     </div>
   );
 }
