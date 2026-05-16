@@ -172,7 +172,7 @@ export default function MyProposals() {
                             <span className={styles.candidateName}>
                               {sel.student.firstName} {sel.student.lastName}
                               {sel.student.averageGrade != null && (
-                                <span className={styles.grade}> · {sel.student.averageGrade.toFixed(2)}</span>
+                                <span className={styles.grade}> · {parseFloat(sel.student.averageGrade).toFixed(2)}</span>
                               )}
                             </span>
                             <span className={styles.candidateEmail}>{sel.student.email}</span>
