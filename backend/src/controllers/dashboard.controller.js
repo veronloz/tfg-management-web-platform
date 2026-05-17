@@ -54,12 +54,20 @@ const getRegisteredProfessors = async (req, res) => {
         lastName: true,
         email: true,
         niu: true,
-        professorMentions: { select: { mentionId: true } },
+        professorMentions: {
+          select: { mention: { select: { id: true, name: true } } }
+        },
         assignedProposal: { select: { id: true, title: true } }
       }
     });
 
-    res.json(professors);
+    const result = professors.map((p) => ({
+      ...p,
+      mentions: p.professorMentions.map((pm) => pm.mention),
+      professorMentions: undefined
+    }));
+
+    res.json(result);
   } catch (error) {
     console.error('Get registered professors error:', error);
     res.status(500).json({ error: 'Internal server error' });
@@ -81,4 +89,29 @@ const getMentions = async (req, res) => {
   }
 }
 
-module.exports = { getDashboard, getRegisteredStudents, getRegisteredProfessors, getMentions };
+// PUT /api/dashboard/professors/:id/mentions
+const updateProfessorMentions = async (req, res) => {
+  const professorId = parseInt(req.params.id);
+  const { mentionIds } = req.body;
+
+  if (!Array.isArray(mentionIds)) {
+    return res.status(400).json({ error: 'mentionIds must be an array' });
+  }
+
+  try {
+    await prisma.professorMention.deleteMany({ where: { professorId } });
+
+    if (mentionIds.length > 0) {
+      await prisma.professorMention.createMany({
+        data: mentionIds.map((mentionId) => ({ professorId, mentionId }))
+      });
+    }
+
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Update professor mentions error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+module.exports = { getDashboard, getRegisteredStudents, getRegisteredProfessors, getMentions, updateProfessorMentions };

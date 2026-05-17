@@ -91,3 +91,46 @@
 .error {
   color: red;
 }
+
+.mentionsList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mentionItem {
+  font-size: 13px;
+}
+
+.noMentions {
+  font-size: 13px;
+  color: #aaa;
+  font-style: italic;
+}
+
+.editBtn {
+  padding: 4px 10px;
+  font-size: 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+}
+
+.editBtn:hover {
+  background: #f0f0f0;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.checkRow:last-child {
+  border-bottom: none;
+}
