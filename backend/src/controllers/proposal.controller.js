@@ -194,10 +194,10 @@ const validateProposal = async (req, res) => {
     const { action, rejectionReason } = req.body;
 
     // Validate action
-    if (!action || !["accept", "reject"].includes(action)) {
+    if (!action || !["accept", "reject", "request_correction"].includes(action)) {
       return res
         .status(400)
-        .json({ error: 'Action must be "accept" or "reject"' });
+        .json({ error: 'Action must be "accept", "reject", or "request_correction"' });
     }
 
     const proposal = await prisma.proposal.findUnique({
@@ -215,17 +215,22 @@ const validateProposal = async (req, res) => {
         .json({ error: "Only pending proposals can be validated" });
     }
 
-    // Rejection requires a reason
-    if (action === "reject" && !rejectionReason) {
+    // Rejection or correction requires a reason
+    if ((action === "reject" || action === "request_correction") && !rejectionReason) {
       return res.status(400).json({ error: "Rejection reason is required" });
     }
 
-    // Accepted student proposals go to OPEN_FOR_TUTORING: approved but still need a professor to tutor them.
+    const statusMap = {
+      accept: "OPEN_FOR_TUTORING",
+      reject: "REJECTED",
+      request_correction: "TO_BE_CORRECTED",
+    };
+
     const updated = await prisma.proposal.update({
       where: { id: parseInt(id) },
       data: {
-        status: action === "accept" ? "OPEN_FOR_TUTORING" : "REJECTED",
-        rejectionReason: action === "reject" ? rejectionReason : null,
+        status: statusMap[action],
+        rejectionReason: action !== "accept" ? rejectionReason : null,
       },
       include: {
         mention: true,
