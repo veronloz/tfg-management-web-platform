@@ -57,6 +57,17 @@ async function main() {
     }
   });
 
+  const prof3 = await prisma.user.create({
+    data: {
+      firstName: 'Profesor',
+      lastName: 'No Mentions',
+      email: 'profesor_no_mentions@autonoma.cat',
+      passwordHash,
+      niu: '2000003',
+      role: 'PROFESSOR'
+    }
+  });
+
   await prisma.professorMention.createMany({
     data: [
       { professorId: prof1.id, mentionId: mES.id },
