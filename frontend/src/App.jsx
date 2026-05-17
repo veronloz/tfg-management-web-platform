@@ -123,7 +123,7 @@ function AppRoutes() {
           <Layout><RegisteredStudents /></Layout>
         </ProtectedRoute>
       } />
-            <Route path="/registered-professors" element={
+      <Route path="/registered-professors" element={
         <ProtectedRoute allowedRoles={['COORDINATOR']}>
           <Layout><RegisteredProfessors /></Layout>
         </ProtectedRoute>

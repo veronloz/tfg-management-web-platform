@@ -9,4 +9,5 @@ router.get('/', verifyRole('COORDINATOR'), getDashboard);
 router.get('/students', verifyRole('COORDINATOR'), getRegisteredStudents);
 router.get('/professors', verifyRole('COORDINATOR'), getRegisteredProfessors);
 router.get('/mentions', verifyRole('COORDINATOR'), getMentions);
+
 module.exports = router;
