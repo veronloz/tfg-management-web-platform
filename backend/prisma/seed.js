@@ -276,8 +276,10 @@ async function main() {
     }
   ];
 
+  const createdProfessorProposals = [];
   for (const data of professorProposals) {
-    await prisma.proposal.create({ data: { ...data, assignedSlots: 0 } });
+    const created = await prisma.proposal.create({ data: { ...data, assignedSlots: 0 } });
+    createdProfessorProposals.push(created);
   }
 
   // This CLOSED proposal needs its ID to link studentFinalAssignedProposal below.
@@ -424,18 +426,21 @@ async function main() {
     'Aquest tema és molt rellevant i crec que podria aportar una perspectiva interessant al projecte.',
     'M\'encantaria tenir l\'oportunitat de treballar en aquest projecte i aprendre més sobre el tema.'
   ];
-  professorProposals.filter(p => p.mentionId === studentNoProposalWithSelection.mentionId &&
-    p.status === 'OPEN_FOR_INSCRIPTION' && p.assignedSlots < p.maxSlots)
-    .slice(0, 4)
-    .forEach(async (p) => {
-      await prisma.tfgSelection.create({
-        data: {
-          studentId: studentNoProposalWithSelection.id,
-          proposalId: p.id,
-          motivation: motivationText[Math.floor(Math.random() * motivationText.length)],
-        }
-      });
-    });
+  const selectionCandidates = createdProfessorProposals.filter(p =>
+    p.mentionId === studentNoProposalWithSelection.mentionId &&
+    p.status === 'OPEN_FOR_INSCRIPTION' && p.assignedSlots < p.maxSlots
+  ).slice(0, 4);
+
+  await prisma.tfgSelection.createMany({
+    data: selectionCandidates.map((p, index) => ({
+      studentId: studentNoProposalWithSelection.id,
+      proposalId: p.id,
+      priority: index + 1,
+      motivation: motivationText[index],
+    })),
+  });
+  
+
 
 
 
