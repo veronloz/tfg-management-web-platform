@@ -14,20 +14,26 @@ TFG Management Platform — a full-stack web app for managing Final Year Project
 # Install dependencies
 npm install
 
-# Run database migrations + generate Prisma client
-npx prisma migrate dev
+# First-time setup: migrate SQLite schema, generate client, and seed data
+npm run db:setup
 
-# Seed initial data (coordinators, professors, students, mentions, proposals)
-npm run seed
+# Or run steps individually:
+npm run migrate:sqlite   # apply schema changes to dev.db
+npm run generate:sqlite  # regenerate Prisma client
+npm run seed             # seed mentions, professors, students, proposals
 
 # Start dev server (default port 3000)
 node src/index.js
+
+# Run tests (Jest + Supertest, isolated test.db)
+npm test
 ```
 
 Requires a `.env` file with:
 ```
-DATABASE_URL="mysql://user:pass@localhost:3306/tfg_db"
+DATABASE_URL="file:./prisma/sqlite/dev.db"
 JWT_SECRET="your_secret"
+STUDENT_EMAIL_DOMAINS="uab.cat,autonoma.cat"
 ```
 
 ### Frontend (`/frontend`)
@@ -39,20 +45,23 @@ npm run build      # Production bundle
 npm run lint       # ESLint
 ```
 
-No tests are configured yet — the backend `npm test` script is a placeholder.
+Tests use Jest + Supertest. Run with `npm test`. Each run creates an isolated `test.db` (set up/torn down via `globalSetup`/`globalTeardown`).
 
 ## Architecture
 
 This is a monorepo with two independent packages:
 
 ```
-/backend   — Express 5 + Prisma + MySQL
+/backend   — Express 5 + Prisma (SQLite local / MySQL prod)
 /frontend  — React 19 + Vite + React Router 7
 ```
 
 ### Backend
 
-Entry point: [backend/src/index.js](backend/src/index.js) mounts all routes under `/api`.
+Split into two files:
+
+- [backend/src/index.js](backend/src/index.js) — validates required env vars, starts the HTTP server
+- [backend/src/app.js](backend/src/app.js) — Express app; mounts CORS, JSON body parser, and all routes under `/api`
 
 - **Routes** ([backend/src/routes/](backend/src/routes/)) — thin files that wire HTTP methods to controllers
 - **Controllers** ([backend/src/controllers/](backend/src/controllers/)) — all business logic lives here
