@@ -90,6 +90,7 @@
     "status": {
       "PENDING": "Pendent",
       "REJECTED": "Rebutjada",
+      "TO_BE_CORRECTED": "Pendent de correcció",
       "OPEN_FOR_TUTORING": "Oberta per a tutoria",
       "OPEN_FOR_INSCRIPTION": "Oberta per a inscripció",
       "CLOSED": "Tancada"

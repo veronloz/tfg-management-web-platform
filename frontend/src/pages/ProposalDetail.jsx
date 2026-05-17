@@ -7,6 +7,7 @@ import styles from './ProposalDetail.module.css';
 const statusColors = {
   PENDING: '#f0ad4e',
   REJECTED: '#d9534f',
+  TO_BE_CORRECTED: '#e8a317',
   OPEN_FOR_TUTORING: '#5bc0de',
   OPEN_FOR_INSCRIPTION: '#0275d8',
   CLOSED: '#6c757d'

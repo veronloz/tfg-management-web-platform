@@ -66,6 +66,10 @@
   background-color: #d9534f;
 }
 
+.correctBtn {
+  background-color: #e8a317;
+}
+
 .rejectSection {
   margin-top: 12px;
   padding-top: 12px;

@@ -8,6 +8,7 @@ import styles from './ProposalList.module.css';
 const STATUS_OPTIONS = [
   { value: 'PENDING', label: 'Pending' },
   { value: 'REJECTED', label: 'Rejected' },
+  { value: 'TO_BE_CORRECTED', label: 'To be corrected' },
   { value: 'OPEN_FOR_TUTORING', label: 'Open for tutoring' },
   { value: 'OPEN_FOR_INSCRIPTION', label: 'Open for inscription' },
   { value: 'CLOSED', label: 'Closed' }
@@ -16,6 +17,7 @@ const STATUS_OPTIONS = [
 const statusColors = {
   PENDING: '#f0ad4e',
   REJECTED: '#d9534f',
+  TO_BE_CORRECTED: '#e8a317',
   OPEN_FOR_TUTORING: '#5bc0de',
   OPEN_FOR_INSCRIPTION: '#0275d8',
   CLOSED: '#6c757d'
