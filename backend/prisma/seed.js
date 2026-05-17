@@ -114,11 +114,11 @@ async function main() {
   });
 
   // Scenario 4: student has no proposal at all (first)
-  const studentNoProposal1 = await prisma.user.create({
+  const studentNoProposalWithSelection = await prisma.user.create({
     data: {
       firstName: 'student_no_proposal',
-      lastName: '1',
-      email: 'student_no_proposal_1@autonoma.cat',
+      lastName: 'with_selection',
+      email: 'student_no_proposal_with_selection@autonoma.cat',
       passwordHash,
       niu: '3001004',
       role: 'STUDENT',
@@ -128,11 +128,11 @@ async function main() {
   });
 
   // Scenario 5: student has no proposal at all (second)
-  const studentNoProposal2 = await prisma.user.create({
+  const studentNoProposalWithoutSelection = await prisma.user.create({
     data: {
       firstName: 'student_no_proposal',
-      lastName: '2',
-      email: 'student_no_proposal_2@autonoma.cat',
+      lastName: 'without_selection',
+      email: 'student_no_proposal_without_selection@autonoma.cat',
       passwordHash,
       niu: '3001005',
       role: 'STUDENT',
@@ -321,7 +321,7 @@ async function main() {
       description: 'Aplicació de tècniques de clustering i autoencoders per a la detecció d\'anomalies en logs.',
       academicYear: '2025-2026',
       maxSlots: 1,
-      assignedSlots: 0,
+      assignedSlots: 1,
       status: 'PENDING',
       offerCode: 12010,
       requiredKnowledge: 'Python, fonaments de Machine Learning.',
@@ -345,7 +345,7 @@ async function main() {
       description: 'Assistent conversacional que respon a dubtes freqüents dels estudiants.',
       academicYear: '2025-2026',
       maxSlots: 1,
-      assignedSlots: 0,
+      assignedSlots: 1,
       status: 'OPEN_FOR_TUTORING',
       offerCode: 12011,
       requiredKnowledge: 'NLP bàsic, integració d\'APIs.',
@@ -362,15 +362,15 @@ async function main() {
     }
   });
 
-  // Scenario 3: REJECTED — coordinator rejected the proposal with a reason
+  // Scenario 3: TO_BE_CORRECTED — coordinator rejected the proposal with a reason
   await prisma.proposal.create({
     data: {
       title: 'App mòbil per a reserva de laboratoris',
       description: 'Sistema multiplataforma per reservar sales i equips de laboratori.',
       academicYear: '2025-2026',
       maxSlots: 1,
-      assignedSlots: 0,
-      status: 'REJECTED',
+      assignedSlots: 1,
+      status: 'TO_BE_CORRECTED',
       rejectionReason: 'L\'abast proposat solapa amb un TFG ja acceptat del curs anterior.',
       offerCode: 12012,
       requiredKnowledge: 'Desenvolupament mòbil multiplataforma.',
@@ -387,15 +387,15 @@ async function main() {
     }
   });
 
-  // Bonus 1: OPEN_FOR_INSCRIPTION — student's proposal was validated and a tutor accepted it
-  await prisma.proposal.create({
+  // Bonus 1: CLOSED — student's proposal was validated and a tutor accepted it
+  const proposalWithTutorAssigned = await prisma.proposal.create({
     data: {
       title: 'Sistema de recomanació de recursos d\'aprenentatge',
       description: 'Motor de recomanació basat en filtrat col·laboratiu per suggerir materials a estudiants.',
       academicYear: '2025-2026',
       maxSlots: 1,
-      assignedSlots: 0,
-      status: 'OPEN_FOR_INSCRIPTION',
+      assignedSlots: 1,
+      status: 'CLOSED',
       offerCode: 12013,
       requiredKnowledge: 'Python, algorismes de recomanació, bases de dades.',
       isPaid: false,
@@ -412,6 +412,34 @@ async function main() {
     }
   });
 
+  
+  await prisma.user.update({
+    where: { id: studentTutorAssignedProposal.id },
+    data: { assignedProposalId: proposalWithTutorAssigned.id }
+  });
+
+  const motivationText = [
+    'M\'agradaria molt treballar en aquest projecte perquè combina els meus interessos en IA i educació.',
+    'Crec que aquest projecte s\'ajusta molt bé al meu perfil i m\'apassionaria desenvolupar-lo.',
+    'Aquest tema és molt rellevant i crec que podria aportar una perspectiva interessant al projecte.',
+    'M\'encantaria tenir l\'oportunitat de treballar en aquest projecte i aprendre més sobre el tema.'
+  ];
+  professorProposals.filter(p => p.mentionId === studentNoProposalWithSelection.mentionId &&
+    p.status === 'OPEN_FOR_INSCRIPTION' && p.assignedSlots < p.maxSlots)
+    .slice(0, 4)
+    .forEach(async (p) => {
+      await prisma.tfgSelection.create({
+        data: {
+          studentId: studentNoProposalWithSelection.id,
+          proposalId: p.id,
+          motivation: motivationText[Math.floor(Math.random() * motivationText.length)],
+        }
+      });
+    });
+
+
+
+
   // ── Summary ────────────────────────────────────────────────────────────────
   console.log('\nSeed completed. All accounts use password: Password1\n');
   console.log('Staff:');
@@ -419,13 +447,13 @@ async function main() {
   console.log('  pablo@autonoma.cat                          (PROFESSOR)');
   console.log('  paula@autonoma.cat                          (PROFESSOR)');
   console.log('\nScenario students:');
-  console.log('  student_pending_proposal@autonoma.cat       proposal: PENDING');
-  console.log('  student_validated_proposal@autonoma.cat     proposal: OPEN_FOR_TUTORING (validated)');
-  console.log('  student_rejected_proposal@autonoma.cat      proposal: REJECTED');
-  console.log('  student_no_proposal_1@autonoma.cat          no proposal');
-  console.log('  student_no_proposal_2@autonoma.cat          no proposal');
-  console.log('  student_tutor_assigned_proposal@autonoma.cat  proposal: OPEN_FOR_INSCRIPTION (bonus)');
-  console.log('  student_final_assigned_proposal@autonoma.cat  assigned to CLOSED proposal (bonus)');
+  console.log('  student_pending_proposal@autonoma.cat              proposal: PENDING');
+  console.log('  student_validated_proposal@autonoma.cat            proposal: OPEN_FOR_TUTORING (validated)');
+  console.log('  student_rejected_proposal@autonoma.cat             proposal: TO_BE_CORRECTED');
+  console.log('  student_no_proposal_with_selection@autonoma.cat    no proposal, has TFG selections');
+  console.log('  student_no_proposal_without_selection@autonoma.cat no proposal, no selections');
+  console.log('  student_tutor_assigned_proposal@autonoma.cat       proposal: CLOSED (tutor assigned) (bonus)');
+  console.log('  student_final_assigned_proposal@autonoma.cat       assigned to CLOSED proposal (bonus)');
 }
 
 main()
