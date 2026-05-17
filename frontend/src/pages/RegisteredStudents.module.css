@@ -60,6 +60,10 @@
   color: #555;
 }
 
+.tdCenter {
+  text-align: center;
+}
+
 .tr {
   border-top: 1px solid #eee;
 }

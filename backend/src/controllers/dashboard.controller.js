@@ -57,15 +57,35 @@ const getRegisteredProfessors = async (req, res) => {
         professorMentions: {
           select: { mention: { select: { id: true, name: true } } }
         },
-        assignedProposal: { select: { id: true, title: true } }
+        _count: { select: { createdProposals: true } },
+        tutoredProposals: {
+          select: {
+            status: true,
+            _count: { select: { assignedStudents: true, selections: true } }
+          }
+        }
       }
     });
 
-    const result = professors.map((p) => ({
-      ...p,
-      mentions: p.professorMentions.map((pm) => pm.mention),
-      professorMentions: undefined
-    }));
+    const result = professors.map((p) => {
+      const assignedStudentsCount = p.tutoredProposals.reduce(
+        (sum, prop) => sum + prop._count.assignedStudents, 0
+      );
+      const openForInscriptionSelectionsCount = p.tutoredProposals
+        .filter((prop) => prop.status === 'OPEN_FOR_INSCRIPTION')
+        .reduce((sum, prop) => sum + prop._count.selections, 0);
+
+      return {
+        id: p.id,
+        firstName: p.firstName,
+        lastName: p.lastName,
+        email: p.email,
+        mentions: p.professorMentions.map((pm) => pm.mention),
+        createdProposalsCount: p._count.createdProposals,
+        assignedStudentsCount,
+        openForInscriptionSelectionsCount,
+      };
+    });
 
     res.json(result);
   } catch (error) {

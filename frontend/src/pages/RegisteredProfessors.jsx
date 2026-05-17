@@ -91,6 +91,9 @@ export default function RegisteredProfessors() {
                 <th className={styles.th}>Name</th>
                 <th className={styles.th}>Email</th>
                 <th className={styles.th}>Mentions</th>
+                <th className={styles.th}>Propuestas creadas</th>
+                <th className={styles.th}>Alumnos tutorizados</th>
+                <th className={styles.th}>Alumnos con solicitudes abiertas</th>
                 <th className={styles.th}></th>
               </tr>
             </thead>
@@ -110,6 +113,9 @@ export default function RegisteredProfessors() {
                       </div>
                     )}
                   </td>
+                  <td className={`${styles.td} ${styles.tdCenter}`}>{p.createdProposalsCount}</td>
+                  <td className={`${styles.td} ${styles.tdCenter}`}>{p.assignedStudentsCount}</td>
+                  <td className={`${styles.td} ${styles.tdCenter}`}>{p.openForInscriptionSelectionsCount}</td>
                   <td className={styles.td}>
                     <button className={styles.editBtn} onClick={() => openEdit(p)}>
                       Editar
