@@ -47,10 +47,10 @@ export default function Dashboard() {
       link: '/registered-students'
     },
     {
-      label: 'Registered teachers',
-      value: stats.registeredTeachers,
+      label: 'Registered professors',
+      value: stats.registeredProfessors,
       color: '#29d802',
-      link: null
+      link: '/registered-professors'
     }
   ];
 

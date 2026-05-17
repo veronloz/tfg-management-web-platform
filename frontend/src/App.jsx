@@ -13,6 +13,7 @@ import MyProposals from './pages/MyProposals';
 import PendingProposals from './pages/PendingProposals';
 import Dashboard from './pages/Dashboard';
 import RegisteredStudents from './pages/RegisteredStudents';
+import RegisteredProfessors from './pages/RegisteredProfessors';
 import BrowseAvailable from './pages/BrowseAvailable';
 import BrowseAvailableStudent from './pages/BrowseAvailableStudent';
 
@@ -120,6 +121,11 @@ function AppRoutes() {
       <Route path="/registered-students" element={
         <ProtectedRoute allowedRoles={['COORDINATOR']}>
           <Layout><RegisteredStudents /></Layout>
+        </ProtectedRoute>
+      } />
+            <Route path="/registered-professors" element={
+        <ProtectedRoute allowedRoles={['COORDINATOR']}>
+          <Layout><RegisteredProfessors /></Layout>
         </ProtectedRoute>
       } />
 
