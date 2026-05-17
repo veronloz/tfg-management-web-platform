@@ -179,14 +179,6 @@
   font-weight: bold;
 }
 
-.takenBadge {
-  padding: 2px 8px;
-  background-color: #6c757d;
-  color: white;
-  border-radius: 10px;
-  font-size: 12px;
-}
-
 .noCandidates {
   font-size: 13px;
   color: #888;

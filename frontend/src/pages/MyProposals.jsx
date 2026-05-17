@@ -28,9 +28,9 @@ export default function MyProposals() {
     fetchData();
   }, []);
 
-  const fetchData = async () => {
+  const fetchData = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const [proposalsRes, selectionsRes] = await Promise.all([
         isStudent
           ? api.get('/proposals', { params: { userId: user.id } })
@@ -42,7 +42,7 @@ export default function MyProposals() {
     } catch (err) {
       setError('Failed to load proposals');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -65,8 +65,8 @@ export default function MyProposals() {
     try {
       setAssigningId(studentId);
       setError('');
-      const res = await api.patch(`/proposals/${proposalId}/assign-student`, { studentId });
-      setProposals((prev) => prev.map((p) => (p.id === proposalId ? res.data : p)));
+      await api.patch(`/proposals/${proposalId}/assign-student`, { studentId });
+      await fetchData(true);
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to assign student');
     } finally {
@@ -177,17 +177,13 @@ export default function MyProposals() {
                               )}
                             </span>
                             <span className={styles.candidateEmail}>{sel.student.email}</span>
-                            {sel.student.assignedProposalId ? (
-                              <span className={styles.takenBadge}>Ja assignat</span>
-                            ) : (
-                              <button
-                                onClick={() => handleAssign(proposal.id, sel.student.id)}
-                                disabled={assigningId === sel.student.id}
-                                className={styles.assignBtn}
-                              >
-                                {assigningId === sel.student.id ? 'Assignant...' : 'Assignar'}
-                              </button>
-                            )}
+                            <button
+                              onClick={() => handleAssign(proposal.id, sel.student.id)}
+                              disabled={assigningId === sel.student.id}
+                              className={styles.assignBtn}
+                            >
+                              {assigningId === sel.student.id ? 'Assignant...' : 'Assignar'}
+                            </button>
                           </div>
                         ))
                       )}

@@ -288,10 +288,14 @@ const getAvailableForSelection = async (req, res) => {
       },
       select: {
         mentionId: true,
+        assignedProposalId: true,
       },
     });
 
     if (!studentMention?.mentionId) {
+      return res.json([]);
+    }
+    if (studentMention.assignedProposalId) {
       return res.json([]);
     }
     const hasCreatedProposal = await prisma.proposal.findFirst({ where: { creatorId: req.user.id } });
@@ -392,7 +396,6 @@ const getMyProposalsWithSelections = async (req, res) => {
                 lastName: true,
                 email: true,
                 averageGrade: true,
-                assignedProposalId: true,
               },
             },
           },
@@ -476,6 +479,9 @@ const assignStudent = async (req, res) => {
         : "OPEN_FOR_INSCRIPTION";
 
     await prisma.$transaction([
+      prisma.tfgSelection.deleteMany({
+        where: { studentId: parseInt(studentId) },
+      }),
       prisma.user.update({
         where: { id: parseInt(studentId) },
         data: { assignedProposalId: parseInt(id) },
@@ -501,7 +507,6 @@ const assignStudent = async (req, res) => {
                 lastName: true,
                 email: true,
                 averageGrade: true,
-                assignedProposalId: true,
               },
             },
           },

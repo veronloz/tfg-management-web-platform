@@ -4,6 +4,16 @@ const prisma = new PrismaClient();
 const submitSelection = async (req, res) => {
   const MAX_SELECTIONS = 6;
 
+  const student = await prisma.user.findUnique({
+    where: { id: req.user.id },
+    select: { assignedProposalId: true },
+  });
+  if (student?.assignedProposalId) {
+    return res
+      .status(403)
+      .json({ error: "Ja tens un TFG assignat" });
+  }
+
   const hasCreatedProposal = await prisma.proposal.findFirst({
     where: { creatorId: req.user.id },
   });
