@@ -58,8 +58,8 @@ export default function BrowseAvailable() {
                 <button
                   className={styles.tutorBtn}
                   onClick={async (e) => {
-                    if (!window.confirm(`Are you sure you want to tutor "${proposal.title}"?`)) return;
                     e.preventDefault();
+                    if (!window.confirm(`Are you sure you want to tutor "${proposal.title}"?`)) return;
                     try {
                       await api.patch(`/proposals/${proposal.id}/tutor`);
                       // Refresh the list after successful tutoring
