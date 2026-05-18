@@ -100,6 +100,27 @@
       "CLOSED": "Tancada"
     }
   },
+      "dashboard": {
+      "title": "Dashboard",
+      "loading": "Carregant dashboard...",
+      "loadError": "No s'ha pogut carregar el dashboard.",
+      "pendingProposals": "Propostes pendents",
+      "withoutTutorProposals": "Propostes sense tutor",
+      "registeredStudents": "Alumnes registrats",
+      "registeredProfessors": "Professors registrats"
+    },
+      "browseAvailable": {
+      "title": "Propostes disponibles per a tutoria",
+      "description": "Propostes sense tutor a les teves mencions.",
+      "loading": "Carregant propostes disponibles...",
+      "loadError": "No s'han pogut carregar les propostes disponibles.",
+      "noneAvailable": "Ara mateix no hi ha propostes disponibles a les teves mencions.",
+      "createdBy": "Creada per",
+      "withoutTutor": "SENSE TUTOR",
+      "tutorButton": "Tutoritzar",
+      "confirmTutor": "Segur que vols tutoritzar \"{{title}}\"?",
+      "tutorError": "No s'ha pogut tutoritzar aquesta proposta."
+    },
       "browseAvailableStudent": {
       "title": "Explorar propostes disponibles",
       "description": "Aquí pots veure totes les propostes disponibles per a seleccionar",
