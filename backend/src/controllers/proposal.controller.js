@@ -45,6 +45,14 @@ const createProposal = async (req, res) => {
           .status(409)
           .json({ error: "Ya tienes una propuesta creada" });
       }
+      const existingSelection = await prisma.tfgSelection.findFirst({
+        where: { studentId: req.user.id },
+      });
+      if (existingSelection) {
+        return res
+          .status(409)
+          .json({ error: "No puedes crear una propuesta si ya tienes selecciones" });
+      }
     }
     const status = isStudent ? "PENDING" : "OPEN_FOR_INSCRIPTION";
     const tutorId = isStudent ? null : req.user.id;

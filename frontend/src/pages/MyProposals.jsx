@@ -229,16 +229,18 @@ export default function MyProposals() {
               {t('myProposals.commit')}
             </button>
           )}
-          {newProposalDisabled && isCommitted? ( // If the selecction has been "gravada" I would make the button dissapear
+          {newProposalDisabled ? (
             <>
-            <span
-              title={t('myProposals.alreadyHasCommittedSelection')}
-              className={styles.newProposalBtnDisabled}
-            >
-              {t('myProposals.commit')}
-            </span>
+              {isCommitted && (
+                <span
+                  title={t('myProposals.alreadyHasCommittedSelection')}
+                  className={styles.newProposalBtnDisabled}
+                >
+                  {t('myProposals.commit')}
+                </span>
+              )}
               <span
-                title={t('myProposals.alreadyHasProposal')}
+                title={hasSelectedProposal ? t('myProposals.alreadyHasSelections') : t('myProposals.alreadyHasProposal')}
                 className={styles.newProposalBtnDisabled}
               >
                 {t('myProposals.newProposal')}
