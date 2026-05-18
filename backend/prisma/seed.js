@@ -168,7 +168,8 @@ async function main() {
   });
 
   // Bonus 2: student who is the final assignee on a professor's CLOSED proposal.
-  // assignedProposalId is set after the proposal is created below.
+  // assignedProposalId is set after the proposal is created below. Already
+  // committed: assignment implies they had finalized their selection list.
   const studentFinalAssignedProposal = await prisma.user.create({
     data: {
       firstName: 'student_final_assigned',
@@ -178,7 +179,23 @@ async function main() {
       niu: '3001007',
       role: 'STUDENT',
       mentionId: mEC.id,
-      averageGrade: 8.60
+      averageGrade: 8.60,
+      committed: true
+    }
+  });
+
+  // Scenario 6: student has committed selections (visible to professors as candidates)
+  const studentCommittedSelection = await prisma.user.create({
+    data: {
+      firstName: 'student_committed',
+      lastName: 'selection',
+      email: 'student_committed_selection@autonoma.cat',
+      passwordHash,
+      niu: '3001008',
+      role: 'STUDENT',
+      mentionId: mES.id,
+      averageGrade: 8.40,
+      committed: true
     }
   });
 
@@ -450,6 +467,21 @@ async function main() {
       motivation: motivationText[index],
     })),
   });
+
+  // Committed student picks from the same pool so professors see them as candidates.
+  const committedSelectionCandidates = createdProfessorProposals.filter(p =>
+    p.mentionId === studentCommittedSelection.mentionId &&
+    p.status === 'OPEN_FOR_INSCRIPTION' && p.assignedSlots < p.maxSlots
+  ).slice(0, 3);
+
+  await prisma.tfgSelection.createMany({
+    data: committedSelectionCandidates.map((p, index) => ({
+      studentId: studentCommittedSelection.id,
+      proposalId: p.id,
+      priority: index + 1,
+      motivation: motivationText[index],
+    })),
+  });
   
 
 
@@ -466,7 +498,8 @@ async function main() {
   console.log('  student_pending_proposal@autonoma.cat              proposal: PENDING');
   console.log('  student_validated_proposal@autonoma.cat            proposal: OPEN_FOR_TUTORING (validated)');
   console.log('  student_rejected_proposal@autonoma.cat             proposal: TO_BE_CORRECTED');
-  console.log('  student_no_proposal_with_selection@autonoma.cat    no proposal, has TFG selections');
+  console.log('  student_no_proposal_with_selection@autonoma.cat    no proposal, has TFG selections (NOT committed)');
+  console.log('  student_committed_selection@autonoma.cat           no proposal, has TFG selections (COMMITTED)');
   console.log('  student_no_proposal_without_selection@autonoma.cat no proposal, no selections');
   console.log('  student_tutor_assigned_proposal@autonoma.cat       proposal: CLOSED (tutor assigned) (bonus)');
   console.log('  student_final_assigned_proposal@autonoma.cat       assigned to CLOSED proposal (bonus)');

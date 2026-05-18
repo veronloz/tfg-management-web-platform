@@ -423,6 +423,7 @@ const getMyProposalsWithSelections = async (req, res) => {
         creator: { select: { id: true, firstName: true, lastName: true } },
         tutor: { select: { id: true, firstName: true, lastName: true } },
         selections: {
+          where: { student: { committed: true } },
           include: {
             student: {
               select: {
@@ -532,6 +533,7 @@ const assignStudent = async (req, res) => {
         creator: { select: { id: true, firstName: true, lastName: true } },
         tutor: { select: { id: true, firstName: true, lastName: true } },
         selections: {
+          where: { student: { committed: true } },
           include: {
             student: {
               select: {

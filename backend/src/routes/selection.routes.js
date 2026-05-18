@@ -1,12 +1,14 @@
 const express = require("express");
 const router = express.Router();
 const { verifyToken, verifyRole } = require("../middlewares/auth.middleware");
-const { submitSelection, getMySelections } = require("../controllers/selection.controller");
+const { submitSelection, getMySelections, removeSelection, commitSelections } = require("../controllers/selection.controller");
 
 // Routes require authentication
 router.use(verifyToken);
 
 router.get("/mine", verifyRole('STUDENT'), getMySelections);
 router.post("/", verifyRole('STUDENT'), submitSelection);
+router.post("/commit", verifyRole('STUDENT'), commitSelections);
+router.delete("/:id", verifyRole('STUDENT'), removeSelection);
 
 module.exports = router;
