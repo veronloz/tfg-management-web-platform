@@ -143,6 +143,18 @@
       "selectedProposals": "Propostes seleccionades",
       "priority": "Prioritat"
     },
+      "proposalList": {
+      "title": "Propostes",
+      "loading": "Carregant propostes...",
+      "loadError": "No s'han pogut carregar les propostes.",
+      "allMentions": "Totes les mencions",
+      "allStatuses": "Tots els estats",
+      "newProposal": "Nova proposta",
+      "alreadyHasProposal": "Ja tens una proposta creada",
+      "noResults": "No s'han trobat propostes.",
+      "createdBy": "Creada per",
+      "tutorPrefix": "Tutor"
+    },
       "browseAvailableStudent": {
       "title": "Explorar propostes disponibles",
       "description": "Aquí pots veure totes les propostes disponibles per a seleccionar",
