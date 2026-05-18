@@ -21,7 +21,7 @@ export default function BrowseAvailableStudent() {
       const { data } = await api.get('/proposals/available-for-selection');
       setProposals(data);
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to load available proposals in your mentions');
+      setError(err.response?.data?.error || t('browseAvailableStudent.loadError'));
     } finally {
       setLoading(false);
     }
@@ -31,20 +31,20 @@ export default function BrowseAvailableStudent() {
     fetchProposals();
   }, []);
 
-  if (loading) return <p>Loading available proposals...</p>;
+  if (loading) return <p>{t('browseAvailableStudent.loading')}</p>;
   if (error) return <p className={styles.error}>{error}</p>;
 
   const footerContent = (
     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '0.5rem 1.5rem 1rem' }}>
       <Button
-        label="Rechazar"
+        label={t('browseAvailableStudent.cancel')}
         icon="pi pi-times"
         text
         style={{ fontWeight: 'normal' }}
         onClick={() => setVisible(false)}
       />
       <Button
-        label="Aceptar"
+        label={t('browseAvailableStudent.accept')}
         icon="pi pi-check"
         style={{ fontWeight: 'normal' }}
         onClick={async () => {
@@ -57,7 +57,7 @@ export default function BrowseAvailableStudent() {
             setMotivation('');
             setVisible(false);
           } catch (err) {
-            alert(err.response?.data?.error || 'Failed to select this proposal');
+            alert(err.response?.data?.error || t('browseAvailableStudent.selectError'));
           }
         }}
       />
@@ -74,7 +74,7 @@ export default function BrowseAvailableStudent() {
       </div>
 
       {proposals.length === 0 ? (
-        <p>No proposals available in your mentions right now.</p>
+        <p>{t('browseAvailableStudent.noneAvailable')}</p>
       ) : (
         <div className={styles.proposalGrid}>
           {proposals.map((proposal) => (
@@ -87,7 +87,7 @@ export default function BrowseAvailableStudent() {
                 <div>
                   <h3 className={styles.proposalTitle}>{proposal.title}</h3>
                   <p className={styles.proposalMeta}>
-                    {proposal.mention?.name} · Created by {proposal.creator?.firstName} {proposal.creator?.lastName}
+                    {proposal.mention?.name} · {t('browseAvailableStudent.createdBy')} {proposal.creator?.firstName} {proposal.creator?.lastName}
                   </p>
                 </div>
                 <span className={styles.availabilityBadge}>
@@ -125,7 +125,7 @@ export default function BrowseAvailableStudent() {
         <Editor
           value={motivation}
           onTextChange={(e) => setMotivation(e.htmlValue)}
-          placeholder="Inserta la teva motivació"
+          placeholder={t('browseAvailableStudent.motivationPlaceholder')}
           style={{ height: '160px' }}
         />
       </Dialog>

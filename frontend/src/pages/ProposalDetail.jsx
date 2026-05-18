@@ -27,7 +27,7 @@ export default function ProposalDetail() {
         const { data } = await api.get(`/proposals/${id}`);
         setProposal(data);
       } catch (err) {
-        setError(err.response?.data?.error || 'Failed to load proposal');
+        setError(err.response?.data?.error || t('proposalDetail.loadError'));
       } finally {
         setLoading(false);
       }
