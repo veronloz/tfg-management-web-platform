@@ -49,6 +49,9 @@ model User {
   assignedProposalId Int?      @map("assigned_proposal_id")
   assignedProposal   Proposal? @relation("FinalAssignment", fields: [assignedProposalId], references: [id])
 
+  // True once a student has "gravat" their selection list.
+  committed         Boolean   @default(false)
+
   createdProposals  Proposal[]         @relation("ProposalCreator")
   tutoredProposals  Proposal[]         @relation("ProposalTutor")
   selections        TfgSelection[]

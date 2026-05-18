@@ -15,10 +15,10 @@
     "db:setup": "prisma migrate dev --schema=prisma/sqlite/schema.prisma && prisma generate --schema=prisma/sqlite/schema.prisma && node prisma/seed.js",
     "seed:sqlite": "prisma generate --schema=prisma/sqlite/schema.prisma && node prisma/seed.js",
     "studio:sqlite": "prisma studio --schema=prisma/sqlite/schema.prisma",
-    "migrate:mysql": "prisma migrate dev --schema=prisma/schema.mysql.prisma",
-    "generate:mysql": "prisma generate --schema=prisma/schema.mysql.prisma",
-    "seed:mysql": "prisma generate --schema=prisma/schema.mysql.prisma && node prisma/seed.js",
-    "studio:mysql": "prisma studio --schema=prisma/schema.mysql.prisma"
+    "migrate:mysql": "prisma migrate dev --schema=prisma/schema.prisma",
+    "generate:mysql": "prisma generate --schema=prisma/schema.prisma",
+    "seed:mysql": "prisma generate --schema=prisma/schema.prisma && node prisma/seed.js",
+    "studio:mysql": "prisma studio --schema=prisma/schema.prisma"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

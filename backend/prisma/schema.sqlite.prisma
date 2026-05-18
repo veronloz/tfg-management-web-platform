@@ -56,6 +56,10 @@ model User {
   assignedProposalId Int?      @map("assigned_proposal_id")
   assignedProposal   Proposal? @relation("FinalAssignment", fields: [assignedProposalId], references: [id])
 
+  // Only for students: true once they have "gravat" their selection list,
+  // making it visible to professors as candidates. Locked from edits afterwards.
+  committed          Boolean   @default(false)
+
   // Relations
   createdProposals   Proposal[]         @relation("ProposalCreator")
   tutoredProposals   Proposal[]         @relation("ProposalTutor")
