@@ -5,7 +5,57 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { Dialog } from 'primereact/dialog';
 import { Button } from 'primereact/button';
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  KeyboardSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import styles from './MyProposals.module.css';
+
+function SortableSelectionCard({ selection, disabled, children }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: selection.id, disabled });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} className={styles.proposalCard}>
+      {!disabled && (
+        <button
+          type="button"
+          className={styles.dragHandle}
+          aria-label="reorder"
+          {...attributes}
+          {...listeners}
+        >
+          ⋮⋮
+        </button>
+      )}
+      {children}
+    </div>
+  );
+}
 
 const statusColors = {
   PENDING: '#f0ad4e',
@@ -73,6 +123,36 @@ export default function MyProposals() {
       setError(err.response?.data?.error || t('myProposals.deleteError'));
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const handleDragEnd = async (event) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = selections.findIndex((s) => s.id === active.id);
+    const newIndex = selections.findIndex((s) => s.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const prev = selections;
+    const reordered = arrayMove(selections, oldIndex, newIndex).map((s, i) => ({
+      ...s,
+      priority: i + 1,
+    }));
+    setSelections(reordered);
+
+    try {
+      await api.patch('/selections/reorder', {
+        order: reordered.map((s) => s.id),
+      });
+    } catch (err) {
+      setSelections(prev);
+      setError(err.response?.data?.error || t('myProposals.reorderError'));
     }
   };
 
@@ -274,47 +354,60 @@ export default function MyProposals() {
             )}
 
             {isStudent && selections.length > 0 && (
-              <>
-                <div className={styles.proposalGrid}>
-                  {selections.map((selection) => {
-                    const proposal = selection.proposal;
-                    return (
-                      <div key={selection.id} className={styles.proposalCard}>
-                        <span className={styles.priorityBadge} title={t('myProposals.priority')}>
-                          #{selection.priority}
-                        </span>
-                        <Link
-                          to={`/proposals/${proposal.id}`}
-                          className={styles.proposalLink}
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={selections.map((s) => s.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <div className={styles.proposalGrid}>
+                    {selections.map((selection) => {
+                      const proposal = selection.proposal;
+                      return (
+                        <SortableSelectionCard
+                          key={selection.id}
+                          selection={selection}
+                          disabled={isCommitted}
                         >
-                          <h3 className={styles.proposalTitle}>{proposal.title}</h3>
-                          <p className={styles.proposalMeta}>
-                            {proposal.mention?.name}
-                            {proposal.tutor && ` · ${t('myProposals.tutorPrefix')}: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
-                          </p>
-                        </Link>
-                        <span
-                          className={styles.statusBadge}
-                          style={{ backgroundColor: statusColors[proposal.status] || '#999' }}
-                        >
-                          {t(`proposalDetail.status.${proposal.status}`)}
-                        </span>
-                        {!isCommitted && (
-                          <button
-                            onClick={() => setSelectionToDelete({ id: selection.id, title: proposal.title })}
-                            disabled={deletingSelectionId === selection.id}
-                            className={styles.deleteBtn}
+                          <span className={styles.priorityBadge} title={t('myProposals.priority')}>
+                            #{selection.priority}
+                          </span>
+                          <Link
+                            to={`/proposals/${proposal.id}`}
+                            className={styles.proposalLink}
                           >
-                            {deletingSelectionId === selection.id
-                              ? t('myProposals.deleting')
-                              : t('myProposals.delete')}
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
+                            <h3 className={styles.proposalTitle}>{proposal.title}</h3>
+                            <p className={styles.proposalMeta}>
+                              {proposal.mention?.name}
+                              {proposal.tutor && ` · ${t('myProposals.tutorPrefix')}: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
+                            </p>
+                          </Link>
+                          <span
+                            className={styles.statusBadge}
+                            style={{ backgroundColor: statusColors[proposal.status] || '#999' }}
+                          >
+                            {t(`proposalDetail.status.${proposal.status}`)}
+                          </span>
+                          {!isCommitted && (
+                            <button
+                              onClick={() => setSelectionToDelete({ id: selection.id, title: proposal.title })}
+                              disabled={deletingSelectionId === selection.id}
+                              className={styles.deleteBtn}
+                            >
+                              {deletingSelectionId === selection.id
+                                ? t('myProposals.deleting')
+                                : t('myProposals.delete')}
+                            </button>
+                          )}
+                        </SortableSelectionCard>
+                      );
+                    })}
+                  </div>
+                </SortableContext>
+              </DndContext>
             )}
           </>
         )

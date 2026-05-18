@@ -139,6 +139,7 @@
       "deleteSelectionDialogTitle": "Eliminar selecció",
       "deleteSelectionConfirm": "Segur que vols treure \"{{title}}\" de la teva selecció? Les prioritats es reordenaran automàticament.",
       "deleteSelectionError": "No s'ha pogut eliminar la proposta de la teva selecció.",
+      "reorderError": "No s'ha pogut reordenar la selecció.",
       "assignedStudents": "Estudiants assignats:",
       "candidates": "Candidats ({{count}}):",
       "noCandidates": "Encara no hi ha candidats per aquesta proposta.",

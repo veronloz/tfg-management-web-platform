@@ -202,4 +202,71 @@ const removeSelection = async (req, res) => {
   }
 };
 
-module.exports = { submitSelection, getMySelections, removeSelection, commitSelections };
+const reorderSelections = async (req, res) => {
+  const { order } = req.body;
+
+  if (!Array.isArray(order) || order.some((id) => !Number.isInteger(id))) {
+    return res.status(400).json({ error: "Ordre invàlid" });
+  }
+
+  try {
+    const student = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: { committed: true },
+    });
+    if (student?.committed) {
+      return res.status(403).json({
+        error: "No pots reordenar: la teva selecció ja és definitiva",
+      });
+    }
+
+    const current = await prisma.tfgSelection.findMany({
+      where: { studentId: req.user.id },
+      select: { id: true },
+    });
+
+    const currentIds = new Set(current.map((s) => s.id));
+    const orderSet = new Set(order);
+    if (
+      order.length !== current.length ||
+      orderSet.size !== order.length ||
+      order.some((id) => !currentIds.has(id))
+    ) {
+      return res.status(400).json({ error: "Ordre invàlid" });
+    }
+
+    await prisma.$transaction(async (tx) => {
+      for (let i = 0; i < order.length; i++) {
+        await tx.tfgSelection.update({
+          where: { id: order[i] },
+          data: { priority: -(i + 1) },
+        });
+      }
+      for (let i = 0; i < order.length; i++) {
+        await tx.tfgSelection.update({
+          where: { id: order[i] },
+          data: { priority: i + 1 },
+        });
+      }
+    });
+
+    const selections = await prisma.tfgSelection.findMany({
+      where: { studentId: req.user.id },
+      orderBy: { priority: "asc" },
+      include: {
+        proposal: {
+          include: {
+            mention: true,
+            tutor: { select: { id: true, firstName: true, lastName: true } },
+          },
+        },
+      },
+    });
+    res.json({ committed: false, selections });
+  } catch (error) {
+    console.error("Reorder selections error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+module.exports = { submitSelection, getMySelections, removeSelection, commitSelections, reorderSelections };

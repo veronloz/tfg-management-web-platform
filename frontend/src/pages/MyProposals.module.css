@@ -102,6 +102,27 @@
   margin-bottom: 16px;
 }
 
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  color: #888;
+  cursor: grab;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0;
+  touch-action: none;
+  user-select: none;
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
 .priorityBadge {
   display: inline-flex;
   align-items: center;
