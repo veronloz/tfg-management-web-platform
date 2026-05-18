@@ -40,3 +40,21 @@ setup('authenticate as student (with proposal)', async ({ page }) => {
     path.join(authDir, 'student-with-proposal.json'),
   );
 });
+
+// Used for commitment.spec.ts — student with selections, NOT yet committed
+setup('authenticate as student (with selection, not committed)', async ({ page }) => {
+  await loginAs(
+    page,
+    'student_no_proposal_with_selection@autonoma.cat',
+    path.join(authDir, 'student-with-selection.json'),
+  );
+});
+
+// Used for commitment.spec.ts — student whose selections are already committed
+setup('authenticate as student (committed)', async ({ page }) => {
+  await loginAs(
+    page,
+    'student_committed_selection@autonoma.cat',
+    path.join(authDir, 'student-committed.json'),
+  );
+});

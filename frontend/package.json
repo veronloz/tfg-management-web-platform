@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test:e2e": "(cd ../backend && npm run db:setup) && (pkill -f 'node src/index.js' || true) && playwright test",
+    "test:e2e:mysql": "(cd ../backend && npm run dev) && (pkill -f 'node src/index.js' || true) && playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:report": "playwright show-report"
