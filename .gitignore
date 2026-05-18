@@ -427,6 +427,9 @@ backend/prisma/migrations/20260505144241_fix_average_grade_precision/migration.s
 backend/prisma/migrations/20260506143734_add/migration.sql
 informe_sistema(1).html
 
+# Documentation
+docs/
+
 # SQLite database files
 *.db
 .db-mode
