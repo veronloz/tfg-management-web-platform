@@ -121,6 +121,28 @@
       "confirmTutor": "Segur que vols tutoritzar \"{{title}}\"?",
       "tutorError": "No s'ha pogut tutoritzar aquesta proposta."
     },
+      "myProposals": {
+      "titleWhenCreated": "Propostes creades",
+      "titleWhenSelected": "Propostes seleccionades",
+      "loading": "Carregant les teves propostes...",
+      "loadError": "No s'han pogut carregar les propostes.",
+      "newProposal": "Nova proposta",
+      "alreadyHasProposal": "Ja tens una proposta creada",
+      "empty": "Encara no has creat ni seleccionat cap proposta.",
+      "tutorPrefix": "Tutor",
+      "delete": "Eliminar",
+      "deleting": "Eliminant...",
+      "deleteConfirm": "Segur que vols eliminar \"{{title}}\"?",
+      "deleteError": "No s'ha pogut eliminar la proposta.",
+      "assignedStudents": "Estudiants assignats:",
+      "candidates": "Candidats ({{count}}):",
+      "noCandidates": "Encara no hi ha candidats per aquesta proposta.",
+      "assign": "Assignar",
+      "assigning": "Assignant...",
+      "assignError": "No s'ha pogut assignar l'estudiant.",
+      "selectedProposals": "Propostes seleccionades",
+      "priority": "Prioritat"
+    },
       "browseAvailableStudent": {
       "title": "Explorar propostes disponibles",
       "description": "Aquí pots veure totes les propostes disponibles per a seleccionar",

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import styles from './MyProposals.module.css';
@@ -14,6 +15,7 @@ const statusColors = {
 };
 
 export default function MyProposals() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [proposals, setProposals] = useState([]);
   const [selections, setSelections] = useState([]);
@@ -40,14 +42,14 @@ export default function MyProposals() {
       setProposals(proposalsRes.data);
       if (selectionsRes) setSelections(selectionsRes.data);
     } catch (err) {
-      setError('Failed to load proposals');
+      setError(t('myProposals.loadError'));
     } finally {
       if (!silent) setLoading(false);
     }
   };
 
   const handleDelete = async (id, title) => {
-    if (!window.confirm(`Are you sure you want to delete "${title}"?`)) return;
+    if (!window.confirm(t('myProposals.deleteConfirm', { title }))) return;
 
     try {
       setDeletingId(id);
@@ -55,7 +57,7 @@ export default function MyProposals() {
       await api.delete(`/proposals/${id}`);
       setProposals((prev) => prev.filter((p) => p.id !== id));
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to delete proposal');
+      setError(err.response?.data?.error || t('myProposals.deleteError'));
     } finally {
       setDeletingId(null);
     }
@@ -68,33 +70,35 @@ export default function MyProposals() {
       await api.patch(`/proposals/${proposalId}/assign-student`, { studentId });
       await fetchData(true);
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to assign student');
+      setError(err.response?.data?.error || t('myProposals.assignError'));
     } finally {
       setAssigningId(null);
     }
   };
 
-  if (loading) return <p>Loading your proposals...</p>;
+  if (loading) return <p>{t('myProposals.loading')}</p>;
 
-  const newProposalDisabled = isStudent && proposals.length > 0;
+  const newProposalDisabled = isStudent && proposals.length > 0 || selections.length > 0;
+  const hasCreatedProposal = proposals.length > 0;
+  const hasSelectedProposal = selections.length > 0;
 
   return (
     <div>
       <div className={styles.header}>
-        <h1>My Proposals</h1>
-        {newProposalDisabled ? (
+        <h1>{hasCreatedProposal ? t('myProposals.titleWhenCreated') : t('myProposals.titleWhenSelected')}</h1>
+        {newProposalDisabled ? ( // If the selecction has been "gravada" I would make the button dissapear
           <span
-            title="Ya tens una proposta creada"
+            title={t('myProposals.alreadyHasProposal')}
             className={styles.newProposalBtnDisabled}
           >
-            New Proposal
+            {t('myProposals.newProposal')}
           </span>
         ) : (
           <Link
             to="/proposals/new"
             className={styles.newProposalBtn}
           >
-            New Proposal
+            {t('myProposals.newProposal')}
           </Link>
         )}
       </div>
@@ -102,7 +106,7 @@ export default function MyProposals() {
       {error && <p className={styles.error}>{error}</p>}
 
       {proposals.length === 0 && selections.length === 0 ? (
-        <p>You haven't created or selected any proposals yet.</p>
+        <p>{t('myProposals.empty')}</p>
       ) : (
         <>
           {proposals.length > 0 && (
@@ -120,7 +124,7 @@ export default function MyProposals() {
                       <h3 className={styles.proposalTitle}>{proposal.title}</h3>
                       <p className={styles.proposalMeta}>
                         {proposal.mention?.name}
-                        {proposal.tutor && ` · Tutor: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
+                        {proposal.tutor && ` · ${t('myProposals.tutorPrefix')}: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
                       </p>
                     </Link>
 
@@ -128,7 +132,7 @@ export default function MyProposals() {
                       className={styles.statusBadge}
                       style={{ backgroundColor: statusColors[proposal.status] || '#999' }}
                     >
-                      {proposal.status.replace(/_/g, ' ')}
+                      {t(`proposalDetail.status.${proposal.status}`)}
                     </span>
 
                     {(proposal.status !== 'PENDING' && proposal.status !== 'CLOSED') ? (
@@ -137,14 +141,14 @@ export default function MyProposals() {
                         disabled={deletingId === proposal.id}
                         className={styles.deleteBtn}
                       >
-                        {deletingId === proposal.id ? 'Deleting...' : 'Delete'}
+                        {deletingId === proposal.id ? t('myProposals.deleting') : t('myProposals.delete')}
                       </button>
                     ) : null}
                   </div>
 
                   {!isStudent && proposal.assignedStudents?.length > 0 && (
                     <div className={styles.candidatesSection}>
-                      <p className={styles.candidatesTitle}>Estudiants assignats:</p>
+                      <p className={styles.candidatesTitle}>{t('myProposals.assignedStudents')}</p>
                       {proposal.assignedStudents.map((student) => (
                         <div key={student.id} className={styles.candidateRow}>
                           <span className={styles.assignedBadge}>✓</span>
@@ -160,11 +164,11 @@ export default function MyProposals() {
                   {!isStudent && proposal.status === 'OPEN_FOR_INSCRIPTION' && (
                     <div className={styles.candidatesSection}>
                       <p className={styles.candidatesTitle}>
-                        Candidats ({proposal.selections?.length ?? 0}):
+                        {t('myProposals.candidates', { count: proposal.selections?.length ?? 0 })}
                       </p>
                       {proposal.selections?.length === 0 ? (
                         <p className={styles.noCandidates}>
-                          Encara no hi ha candidats per aquesta proposta.
+                          {t('myProposals.noCandidates')}
                         </p>
                       ) : (
                         proposal.selections.map((sel) => (
@@ -182,7 +186,7 @@ export default function MyProposals() {
                               disabled={assigningId === sel.student.id}
                               className={styles.assignBtn}
                             >
-                              {assigningId === sel.student.id ? 'Assignant...' : 'Assignar'}
+                              {assigningId === sel.student.id ? t('myProposals.assigning') : t('myProposals.assign')}
                             </button>
                           </div>
                         ))
@@ -196,13 +200,12 @@ export default function MyProposals() {
 
           {isStudent && selections.length > 0 && (
             <>
-              <h2 className={styles.sectionTitle}>Propostes seleccionades</h2>
               <div className={styles.proposalGrid}>
                 {selections.map((selection) => {
                   const proposal = selection.proposal;
                   return (
                     <div key={selection.id} className={styles.proposalCard}>
-                      <span className={styles.priorityBadge} title="Prioritat">
+                      <span className={styles.priorityBadge} title={t('myProposals.priority')}>
                         #{selection.priority}
                       </span>
                       <Link
@@ -212,14 +215,14 @@ export default function MyProposals() {
                         <h3 className={styles.proposalTitle}>{proposal.title}</h3>
                         <p className={styles.proposalMeta}>
                           {proposal.mention?.name}
-                          {proposal.tutor && ` · Tutor: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
+                          {proposal.tutor && ` · ${t('myProposals.tutorPrefix')}: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
                         </p>
                       </Link>
                       <span
                         className={styles.statusBadge}
                         style={{ backgroundColor: statusColors[proposal.status] || '#999' }}
                       >
-                        {proposal.status.replace(/_/g, ' ')}
+                        {t(`proposalDetail.status.${proposal.status}`)}
                       </span>
                     </div>
                   );
