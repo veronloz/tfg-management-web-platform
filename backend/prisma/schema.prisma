@@ -1,15 +1,13 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// Schema para producción (MySQL). Dev local usa schema.prisma (SQLite).
+// Uso: npx prisma migrate deploy --schema prisma/schema.mysql.prisma
 
 generator client {
   provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
 }
 
-// Dev local: sqlite. Prod: usa --schema prisma/schema.mysql.prisma
 datasource db {
-  provider = "sqlite"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -30,7 +28,7 @@ enum ProposalStatus {
 
 model Mention {
   id   Int    @id @default(autoincrement())
-  name String @unique
+  name String @unique @db.VarChar(100)
 
   students           User[]
   proposals          Proposal[]
@@ -41,17 +39,17 @@ model Mention {
 
 model User {
   id           Int    @id @default(autoincrement())
-  firstName    String @map("first_name")
-  lastName     String @map("last_name")
-  email        String @unique
-  passwordHash String @map("password_hash")
-  niu          String @unique @map("NIU")
+  firstName    String @db.VarChar(100) @map("first_name")
+  lastName     String @db.VarChar(100) @map("last_name")
+  email        String @unique @db.VarChar(255)
+  passwordHash String @db.VarChar(255) @map("password_hash")
+  niu          String @unique @db.VarChar(20) @map("NIU")
   role         Role
 
   // Only for students
   mentionId          Int?      @map("mention_id")
   mention            Mention?  @relation(fields: [mentionId], references: [id])
-  averageGrade       Decimal?
+  averageGrade       Decimal?  @db.Decimal(4, 2)
 
   assignedProposalId Int?      @map("assigned_proposal_id")
   assignedProposal   Proposal? @relation("FinalAssignment", fields: [assignedProposalId], references: [id])
@@ -79,23 +77,23 @@ model ProfessorMention {
 model Proposal {
   id              Int             @id @default(autoincrement())
   offerCode       Int?            @map("offer_code")
-  offerOrigin     String?         @map("offer_origin")
-  callPeriod      String?         @map("call_period")
-  academicYear    String          @map("academic_year")
-  period          String?
-  offerPeriod     String?         @map("offer_period")
-  subjectType     String?         @map("subject_type")
-  title           String
-  description     String
-  requiredKnowledge String?       @map("required_knowledge")
+  offerOrigin     String?         @db.VarChar(100) @map("offer_origin")
+  callPeriod      String?         @db.VarChar(50) @map("call_period")
+  academicYear    String          @db.VarChar(10) @map("academic_year")
+  period          String?         @db.VarChar(50)
+  offerPeriod     String?         @db.VarChar(50) @map("offer_period")
+  subjectType     String?         @db.VarChar(100) @map("subject_type")
+  title           String          @db.VarChar(255)
+  description     String          @db.Text
+  requiredKnowledge String?       @db.Text @map("required_knowledge")
   maxSlots        Int             @default(1) @map("max_slots")
   assignedSlots   Int             @default(0) @map("assigned_slots")
   status          ProposalStatus  @default(PENDING)
   isGroup         Boolean         @default(false) @map("is_group")
   isPaid          Boolean         @default(false) @map("is_paid")
-  department      String?
-  institution     String?
-  rejectionReason String?         @map("rejection_reason")
+  department      String?         @db.VarChar(150)
+  institution     String?         @db.VarChar(150)
+  rejectionReason String?         @db.Text @map("rejection_reason")
 
   mentionId       Int             @map("mention_id")
   mention         Mention         @relation(fields: [mentionId], references: [id])
@@ -117,7 +115,7 @@ model TfgSelection {
   studentId  Int     @map("student_id")
   proposalId Int     @map("proposal_id")
   priority   Int
-  motivation    String?
+  motivation String? @db.Text
 
   student    User     @relation(fields: [studentId], references: [id])
   proposal   Proposal @relation(fields: [proposalId], references: [id])
