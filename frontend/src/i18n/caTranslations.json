@@ -196,6 +196,23 @@
         "isPaid": "Remunerada"
       }
     },
+      "registeredStudents": {
+      "title": "Alumnes registrats",
+      "loading": "Carregant alumnes...",
+      "loadError": "No s'han pogut carregar els alumnes.",
+      "summary": "{{total}} en total · {{assigned}} assignats · {{unassigned}} sense proposta",
+      "tabAll": "Tots",
+      "tabAssigned": "Assignats",
+      "tabUnassigned": "Sense proposta",
+      "empty": "No hi ha alumnes per mostrar.",
+      "niu": "NIU",
+      "name": "Nom",
+      "email": "Correu",
+      "mention": "Menció",
+      "status": "Estat",
+      "assigned": "Proposta final assignada",
+      "unassigned": "Sense proposta final assignada"
+    },
       "browseAvailableStudent": {
       "title": "Explorar propostes disponibles",
       "description": "Aquí pots veure totes les propostes disponibles per a seleccionar",

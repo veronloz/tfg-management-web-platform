@@ -31,7 +31,7 @@ const getRegisteredStudents = async (req, res) => {
         email: true,
         niu: true,
         mention: { select: { id: true, name: true } },
-        assignedProposal: { select: { id: true, title: true } }
+        assignedProposal: { select: { id: true, title: true, status: true } }
       }
     });
 
