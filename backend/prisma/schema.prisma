@@ -76,7 +76,7 @@ model ProfessorMention {
 
 model Proposal {
   id              Int             @id @default(autoincrement())
-  offerCode       Int?            @map("offer_code")
+  offerCode       Int?            @unique @map("offer_code")
   offerOrigin     String?         @db.VarChar(100) @map("offer_origin")
   callPeriod      String?         @db.VarChar(50) @map("call_period")
   academicYear    String          @db.VarChar(10) @map("academic_year")

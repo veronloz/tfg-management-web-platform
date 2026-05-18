@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import useHasProposal from '../hooks/useHasProposal';
 import { useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { Editor } from 'primereact/editor';
 import api from '../services/api';
 import styles from './CreateProposal.module.css';
 
 export default function CreateProposal() {
+  const { t } = useTranslation();
   const [mentions, setMentions] = useState([]);
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(true);
@@ -16,9 +19,9 @@ export default function CreateProposal() {
   const { hasProposal, loading: checkingProposal } = useHasProposal();
   useEffect(() => {
     if (!checkingProposal && hasProposal) {
-      navigate('/proposals', { state: { flash: 'Ja tens una proposta creada' } });
+      navigate('/proposals', { state: { flash: t('createProposal.alreadyHasProposal') } });
     }
-  }, [checkingProposal, hasProposal, navigate]);
+  }, [checkingProposal, hasProposal, navigate, t]);
 
   useEffect(() => {
     const fetchMentions = async () => {
@@ -28,7 +31,7 @@ export default function CreateProposal() {
         setMentions(data);
         console.log(data)
       } catch (err) {
-        setError(err.response?.data?.error || 'Failed to load available mentions');
+        setError(err.response?.data?.error || t('createProposal.loadMentionsError'));
       } finally {
         setLoading(false);
       }
@@ -37,8 +40,9 @@ export default function CreateProposal() {
   }, []);
 
   const defaultAcademicYear = `${new Date().getFullYear() - 1}-${new Date().getFullYear()}`; // 2025-2026
-  const defaultPeriod = (new Date().getMonth() > 7) ? 'Primer semestre' : 'Segon semestre'; // After agost
+  const defaultOfferPeriod = (new Date().getMonth() > 7) ? 'Primer semestre' : 'Segon semestre'; // After agost
   const defaulSubjectType = "Treball fi d'estudis de Grau/Màster"
+  const defaultOrigin = user?.role === 'STUDENT' ? 'Alumne' : 'Professor';
   // TODO: fix them when I know the real values
   const hardcodedCallPeriods = [
     'GEI Enginyeria del Software - 1r semestre',
@@ -54,12 +58,11 @@ export default function CreateProposal() {
 
 
   const [formData, setFormData] = useState({
-    offerCode: '',
-    offerOrigin: '',
+    offerOrigin: defaultOrigin,
     callPeriod: '',
     academicYear: defaultAcademicYear,
-    period: defaultPeriod,
-    offerPeriod: defaultPeriod,
+    period: defaultOfferPeriod,
+    offerPeriod: defaultOfferPeriod,
     subjectType: defaulSubjectType,
     title: '',
     description: '',
@@ -93,7 +96,6 @@ export default function CreateProposal() {
         maxSlots: parseInt(formData.maxSlots) || 1,
         isGroup: formData.isGroup,
         isPaid: formData.isPaid,
-        offerCode: formData.offerCode ? parseInt(formData.offerCode) : null,
         offerOrigin: formData.offerOrigin || null,
         callPeriod: formData.callPeriod || null,
         period: formData.period || null,
@@ -104,36 +106,25 @@ export default function CreateProposal() {
         requiredKnowledge: formData.requiredKnowledge || null
       });
       const successMessage = user?.role === 'STUDENT'
-        ? 'Proposal created. Awaiting coordinator validation.'
-        : 'Proposal created and validated.';
+        ? t('createProposal.successStudent')
+        : t('createProposal.successOther');
       navigate('/proposals', { state: { flash: successMessage } });
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to create proposal');
+      setError(err.response?.data?.error || t('createProposal.createError'));
       setSubmitting(false);
     }
   };
 
   return (
     <div className={styles.container}>
-      <h1>New Proposal</h1>
-      {user && <p className={styles.subtitle}>Creating as {user.firstName} {user.lastName} ({user.role})</p>}
+      <h1>{t('createProposal.title')}</h1>
+      {user && <p className={styles.subtitle}>{t('createProposal.creatingAs', { firstName: user.firstName, lastName: user.lastName, role: t(`role.${user.role}`) })}</p>}
 
       {error && <p className={styles.error}>{error}</p>}
 
       <form onSubmit={handleSubmit} className={styles.form}>
-        <div className={styles.field}>
-          <label htmlFor="offerCode" className={styles.label}>Codi d'oferta</label>
-          <input
-            id="offerCode"
-            name="offerCode"
-            value={formData.offerCode}
-            onChange={handleChange}
-            className={styles.input}
-          />
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="offerOrigin" className={styles.label}>Origen de l'oferta</label>
+<div className={styles.field}>
+          <label htmlFor="offerOrigin" className={styles.label}>{t('createProposal.fields.offerOrigin')}</label>
           <select
             id="offerOrigin"
             name="offerOrigin"
@@ -141,16 +132,16 @@ export default function CreateProposal() {
             onChange={handleChange}
             className={styles.input}
           >
-            <option value="">Selecciona un origen</option>
-            <option value="Alumne">Alumne</option>
-            <option value="Professor">Professor</option>
-            <option value="Empresa">Empresa</option>
-            <option value="Altres">Altres</option>
+            <option value="">{t('createProposal.selectOrigin')}</option>
+            <option value="Alumne">{t('createProposal.originAlumne')}</option>
+            <option value="Professor">{t('createProposal.originProfessor')}</option>
+            <option value="Empresa">{t('createProposal.originEmpresa')}</option>
+            <option value="Altres">{t('createProposal.originAltres')}</option>
           </select>
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="callPeriod" className={styles.label}>Convocatòria</label>
+          <label htmlFor="callPeriod" className={styles.label}>{t('createProposal.fields.callPeriod')}</label>
           <select
             id="callPeriod"
             name="callPeriod"
@@ -158,17 +149,17 @@ export default function CreateProposal() {
             onChange={handleChange}
             className={styles.input}
           >
-            <option value="">Selecciona una convocatòria</option>
+            <option value="">{t('createProposal.selectCallPeriod')}</option>
             {hardcodedCallPeriods.map((cp) => <option value={cp}>{cp}</option>)}
           </select>
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="academicYear" className={styles.label}>Any acadèmic</label>
+          <label htmlFor="academicYear" className={styles.label}>{t('createProposal.fields.academicYear')} <span style={{ color: 'red' }}>*</span></label>
           <input
             id="academicYear"
             name="academicYear"
-            placeholder="Ex: 2025-26"
+            placeholder={t('createProposal.academicYearPlaceholder')}
             value={formData.academicYear}
             onChange={handleChange}
             required
@@ -177,21 +168,7 @@ export default function CreateProposal() {
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="period" className={styles.label}>Període</label>
-          <select
-            id="period"
-            name="period"
-            value={formData.period}
-            onChange={handleChange}
-            className={styles.input}
-          >
-            <option value="Primer semestre">Primer semestre</option>
-            <option value="Segon semestre">Segon semestre</option>
-          </select>
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="offerPeriod" className={styles.label}>Període de l'oferta</label>
+          <label htmlFor="offerPeriod" className={styles.label}>{t('createProposal.fields.offerPeriod')}</label>
           <select
             id="offerPeriod"
             name="offerPeriod"
@@ -199,13 +176,13 @@ export default function CreateProposal() {
             onChange={handleChange}
             className={styles.input}
           >
-            <option value="Primer semestre">Primer semestre</option>
-            <option value="Segon semestre">Segon semestre</option>
+            <option value="Primer semestre">{t('createProposal.periodFirst')}</option>
+            <option value="Segon semestre">{t('createProposal.periodSecond')}</option>
           </select>
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="subjectType" className={styles.label}>Tipus d'assignatura</label>
+          <label htmlFor="subjectType" className={styles.label}>{t('createProposal.fields.subjectType')}</label>
           <select
             id="subjectType"
             name="subjectType"
@@ -213,13 +190,13 @@ export default function CreateProposal() {
             onChange={handleChange}
             className={styles.input}
           >
-            <option value="19">Treball fi d'estudis de Grau/Màster</option>
-            <option value="">Altres</option>
+            <option value="19">{t('createProposal.subjectTypeTFG')}</option>
+            <option value="">{t('createProposal.subjectTypeOther')}</option>
           </select>
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="title" className={styles.label}>Títol</label>
+          <label htmlFor="title" className={styles.label}>{t('createProposal.fields.title')} <span style={{ color: 'red' }}>*</span></label>
           <input
             id="title"
             name="title"
@@ -231,32 +208,27 @@ export default function CreateProposal() {
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="description" className={styles.label}>Descripció</label>
-          <textarea
+          <label htmlFor="description" className={styles.label}>{t('createProposal.fields.description')} <span style={{ color: 'red' }}>*</span></label>
+          <Editor
             id="description"
-            name="description"
             value={formData.description}
-            onChange={handleChange}
-            required
-            rows={5}
-            className={styles.input}
+            onTextChange={(e) => setFormData({ ...formData, description: e.htmlValue })}
+            style={{ height: '160px' }}
           />
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="requiredKnowledge" className={styles.label}>Coneixements o formació</label>
-          <textarea
+          <label htmlFor="requiredKnowledge" className={styles.label}>{t('createProposal.fields.requiredKnowledge')}</label>
+          <Editor
             id="requiredKnowledge"
-            name="requiredKnowledge"
             value={formData.requiredKnowledge}
-            onChange={handleChange}
-            rows={3}
-            className={styles.input}
+            onTextChange={(e) => setFormData({ ...formData, requiredKnowledge: e.htmlValue })}
+            style={{ height: '120px' }}
           />
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="mentionId" className={styles.label}>Menció</label>
+          <label htmlFor="mentionId" className={styles.label}>{t('createProposal.fields.mention')} <span style={{ color: 'red' }}>*</span></label>
           <select
             id="mentionId"
             name="mentionId"
@@ -265,13 +237,13 @@ export default function CreateProposal() {
             required
             className={styles.input}
           >
-            <option value="">Selecciona una menció</option>
+            <option value="">{t('createProposal.selectMention')}</option>
             {mentions.map((mention) => <option value={mention.id}>{mention.name}</option>)}
           </select>
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="maxSlots" className={styles.label}>Nombre de places</label>
+          <label htmlFor="maxSlots" className={styles.label}>{t('createProposal.fields.maxSlots')} <span style={{ color: 'red' }}>*</span></label>
           <input
             id="maxSlots"
             name="maxSlots"
@@ -291,11 +263,11 @@ export default function CreateProposal() {
             checked={formData.isGroup}
             onChange={handleChange}
           />
-          Realitzar en grup
+          {t('createProposal.fields.isGroup')}
         </label>
 
         <div className={styles.field}>
-          <label htmlFor="department" className={styles.label}>Departament/Àrea/Servei on es realitzarà la pràctica</label>
+          <label htmlFor="department" className={styles.label}>{t('createProposal.fields.department')}</label>
           <input
             id="department"
             name="department"
@@ -306,7 +278,7 @@ export default function CreateProposal() {
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="institution" className={styles.label}>Institució</label>
+          <label htmlFor="institution" className={styles.label}>{t('createProposal.fields.institution')}</label>
           <input
             id="institution"
             name="institution"
@@ -323,7 +295,7 @@ export default function CreateProposal() {
             checked={formData.isPaid}
             onChange={handleChange}
           />
-          Remunerada
+          {t('createProposal.fields.isPaid')}
         </label>
 
         <button
@@ -331,12 +303,12 @@ export default function CreateProposal() {
           disabled={submitting}
           className={styles.submitBtn}
         >
-          {submitting ? 'Creating...' : 'Create Proposal'}
+          {submitting ? t('createProposal.submitting') : t('createProposal.submit')}
         </button>
       </form>
 
       <p className={styles.footer}>
-        <Link to="/proposals">← Back to proposals</Link>
+        <Link to="/my-proposals">{t('createProposal.back')}</Link>
       </p>
     </div>
   );

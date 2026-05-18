@@ -1,6 +1,9 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
+// This will be incremental instead of random
+const generateOfferCode = () => Math.floor(10000 + Math.random() * 90000);
+
 // POST /api/proposals
 const createProposal = async (req, res) => {
   try {
@@ -12,7 +15,6 @@ const createProposal = async (req, res) => {
       academicYear,
       isGroup,
       isPaid,
-      offerCode,
       offerOrigin,
       callPeriod,
       period,
@@ -47,37 +49,59 @@ const createProposal = async (req, res) => {
     const status = isStudent ? "PENDING" : "OPEN_FOR_INSCRIPTION";
     const tutorId = isStudent ? null : req.user.id;
 
-    const proposal = await prisma.proposal.create({
-      data: {
-        title,
-        description,
-        mentionId,
-        maxSlots: maxSlots || 1,
-        academicYear,
-        isGroup: isGroup || false,
-        isPaid: isPaid || false,
-        status,
-        tutorId,
-        creatorId: req.user.id,
-        offerCode: offerCode ? parseInt(offerCode) : null,
-        offerOrigin,
-        callPeriod,
-        period,
-        offerPeriod,
-        subjectType,
-        department,
-        institution,
-        requiredKnowledge,
-        assignedStudents: isStudent
-          ? { connect: [{ id: req.user.id }] }
-          : undefined,
-      },
-      include: {
-        mention: true,
-        creator: { select: { id: true, firstName: true, lastName: true } },
-        tutor: { select: { id: true, firstName: true, lastName: true } },
-      },
-    });
+    const MAX_ATTEMPTS = 10;
+    let proposal;
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+      try {
+        proposal = await prisma.proposal.create({
+          data: {
+            title,
+            description,
+            mentionId,
+            maxSlots: maxSlots || 1,
+            academicYear,
+            isGroup: isGroup || false,
+            isPaid: isPaid || false,
+            status,
+            tutorId,
+            creatorId: req.user.id,
+            offerCode: generateOfferCode(),
+            offerOrigin,
+            callPeriod,
+            period,
+            offerPeriod,
+            subjectType,
+            department,
+            institution,
+            requiredKnowledge,
+            assignedStudents: isStudent
+              ? { connect: [{ id: req.user.id }] }
+              : undefined,
+          },
+          include: {
+            mention: true,
+            creator: { select: { id: true, firstName: true, lastName: true } },
+            tutor: { select: { id: true, firstName: true, lastName: true } },
+          },
+        });
+        break;
+      } catch (err) {
+        // P2002 = unique constraint violation; retry with a new code
+        if (
+          err.code === "P2002" &&
+          err.meta?.target?.includes?.("offer_code")
+        ) {
+          continue;
+        }
+        throw err;
+      }
+    }
+
+    if (!proposal) {
+      return res
+        .status(500)
+        .json({ error: "Could not generate a unique offer code" });
+    }
 
     res.status(201).json(proposal);
   } catch (error) {
@@ -95,7 +119,8 @@ const getAllProposals = async (req, res) => {
     const where = {};
     if (mentionId) where.mentionId = parseInt(mentionId);
     if (status) where.status = status;
-    if (!status && !userId) where.status = { notIn: [ "REJECTED", "PENDING", "TO_BE_CORRECTED" ] }; // By default, hide non-validated proposals
+    if (!status && !userId)
+      where.status = { notIn: ["REJECTED", "PENDING", "TO_BE_CORRECTED"] }; // By default, hide non-validated proposals
     if (userId)
       where.OR = [
         { creatorId: parseInt(userId) },
@@ -194,10 +219,15 @@ const validateProposal = async (req, res) => {
     const { action, rejectionReason } = req.body;
 
     // Validate action
-    if (!action || !["accept", "reject", "request_correction"].includes(action)) {
+    if (
+      !action ||
+      !["accept", "reject", "request_correction"].includes(action)
+    ) {
       return res
         .status(400)
-        .json({ error: 'Action must be "accept", "reject", or "request_correction"' });
+        .json({
+          error: 'Action must be "accept", "reject", or "request_correction"',
+        });
     }
 
     const proposal = await prisma.proposal.findUnique({
@@ -216,7 +246,10 @@ const validateProposal = async (req, res) => {
     }
 
     // Rejection or correction requires a reason
-    if ((action === "reject" || action === "request_correction") && !rejectionReason) {
+    if (
+      (action === "reject" || action === "request_correction") &&
+      !rejectionReason
+    ) {
       return res.status(400).json({ error: "Rejection reason is required" });
     }
 
@@ -298,7 +331,9 @@ const getAvailableForSelection = async (req, res) => {
     if (studentMention.assignedProposalId) {
       return res.json([]);
     }
-    const hasCreatedProposal = await prisma.proposal.findFirst({ where: { creatorId: req.user.id } });
+    const hasCreatedProposal = await prisma.proposal.findFirst({
+      where: { creatorId: req.user.id },
+    });
     if (hasCreatedProposal) {
       return res.json([]);
     }
@@ -313,7 +348,7 @@ const getAvailableForSelection = async (req, res) => {
       where: {
         mentionId: studentMention.mentionId,
         status: { in: ["OPEN_FOR_INSCRIPTION"] },
-        id: { notIn: selectedProposalIds }
+        id: { notIn: selectedProposalIds },
       },
       include: {
         mention: true,
@@ -474,9 +509,7 @@ const assignStudent = async (req, res) => {
 
     const newAssignedSlots = proposal.assignedSlots + 1;
     const newStatus =
-      newAssignedSlots >= proposal.maxSlots
-        ? "CLOSED"
-        : "OPEN_FOR_INSCRIPTION";
+      newAssignedSlots >= proposal.maxSlots ? "CLOSED" : "OPEN_FOR_INSCRIPTION";
 
     await prisma.$transaction([
       prisma.tfgSelection.deleteMany({
