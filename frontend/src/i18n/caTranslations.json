@@ -213,6 +213,24 @@
       "assigned": "Proposta final assignada",
       "unassigned": "Sense proposta final assignada"
     },
+      "registeredProfessors": {
+      "title": "Professors registrats",
+      "loading": "Carregant professors...",
+      "loadError": "No s'han pogut carregar les dades.",
+      "saveError": "No s'han pogut desar les mencions.",
+      "empty": "No hi ha professors per mostrar.",
+      "name": "Nom",
+      "email": "Correu",
+      "mentions": "Mencions",
+      "createdProposals": "Propostes creades",
+      "tutoredStudents": "Alumnes tutoritzats",
+      "openInscriptions": "Alumnes amb sol·licituds obertes",
+      "noMentions": "Sense mencions associades",
+      "edit": "Editar",
+      "editTitle": "Editar mencions — {{firstName}} {{lastName}}",
+      "cancel": "Cancel·lar",
+      "save": "Desar"
+    },
       "browseAvailableStudent": {
       "title": "Explorar propostes disponibles",
       "description": "Aquí pots veure totes les propostes disponibles per a seleccionar",
