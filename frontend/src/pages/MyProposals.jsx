@@ -85,6 +85,7 @@ export default function MyProposals() {
   return (
     <div>
       <div className={styles.header}>
+        {/* TODO: Fix for when there is no proposal created */}
         <h1>{hasCreatedProposal ? t('myProposals.titleWhenCreated') : t('myProposals.titleWhenSelected')}</h1>
         {newProposalDisabled ? ( // If the selecction has been "gravada" I would make the button dissapear
           <span
