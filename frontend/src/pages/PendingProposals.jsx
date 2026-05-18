@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '../services/api';
 import styles from './PendingProposals.module.css';
 
 export default function PendingProposals() {
+  const { t } = useTranslation();
   const [proposals, setProposals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -22,7 +24,7 @@ export default function PendingProposals() {
       const { data } = await api.get('/proposals', { params: { status: 'PENDING' } });
       setProposals(data);
     } catch (err) {
-      setError('Failed to load pending proposals');
+      setError(t('pendingProposals.loadError'));
     } finally {
       setLoading(false);
     }
@@ -35,7 +37,7 @@ export default function PendingProposals() {
       await api.patch(`/proposals/${id}/validate`, { action: 'accept' });
       setProposals((prev) => prev.filter((p) => p.id !== id));
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to accept proposal');
+      setError(err.response?.data?.error || t('pendingProposals.acceptError'));
     } finally {
       setActingId(null);
     }
@@ -63,7 +65,7 @@ export default function PendingProposals() {
 
   const handleReject = async (id) => {
     if (!rejectionReason.trim()) {
-      setError('Rejection reason is required');
+      setError(t('pendingProposals.rejectReasonRequired'));
       return;
     }
 
@@ -78,7 +80,7 @@ export default function PendingProposals() {
       setRejectingId(null);
       setRejectionReason('');
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to reject proposal');
+      setError(err.response?.data?.error || t('pendingProposals.rejectError'));
     } finally {
       setActingId(null);
     }
@@ -86,7 +88,7 @@ export default function PendingProposals() {
 
   const handleRequestCorrection = async (id) => {
     if (!rejectionReason.trim()) {
-      setError('Correction reason is required');
+      setError(t('pendingProposals.correctionReasonRequired'));
       return;
     }
 
@@ -101,22 +103,22 @@ export default function PendingProposals() {
       setCorrectingId(null);
       setRejectionReason('');
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to request correction');
+      setError(err.response?.data?.error || t('pendingProposals.correctionError'));
     } finally {
       setActingId(null);
     }
   };
 
-  if (loading) return <p>Loading pending proposals...</p>;
+  if (loading) return <p>{t('pendingProposals.loading')}</p>;
 
   return (
     <div>
-      <h1 className={styles.heading}>Pending Validations</h1>
+      <h1 className={styles.heading}>{t('pendingProposals.title')}</h1>
 
       {error && <p className={styles.error}>{error}</p>}
 
       {proposals.length === 0 ? (
-        <p>No proposals pending validation.</p>
+        <p>{t('pendingProposals.empty')}</p>
       ) : (
         <div className={styles.proposalGrid}>
           {proposals.map((proposal) => (
@@ -128,7 +130,7 @@ export default function PendingProposals() {
                 >
                   <h3 className={styles.proposalTitle}>{proposal.title}</h3>
                   <p className={styles.proposalMeta}>
-                    {proposal.mention?.name} · Created by {proposal.creator?.firstName} {proposal.creator?.lastName}
+                    {proposal.mention?.name} · {t('pendingProposals.createdBy')} {proposal.creator?.firstName} {proposal.creator?.lastName}
                   </p>
                 </Link>
 
@@ -138,21 +140,21 @@ export default function PendingProposals() {
                     disabled={actingId === proposal.id}
                     className={`${styles.actionBtn} ${styles.acceptBtn}`}
                   >
-                    Accept
+                    {t('pendingProposals.accept')}
                   </button>
                   <button
                     onClick={() => openCorrection(proposal.id)}
                     disabled={actingId === proposal.id}
                     className={`${styles.actionBtn} ${styles.correctBtn}`}
                   >
-                    Request correction
+                    {t('pendingProposals.requestCorrection')}
                   </button>
                   <button
                     onClick={() => openReject(proposal.id)}
                     disabled={actingId === proposal.id}
                     className={`${styles.actionBtn} ${styles.rejectBtn}`}
                   >
-                    Reject
+                    {t('pendingProposals.reject')}
                   </button>
                 </div>
               </div>
@@ -160,7 +162,7 @@ export default function PendingProposals() {
               {rejectingId === proposal.id && (
                 <div className={styles.rejectSection}>
                   <textarea
-                    placeholder="Rejection reason (required)"
+                    placeholder={t('pendingProposals.rejectReasonPlaceholder')}
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
                     rows={3}
@@ -172,14 +174,14 @@ export default function PendingProposals() {
                       disabled={actingId === proposal.id}
                       className={`${styles.actionBtn} ${styles.cancelBtn}`}
                     >
-                      Cancel
+                      {t('pendingProposals.cancel')}
                     </button>
                     <button
                       onClick={() => handleReject(proposal.id)}
                       disabled={actingId === proposal.id}
                       className={`${styles.actionBtn} ${styles.confirmRejectBtn}`}
                     >
-                      {actingId === proposal.id ? 'Rejecting...' : 'Confirm reject'}
+                      {actingId === proposal.id ? t('pendingProposals.rejecting') : t('pendingProposals.confirmReject')}
                     </button>
                   </div>
                 </div>
@@ -188,7 +190,7 @@ export default function PendingProposals() {
               {correctingId === proposal.id && (
                 <div className={styles.rejectSection}>
                   <textarea
-                    placeholder="Correction reason (required)"
+                    placeholder={t('pendingProposals.correctionReasonPlaceholder')}
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
                     rows={3}
@@ -200,14 +202,14 @@ export default function PendingProposals() {
                       disabled={actingId === proposal.id}
                       className={`${styles.actionBtn} ${styles.cancelBtn}`}
                     >
-                      Cancel
+                      {t('pendingProposals.cancel')}
                     </button>
                     <button
                       onClick={() => handleRequestCorrection(proposal.id)}
                       disabled={actingId === proposal.id}
                       className={`${styles.actionBtn} ${styles.correctBtn}`}
                     >
-                      {actingId === proposal.id ? 'Sending...' : 'Confirm correction'}
+                      {actingId === proposal.id ? t('pendingProposals.sending') : t('pendingProposals.confirmCorrection')}
                     </button>
                   </div>
                 </div>

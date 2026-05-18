@@ -231,6 +231,28 @@
       "cancel": "Cancel·lar",
       "save": "Desar"
     },
+      "pendingProposals": {
+      "title": "Validacions pendents",
+      "loading": "Carregant propostes pendents...",
+      "loadError": "No s'han pogut carregar les propostes pendents.",
+      "empty": "No hi ha propostes pendents de validació.",
+      "createdBy": "Creada per",
+      "accept": "Acceptar",
+      "requestCorrection": "Demanar correcció",
+      "reject": "Rebutjar",
+      "cancel": "Cancel·lar",
+      "confirmReject": "Confirmar rebuig",
+      "confirmCorrection": "Confirmar correcció",
+      "rejecting": "Rebutjant...",
+      "sending": "Enviant...",
+      "rejectReasonPlaceholder": "Motiu de rebuig (obligatori)",
+      "correctionReasonPlaceholder": "Motiu de correcció (obligatori)",
+      "rejectReasonRequired": "El motiu de rebuig és obligatori.",
+      "correctionReasonRequired": "El motiu de correcció és obligatori.",
+      "acceptError": "No s'ha pogut acceptar la proposta.",
+      "rejectError": "No s'ha pogut rebutjar la proposta.",
+      "correctionError": "No s'ha pogut demanar la correcció."
+    },
       "browseAvailableStudent": {
       "title": "Explorar propostes disponibles",
       "description": "Aquí pots veure totes les propostes disponibles per a seleccionar",
