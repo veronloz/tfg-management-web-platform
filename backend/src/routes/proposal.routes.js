@@ -7,6 +7,7 @@ const {
   getProposalById,
   deleteProposal,
   validateProposal,
+  updateProposal,
   getAvailableForTutoring,
   getAvailableForSelection,
   tutorProposal,
@@ -24,6 +25,7 @@ router.get('/available-for-selection', verifyRole('STUDENT'), getAvailableForSel
 router.get('/mine-with-selections', verifyRole('PROFESSOR', 'COORDINATOR'), getMyProposalsWithSelections);
 router.get('/:id', getProposalById);
 router.delete('/:id', deleteProposal);
+router.patch('/:id', verifyRole('STUDENT'), updateProposal);
 router.patch('/:id/validate', verifyRole('COORDINATOR'), validateProposal);
 router.patch('/:id/tutor', verifyRole('PROFESSOR', 'COORDINATOR'), tutorProposal);
 router.patch('/:id/assign-student', verifyRole('PROFESSOR', 'COORDINATOR'), assignStudent);

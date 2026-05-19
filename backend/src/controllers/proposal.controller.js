@@ -568,12 +568,102 @@ const assignStudent = async (req, res) => {
   }
 };
 
+// PATCH /api/proposals/:id
+// Student-owned edit & resubmit for proposals in TO_BE_CORRECTED status.
+const updateProposal = async (req, res) => {
+  try {
+    const proposalId = parseInt(req.params.id);
+    if (Number.isNaN(proposalId)) {
+      return res.status(400).json({ error: "Invalid proposal id" });
+    }
+
+    const existing = await prisma.proposal.findUnique({
+      where: { id: proposalId },
+      select: { id: true, creatorId: true, status: true },
+    });
+
+    if (!existing) {
+      return res.status(404).json({ error: "Proposal not found" });
+    }
+
+    if (existing.creatorId !== req.user.id) {
+      return res
+        .status(403)
+        .json({ error: "Solo el propietario puede editar la propuesta" });
+    }
+
+    if (existing.status !== "TO_BE_CORRECTED") {
+      return res.status(409).json({
+        error: "Solo se pueden editar propuestas en estado A corregir",
+      });
+    }
+
+    const {
+      title,
+      description,
+      mentionId,
+      maxSlots,
+      academicYear,
+      isGroup,
+      isPaid,
+      offerOrigin,
+      callPeriod,
+      period,
+      offerPeriod,
+      subjectType,
+      department,
+      institution,
+      requiredKnowledge,
+    } = req.body;
+
+    if (!title || !description || !mentionId || !academicYear) {
+      return res.status(400).json({
+        error: "Title, description, mentionId and academicYear are required",
+      });
+    }
+
+    const proposal = await prisma.proposal.update({
+      where: { id: proposalId },
+      data: {
+        title,
+        description,
+        mentionId,
+        maxSlots: maxSlots || 1,
+        academicYear,
+        isGroup: isGroup || false,
+        isPaid: isPaid || false,
+        offerOrigin,
+        callPeriod,
+        period,
+        offerPeriod,
+        subjectType,
+        department,
+        institution,
+        requiredKnowledge,
+        status: "PENDING",
+        rejectionReason: null,
+      },
+      include: {
+        mention: true,
+        creator: { select: { id: true, firstName: true, lastName: true } },
+        tutor: { select: { id: true, firstName: true, lastName: true } },
+      },
+    });
+
+    res.status(200).json(proposal);
+  } catch (error) {
+    console.error("Update proposal error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
 module.exports = {
   createProposal,
   getAllProposals,
   getProposalById,
   deleteProposal,
   validateProposal,
+  updateProposal,
   getAvailableForTutoring,
   getAvailableForSelection,
   tutorProposal,
