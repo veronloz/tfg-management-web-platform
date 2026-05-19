@@ -12,7 +12,7 @@
     "seed": "node prisma/seed.js",
     "migrate:sqlite": "prisma migrate dev --schema=prisma/sqlite/schema.prisma",
     "generate:sqlite": "prisma generate --schema=prisma/sqlite/schema.prisma",
-    "db:setup": "prisma migrate dev --schema=prisma/sqlite/schema.prisma && prisma generate --schema=prisma/sqlite/schema.prisma && node prisma/seed.js",
+    "db:setup": "prisma migrate dev --schema=prisma/schema.prisma && prisma generate --schema=prisma/schema.prisma && node prisma/seed.js",
     "seed:sqlite": "prisma generate --schema=prisma/sqlite/schema.prisma && node prisma/seed.js",
     "studio:sqlite": "prisma studio --schema=prisma/sqlite/schema.prisma",
     "migrate:mysql": "prisma migrate dev --schema=prisma/schema.prisma",

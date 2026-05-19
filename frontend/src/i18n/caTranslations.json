@@ -211,6 +211,15 @@
         "isPaid": "Remunerada"
       }
     },
+      "editProposal": {
+      "title": "Corregir proposta",
+      "loading": "Carregant proposta...",
+      "loadError": "No s'ha pogut carregar la proposta.",
+      "notEditable": "Aquesta proposta no es pot editar.",
+      "submit": "Reenviar proposta",
+      "submitting": "Reenviant...",
+      "success": "Proposta reenviada. A l'espera de la validació del coordinador."
+    },
       "registeredStudents": {
       "title": "Alumnes registrats",
       "loading": "Carregant alumnes...",
