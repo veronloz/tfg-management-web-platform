@@ -192,6 +192,7 @@
       "periodSecond": "Segon semestre",
       "subjectTypeTFG": "Treball fi d'estudis de Grau/Màster",
       "subjectTypeOther": "Altres",
+      "rejectionReasonHeading": "Motiu de correcció del coordinador",
       "fields": {
         "offerCode": "Codi d'oferta",
         "offerOrigin": "Origen de l'oferta",
