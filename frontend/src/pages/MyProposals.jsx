@@ -290,6 +290,15 @@ export default function MyProposals() {
                         {t(`proposalDetail.status.${proposal.status}`)}
                       </span>
 
+                      {isStudent && proposal.status === 'TO_BE_CORRECTED' && (
+                        <Link
+                          to={`/proposals/${proposal.id}/edit`}
+                          className={styles.editBtn}
+                        >
+                          {t('myProposals.editAndResubmit')}
+                        </Link>
+                      )}
+
                       {(isStudent
                         ? proposal.status === 'PENDING'
                         : proposal.status !== 'PENDING' && proposal.status !== 'CLOSED') ? (

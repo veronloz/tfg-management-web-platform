@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import styles from './ProposalDetail.module.css';
 
@@ -16,6 +17,7 @@ const statusColors = {
 export default function ProposalDetail() {
   const { id } = useParams();
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [proposal, setProposal] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -138,6 +140,16 @@ export default function ProposalDetail() {
           </div>
         )}
       </div>
+
+      {user?.role === 'STUDENT' &&
+        proposal.status === 'TO_BE_CORRECTED' &&
+        proposal.creator?.id === user.id && (
+          <p className={styles.backLink}>
+            <Link to={`/proposals/${proposal.id}/edit`} className={styles.editLink}>
+              {t('proposalDetail.editAndResubmit')}
+            </Link>
+          </p>
+        )}
 
       <p className={styles.backLink}>
         <Link to="/proposals">{t('proposalDetail.back')}</Link>

@@ -40,3 +40,13 @@
 .backLink {
   margin-top: 20px;
 }
+
+.editLink {
+  display: inline-block;
+  padding: 8px 14px;
+  background-color: #e8a317;
+  color: white;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 500;
+}
