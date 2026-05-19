@@ -10,31 +10,46 @@ const HARDCODED_CALL_PERIODS = [
   'GEI Enginyeria del Software - 2n semestre',
   'GEI Enginyeria de Computadors - 1r semestre',
   'GEI Enginyeria de Computadors - 2n semestre',
-  'GEI Tecnologie de la Informació - 1r semestre',
-  'GEI Tecnologie de la Informació - 2n semestre',
+  'GEI Tecnologies de la Informació - 1r semestre',
+  'GEI Tecnologies de la Informació - 2n semestre',
   'GEI Computació - 1r semestre',
   'GEI Computació - 2n semestre',
   'Altres convocatòries',
 ];
+
+const VALID_ORIGINS = ['Alumne', 'Professor', 'Empresa', 'Altres'];
+
+const deriveCallPeriod = (mentionName, offerPeriod) => {
+  if (!mentionName) return '';
+  const semester = offerPeriod === 'Primer semestre' ? '1r' : '2n';
+  const derived = `GEI ${mentionName} - ${semester} semestre`;
+  return HARDCODED_CALL_PERIODS.includes(derived) ? derived : 'Altres convocatòries';
+};
 
 const defaultAcademicYear = () =>
   `${new Date().getFullYear() - 1}-${new Date().getFullYear()}`;
 const defaultOfferPeriod = () =>
   new Date().getMonth() > 7 ? 'Primer semestre' : 'Segon semestre';
 
-const buildInitialFormData = (initialValues, userRole) => {
-  const defaultOrigin = userRole === 'STUDENT' ? 'Alumne' : 'Professor';
+const buildInitialFormData = (initialValues, user) => {
+  const defaultOrigin = user?.role === 'STUDENT' ? 'Alumne' : 'Professor';
+  const savedOrigin = initialValues?.offerOrigin;
+  const offerPeriod = initialValues?.offerPeriod ?? defaultOfferPeriod();
+  const mentionId =
+    initialValues?.mentionId ??
+    initialValues?.mention?.id ??
+    (user?.role === 'STUDENT' ? user?.mentionId ?? '' : '');
   return {
-    offerOrigin: initialValues?.offerOrigin ?? defaultOrigin,
-    callPeriod: initialValues?.callPeriod ?? '',
+    offerOrigin: VALID_ORIGINS.includes(savedOrigin) ? savedOrigin : defaultOrigin,
+    callPeriod: initialValues?.callPeriod || '',
     academicYear: initialValues?.academicYear ?? defaultAcademicYear(),
     period: initialValues?.period ?? defaultOfferPeriod(),
-    offerPeriod: initialValues?.offerPeriod ?? defaultOfferPeriod(),
+    offerPeriod,
     subjectType: initialValues?.subjectType ?? "Treball fi d'estudis de Grau/Màster",
     title: initialValues?.title ?? '',
     description: initialValues?.description ?? '',
     requiredKnowledge: initialValues?.requiredKnowledge ?? '',
-    mentionId: initialValues?.mentionId ?? initialValues?.mention?.id ?? '',
+    mentionId,
     maxSlots: initialValues?.maxSlots ?? 1,
     isGroup: initialValues?.isGroup ?? false,
     department: initialValues?.department ?? '',
@@ -54,7 +69,7 @@ export default function ProposalForm({
   const { user } = useAuth();
   const [mentions, setMentions] = useState([]);
   const [formData, setFormData] = useState(() =>
-    buildInitialFormData(initialValues, user?.role),
+    buildInitialFormData(initialValues, user),
   );
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -64,6 +79,12 @@ export default function ProposalForm({
       try {
         const { data } = await api.get('/auth/all-mentions');
         setMentions(data);
+        setFormData((prev) => {
+          if (prev.callPeriod || !prev.mentionId) return prev;
+          const mention = data.find((m) => m.id === parseInt(prev.mentionId));
+          if (!mention) return prev;
+          return { ...prev, callPeriod: deriveCallPeriod(mention.name, prev.offerPeriod) };
+        });
       } catch (err) {
         setError(err.response?.data?.error || t('createProposal.loadMentionsError'));
       }
@@ -73,7 +94,18 @@ export default function ProposalForm({
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData({ ...formData, [name]: type === 'checkbox' ? checked : value });
+    const nextValue = type === 'checkbox' ? checked : value;
+    setFormData((prev) => {
+      const next = { ...prev, [name]: nextValue };
+      // Auto-derive callPeriod when user picks mention or semester and hasn't set one yet.
+      if ((name === 'mentionId' || name === 'offerPeriod') && !prev.callPeriod) {
+        const mentionId = name === 'mentionId' ? nextValue : prev.mentionId;
+        const offerPeriod = name === 'offerPeriod' ? nextValue : prev.offerPeriod;
+        const mention = mentions.find((m) => m.id === parseInt(mentionId));
+        if (mention) next.callPeriod = deriveCallPeriod(mention.name, offerPeriod);
+      }
+      return next;
+    });
   };
 
   const handleSubmit = async (e) => {
