@@ -1,0 +1,37 @@
+.heading {
+  margin-bottom: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 16px;
+}
+
+.cardLink {
+  text-decoration: none;
+  color: inherit;
+}
+
+.card {
+  padding: 24px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.cardLabel {
+  color: #666;
+  font-size: 14px;
+}
+
+.cardNumber {
+  font-size: 36px;
+  font-weight: bold;
+  margin: 8px 0;
+}
+
+.error {
+  color: red;
+}

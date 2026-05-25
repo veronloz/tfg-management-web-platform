@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import useHasProposal from '../hooks/useHasProposal';
 import api from '../services/api';
+import styles from './ProposalList.module.css';
 
 const STATUS_OPTIONS = [
   { value: 'PENDING_VALIDATION', label: 'Pending validation' },
@@ -9,6 +12,14 @@ const STATUS_OPTIONS = [
   { value: 'TUTOR_ASSIGNED', label: 'Tutor assigned' },
   { value: 'STUDENT_ASSIGNED', label: 'Student assigned' }
 ];
+
+const statusColors = {
+  PENDING_VALIDATION: '#f0ad4e',
+  REJECTED: '#d9534f',
+  WITHOUT_TUTOR: '#5bc0de',
+  TUTOR_ASSIGNED: '#0275d8',
+  STUDENT_ASSIGNED: '#6c757d'
+};
 
 export default function ProposalList() {
   const location = useLocation();
@@ -20,6 +31,10 @@ export default function ProposalList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [flash, setFlash] = useState(location.state?.flash || '');
+  const { user } = useAuth();
+  const { hasProposal } = useHasProposal();
+
+  const newProposalDisabled = user?.role === 'STUDENT' && hasProposal;
 
   useEffect(() => {
     if (location.state?.flash) {
@@ -56,40 +71,26 @@ export default function ProposalList() {
     setSearchParams(next);
   };
 
-  const statusColors = {
-    PENDING_VALIDATION: '#f0ad4e',
-    REJECTED: '#d9534f',
-    WITHOUT_TUTOR: '#5bc0de',
-    TUTOR_ASSIGNED: '#0275d8',
-    STUDENT_ASSIGNED: '#6c757d'
-  };
-
   if (loading) return <p>Loading proposals...</p>;
-  if (error) return <p style={{ color: 'red' }}>{error}</p>;
+  if (error) return <p className={styles.error}>{error}</p>;
 
   return (
     <div>
       {flash && (
-        <div style={{
-          padding: '12px 16px',
-          marginBottom: '16px',
-          backgroundColor: '#dff0d8',
-          color: '#3c763d',
-          border: '1px solid #d6e9c6',
-          borderRadius: '4px'
-        }}>
+        <div className={styles.flash}>
           {flash}
         </div>
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+      <div className={styles.header}>
         <h1>Proposals</h1>
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+        <div className={styles.filters}>
           <select
             value={mentionFilter}
             onChange={(e) => updateFilter('mentionId', e.target.value)}
-            style={{ padding: '8px' }}
+            className={styles.select}
           >
+            {/*Filter is broken, I need to remove this harcoded values*/}
             <option value="">All mentions</option>
             <option value="1">Enginyeria del Software</option>
             <option value="2">Enginyeria de Computadors</option>
@@ -99,63 +100,53 @@ export default function ProposalList() {
           <select
             value={statusFilter}
             onChange={(e) => updateFilter('status', e.target.value)}
-            style={{ padding: '8px' }}
+            className={styles.select}
           >
             <option value="">All statuses</option>
             {STATUS_OPTIONS.map((s) => (
               <option key={s.value} value={s.value}>{s.label}</option>
             ))}
           </select>
-          <Link
-            to="/proposals/new"
-            style={{
-              padding: '8px 14px',
-              backgroundColor: '#1a1a2e',
-              color: 'white',
-              borderRadius: '4px',
-              textDecoration: 'none',
-              fontSize: '14px'
-            }}
-          >
-            New Proposal
-          </Link>
+          {newProposalDisabled ? (
+            <span
+              title="You already have a proposal created"
+              className={styles.newProposalBtnDisabled}
+            >
+              New Proposal
+            </span>
+          ) : (
+            <Link
+              to="/proposals/new"
+              className={styles.newProposalBtn}
+            >
+              New Proposal
+            </Link>
+          )}
         </div>
       </div>
 
       {proposals.length === 0 ? (
         <p>No proposals found.</p>
       ) : (
-        <div style={{ display: 'grid', gap: '16px' }}>
+        <div className={styles.proposalGrid}>
           {proposals.map((proposal) => (
             <Link
               key={proposal.id}
               to={`/proposals/${proposal.id}`}
-              style={{ textDecoration: 'none', color: 'inherit' }}
+              className={styles.proposalLink}
             >
-              <div style={{
-                padding: '16px',
-                backgroundColor: 'white',
-                borderRadius: '8px',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}>
+              <div className={styles.proposalCard}>
                 <div>
-                  <h3 style={{ marginBottom: '4px' }}>{proposal.title}</h3>
-                  <p style={{ color: '#666', fontSize: '14px' }}>
+                  <h3 className={styles.proposalTitle}>{proposal.title}</h3>
+                  <p className={styles.proposalMeta}>
                     {proposal.mention?.name} · Created by {proposal.creator?.firstName} {proposal.creator?.lastName}
                     {proposal.tutor && ` · Tutor: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
                   </p>
                 </div>
-                <span style={{
-                  padding: '4px 12px',
-                  borderRadius: '12px',
-                  fontSize: '12px',
-                  fontWeight: 'bold',
-                  color: 'white',
-                  backgroundColor: statusColors[proposal.status] || '#999'
-                }}>
+                <span
+                  className={styles.statusBadge}
+                  style={{ backgroundColor: statusColors[proposal.status] || '#999' }}
+                >
                   {proposal.status.replace(/_/g, ' ')}
                 </span>
               </div>

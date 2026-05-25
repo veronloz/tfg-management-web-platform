@@ -1,23 +1,50 @@
-const { PrismaClient } = require('@prisma/client');
+const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
 // POST /api/proposals
 const createProposal = async (req, res) => {
   try {
-    const { title, description, mentionId, maxSlots, academicYear, isGroup,
-            offerCode, offerOrigin, call, period, offerPeriod, subjectType,
-            department, institution } = req.body;
+    const {
+      title,
+      description,
+      mentionId,
+      maxSlots,
+      academicYear,
+      isGroup,
+      isPaid,
+      offerCode,
+      offerOrigin,
+      callPeriod,
+      period,
+      offerPeriod,
+      subjectType,
+      department,
+      institution,
+      requiredKnowledge,
+    } = req.body;
 
     // Validate required fields
     if (!title || !description || !mentionId || !academicYear) {
-      return res.status(400).json({ error: 'Title, description, mentionId and academicYear are required' });
+      return res.status(400).json({
+        error: "Title, description, mentionId and academicYear are required",
+      });
     }
 
     // Determine status and tutor based on role
     // - STUDENT: proposal awaits coordinator validation, no tutor yet
     // - PROFESSOR/COORDINATOR: creator becomes tutor immediately, proposal goes live
-    const isStudent = req.user.role === 'STUDENT';
-    const status = isStudent ? 'PENDING_VALIDATION' : 'TUTOR_ASSIGNED';
+    const isStudent = req.user.role === "STUDENT";
+    if (isStudent) {
+      const existing = await prisma.proposal.findFirst({
+        where: { creatorId: req.user.id },
+      });
+      if (existing) {
+        return res
+          .status(409)
+          .json({ error: "Ya tienes una propuesta creada" });
+      }
+    }
+    const status = isStudent ? "PENDING_VALIDATION" : "TUTOR_ASSIGNED";
     const tutorId = isStudent ? null : req.user.id;
 
     const proposal = await prisma.proposal.create({
@@ -28,35 +55,52 @@ const createProposal = async (req, res) => {
         maxSlots: maxSlots || 1,
         academicYear,
         isGroup: isGroup || false,
+        isPaid: isPaid || false,
         status,
         tutorId,
         creatorId: req.user.id,
-        offerCode, offerOrigin, call, period, offerPeriod,
-        subjectType, department, institution
+        offerCode: offerCode ? parseInt(offerCode) : null,
+        offerOrigin,
+        callPeriod,
+        period,
+        offerPeriod,
+        subjectType,
+        department,
+        institution,
+        requiredKnowledge,
+        assignedStudents: isStudent
+          ? { connect: [{ id: req.user.id }] }
+          : undefined,
       },
       include: {
         mention: true,
         creator: { select: { id: true, firstName: true, lastName: true } },
-        tutor: { select: { id: true, firstName: true, lastName: true } }
-      }
+        tutor: { select: { id: true, firstName: true, lastName: true } },
+      },
     });
 
     res.status(201).json(proposal);
   } catch (error) {
-    console.error('Create proposal error:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error("Create proposal error:", error);
+    res.status(500).json({ error: "Internal server error" });
   }
 };
 
 // GET /api/proposals
 const getAllProposals = async (req, res) => {
   try {
-    const { mentionId, status, creatorId } = req.query;
+    const { mentionId, status, creatorId, userId } = req.query;
 
     // Build filters dynamically
     const where = {};
     if (mentionId) where.mentionId = parseInt(mentionId);
     if (status) where.status = status;
+    if (!status && !userId) where.status = { not: "REJECTED" }; //TODO: OPEN TO TUTOR
+    if (userId)
+      where.OR = [
+        { creatorId: parseInt(userId) },
+        { tutorId: parseInt(userId) },
+      ];
     if (creatorId) where.creatorId = parseInt(creatorId);
 
     const proposals = await prisma.proposal.findMany({
@@ -64,15 +108,15 @@ const getAllProposals = async (req, res) => {
       include: {
         mention: true,
         creator: { select: { id: true, firstName: true, lastName: true } },
-        tutor: { select: { id: true, firstName: true, lastName: true } }
+        tutor: { select: { id: true, firstName: true, lastName: true } },
       },
-      orderBy: { id: 'desc' }
+      orderBy: { id: "desc" },
     });
 
     res.json(proposals);
   } catch (error) {
-    console.error('Get proposals error:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error("Get proposals error:", error);
+    res.status(500).json({ error: "Internal server error" });
   }
 };
 
@@ -85,19 +129,23 @@ const getProposalById = async (req, res) => {
       where: { id: parseInt(id) },
       include: {
         mention: true,
-        creator: { select: { id: true, firstName: true, lastName: true, email: true } },
-        tutor: { select: { id: true, firstName: true, lastName: true, email: true } }
-      }
+        creator: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+        tutor: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+      },
     });
 
     if (!proposal) {
-      return res.status(404).json({ error: 'Proposal not found' });
+      return res.status(404).json({ error: "Proposal not found" });
     }
 
     res.json(proposal);
   } catch (error) {
-    console.error('Get proposal error:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error("Get proposal error:", error);
+    res.status(500).json({ error: "Internal server error" });
   }
 };
 
@@ -107,31 +155,35 @@ const deleteProposal = async (req, res) => {
     const { id } = req.params;
 
     const proposal = await prisma.proposal.findUnique({
-      where: { id: parseInt(id) }
+      where: { id: parseInt(id) },
     });
 
     if (!proposal) {
-      return res.status(404).json({ error: 'Proposal not found' });
+      return res.status(404).json({ error: "Proposal not found" });
     }
 
     // Only the creator can delete their proposal
     if (proposal.creatorId !== req.user.id) {
-      return res.status(403).json({ error: 'You can only delete your own proposals' });
+      return res
+        .status(403)
+        .json({ error: "You can only delete your own proposals" });
     }
 
     // Cannot delete if a student is already assigned
-    if (proposal.status === 'STUDENT_ASSIGNED') {
-      return res.status(400).json({ error: 'Cannot delete a proposal with assigned students' });
+    if (proposal.status === "STUDENT_ASSIGNED") {
+      return res
+        .status(400)
+        .json({ error: "Cannot delete a proposal with assigned students" });
     }
 
     await prisma.proposal.delete({
-      where: { id: parseInt(id) }
+      where: { id: parseInt(id) },
     });
 
-    res.json({ message: 'Proposal deleted successfully' });
+    res.json({ message: "Proposal deleted successfully" });
   } catch (error) {
-    console.error('Delete proposal error:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error("Delete proposal error:", error);
+    res.status(500).json({ error: "Internal server error" });
   }
 };
 
@@ -142,46 +194,185 @@ const validateProposal = async (req, res) => {
     const { action, rejectionReason } = req.body;
 
     // Validate action
-    if (!action || !['accept', 'reject'].includes(action)) {
-      return res.status(400).json({ error: 'Action must be "accept" or "reject"' });
+    if (!action || !["accept", "reject"].includes(action)) {
+      return res
+        .status(400)
+        .json({ error: 'Action must be "accept" or "reject"' });
     }
 
     const proposal = await prisma.proposal.findUnique({
-      where: { id: parseInt(id) }
+      where: { id: parseInt(id) },
     });
 
     if (!proposal) {
-      return res.status(404).json({ error: 'Proposal not found' });
+      return res.status(404).json({ error: "Proposal not found" });
     }
 
     // Can only validate proposals that are pending
-    if (proposal.status !== 'PENDING_VALIDATION') {
-      return res.status(400).json({ error: 'Only pending proposals can be validated' });
+    if (proposal.status !== "PENDING_VALIDATION") {
+      return res
+        .status(400)
+        .json({ error: "Only pending proposals can be validated" });
     }
 
     // Rejection requires a reason
-    if (action === 'reject' && !rejectionReason) {
-      return res.status(400).json({ error: 'Rejection reason is required' });
+    if (action === "reject" && !rejectionReason) {
+      return res.status(400).json({ error: "Rejection reason is required" });
     }
 
     // Accepted student proposals go to WITHOUT_TUTOR: approved but still need a professor to tutor them.
     const updated = await prisma.proposal.update({
       where: { id: parseInt(id) },
       data: {
-        status: action === 'accept' ? 'WITHOUT_TUTOR' : 'REJECTED',
-        rejectionReason: action === 'reject' ? rejectionReason : null
+        status: action === "accept" ? "WITHOUT_TUTOR" : "REJECTED",
+        rejectionReason: action === "reject" ? rejectionReason : null,
       },
       include: {
         mention: true,
-        creator: { select: { id: true, firstName: true, lastName: true } }
-      }
+        creator: { select: { id: true, firstName: true, lastName: true } },
+      },
     });
 
     res.json(updated);
   } catch (error) {
-    console.error('Validate proposal error:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error("Validate proposal error:", error);
+    res.status(500).json({ error: "Internal server error" });
   }
 };
 
-module.exports = { createProposal, getAllProposals, getProposalById, deleteProposal, validateProposal};
+// GET /api/proposals/available-for-tutoring
+// Returns WITHOUT_TUTOR proposals whose mention is one of the authenticated professor's mentions
+const getAvailableForTutoring = async (req, res) => {
+  try {
+    const professorMentions = await prisma.professorMention.findMany({
+      where: { professorId: req.user.id },
+      select: { mentionId: true },
+    });
+    const mentionIds = professorMentions.map((pm) => pm.mentionId);
+
+    if (mentionIds.length === 0) {
+      return res.json([]);
+    }
+
+    const proposals = await prisma.proposal.findMany({
+      where: {
+        status: "WITHOUT_TUTOR",
+        mentionId: { in: mentionIds },
+      },
+      include: {
+        mention: true,
+        creator: { select: { id: true, firstName: true, lastName: true } },
+        tutor: { select: { id: true, firstName: true, lastName: true } },
+      },
+      orderBy: { id: "desc" },
+    });
+
+    res.json(proposals);
+  } catch (error) {
+    console.error("Get available for tutoring error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// GET /api/proposals/available-for-selection
+const getAvailableForSelection = async (req, res) => {
+  try {
+    const studentMention = await prisma.user.findUnique({
+      where: {
+        id: req.user.id,
+      },
+      select: {
+        mentionId: true,
+      },
+    });
+
+    if (!studentMention?.mentionId) {
+      return res.json([]);
+    }
+    const hasCreatedProposal = await prisma.proposal.findFirst({ where: { creatorId: req.user.id } });
+    if (hasCreatedProposal) {
+      return res.json([]);
+    }
+
+    const studentSelections = await prisma.tfgSelection.findMany({
+      where: { studentId: req.user.id },
+      select: { proposalId: true },
+    });
+    const selectedProposalIds = studentSelections.map((s) => s.proposalId);
+
+    const studentMentionProposals = await prisma.proposal.findMany({
+      where: {
+        mentionId: studentMention.mentionId,
+        status: { in: ["TUTOR_ASSIGNED", "STUDENT_ASSIGNED"] },
+        id: { notIn: selectedProposalIds }
+      },
+      include: {
+        mention: true,
+        creator: { select: { id: true, firstName: true, lastName: true } },
+        tutor: { select: { id: true, firstName: true, lastName: true } },
+      },
+      orderBy: { id: "desc" },
+    });
+
+    const studentAvailableProposals = studentMentionProposals.filter(
+      (p) => p.maxSlots > p.assignedSlots,
+    );
+
+    res.json(studentAvailableProposals);
+  } catch (error) {
+    console.error("Get available for selectino error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// PATCH /api/proposals/:id/tutor
+const tutorProposal = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const tutorId = req.user.id;
+
+    const proposal = await prisma.proposal.findUnique({
+      where: { id: parseInt(id) },
+    });
+
+    if (!proposal) {
+      return res.status(404).json({ error: "Proposal not found" });
+    }
+
+    // Can only assign a tutor to proposals that are without a tutor
+    if (proposal.status !== "WITHOUT_TUTOR") {
+      return res.status(400).json({
+        error: "Only proposals without a tutor can be chosen to tutor",
+      });
+    }
+
+    const updated = await prisma.proposal.update({
+      where: { id: parseInt(id) },
+      data: {
+        tutorId: parseInt(tutorId),
+        status: "STUDENT_ASSIGNED",
+      },
+      include: {
+        mention: true,
+        creator: { select: { id: true, firstName: true, lastName: true } },
+        tutor: { select: { id: true, firstName: true, lastName: true } },
+      },
+    });
+
+    res.json(updated);
+  } catch (error) {
+    console.error("Assign tutor error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+module.exports = {
+  createProposal,
+  getAllProposals,
+  getProposalById,
+  deleteProposal,
+  validateProposal,
+  getAvailableForTutoring,
+  getAvailableForSelection,
+  tutorProposal,
+};

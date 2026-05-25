@@ -11,25 +11,29 @@ const register = async (req, res) => {
 
     // Validate required fields
     if (!firstName || !lastName || !email || !password || !niu || !role) {
-      return res.status(400).json({ error: "All fields are required" });
+      return res.status(400).json({ error: "register.requireFields" });
     }
+
+    //Normalized email
+    const normalizedEmail = email.trim().toLowerCase()
 
     // Validate first and last name (no numbers)
     const nameRegex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'-]+$/;
     if (!nameRegex.test(firstName) || !nameRegex.test(lastName)) {
       return res
         .status(400)
-        .json({ error: "Names cannot contain numbers or special characters" });
+        .json({ error: "register.error.namesAllowed" });
     }
 
-    /* // Validate institutional email -- doble check if this email is the only option
-    if (!email.endsWith('@autonoma.cat')) {
-    return res.status(400).json({ error: 'Must use a UAB institutional email (@autonoma.cat)' });
-    } */
+    // Validate institutional email -- only for students
+    const validDomains = process.env.STUDENT_EMAIL_DOMAINS.split(',')
+    if (role === "STUDENT" && !validDomains.some(domain => normalizedEmail.endsWith('@' + domain)) ) {
+    return res.status(400).json({ error: `register.error.invalidEmail`, domains: validDomains.join(" or ")});
+    }
 
     // Validate NIU (7 digits)
     if (!/^\d{7}$/.test(niu)) {
-      return res.status(400).json({ error: "NIU must be exactly 7 digits" });
+      return res.status(400).json({ error: "register.error.niu" });
     }
 
     // Validate password strength (min 8 chars, 1 uppercase, 1 number)
@@ -42,7 +46,7 @@ const register = async (req, res) => {
         .status(400)
         .json({
           error:
-            "Password must be at least 8 characters with 1 uppercase letter and 1 number",
+            "register.error.password"
         });
     }
 
@@ -55,12 +59,12 @@ const register = async (req, res) => {
     // Check if email or NIU already exist
     const existingUser = await prisma.user.findFirst({
       where: {
-        OR: [{ email }, { niu }],
+        OR: [{ email: normalizedEmail }, { niu }],
       },
     });
 
     if (existingUser) {
-      return res.status(409).json({ error: "Email or NIU already registered" });
+      return res.status(409).json({ error: "register.error.existingUser" });
     }
 
     // Hash password
@@ -71,7 +75,7 @@ const register = async (req, res) => {
       data: {
         firstName,
         lastName,
-        email,
+        email: normalizedEmail,
         passwordHash,
         niu,
         role,
@@ -103,8 +107,9 @@ const login = async (req, res) => {
       return res.status(400).json({ error: "Email and password are required" });
     }
 
+    const normalizedEmail = email.trim().toLowerCase()
     // Find user by email
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
 
     if (!user) {
       return res.status(401).json({ error: "Invalid credentials" });
@@ -141,4 +146,17 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { register, login };
+// GET /api/mentions
+const getAllMentions = async (req, res) => {
+  try {
+    const mentions = await prisma.mention.findMany();
+    res.json(mentions)
+
+  } catch (error) {
+    console.error("Get mentions error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+
+}
+
+module.exports = { register, login, getAllMentions };

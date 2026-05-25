@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import styles from './Login.module.css';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -9,6 +11,7 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -19,53 +22,45 @@ export default function Login() {
       await login(email, password);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.error || 'Login failed');
+      setError(err.response?.data?.error || t('login.error'));
       setSubmitting(false);
     }
   };
 
   return (
-    <div style={{ maxWidth: '400px', margin: '80px auto' }}>
-      <h1>Login</h1>
+    <div className={styles.container}>
+      <h1>{t('login.title')}</h1>
 
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {error && <p className={styles.error}>{error}</p>}
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <form onSubmit={handleSubmit} className={styles.form}>
         <input
           type="email"
-          placeholder="Email"
+          placeholder={t('login.email')}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          style={{ padding: '8px' }}
+          className={styles.input}
         />
         <input
           type="password"
-          placeholder="Password"
+          placeholder={t('login.password')}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          style={{ padding: '8px' }}
+          className={styles.input}
         />
         <button
           type="submit"
           disabled={submitting}
-          style={{
-            padding: '10px',
-            backgroundColor: '#1a1a2e',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: submitting ? 'not-allowed' : 'pointer',
-            opacity: submitting ? 0.7 : 1
-          }}
+          className={styles.submitBtn}
         >
-          {submitting ? 'Signing in...' : 'Login'}
+          {submitting ? t('login.submitting') : t('login.submit')}
         </button>
       </form>
 
-      <p style={{ marginTop: '16px' }}>
-        Don't have an account? <Link to="/register">Register</Link>
+      <p className={styles.footer}>
+        {t('login.noAccount')} <Link to="/register">{t('login.registerLink')}</Link>
       </p>
     </div>
   );

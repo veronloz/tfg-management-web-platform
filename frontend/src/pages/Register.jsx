@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation } from 'react-i18next';
+import api from '../services/api';
+import styles from './Register.module.css';
 
 export default function Register() {
     const [formData, setFormData] = useState({
@@ -13,9 +16,30 @@ export default function Register() {
         mentionId: ''
     });
     const [error, setError] = useState('');
+    const [errorParams, setErrorParams] = useState('');
     const [success, setSuccess] = useState('');
+    const [loading, setLoading] = useState(true);
+    const [mentions, setMentions] = useState([]);
     const { register } = useAuth();
+    const { t } = useTranslation();
     const navigate = useNavigate();
+
+    useEffect(() => {
+        const fetchMentions = async () => {
+            try {
+                setLoading(true);
+                const { data } = await api.get('/auth/all-mentions');
+                setMentions(data);
+            } catch (err) {
+                setError(err.response?.data?.error || 'Failed to load available mentions');
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchMentions();
+    }, []);
+
+    if (loading) return <p>Loading available mentions...</p>;
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -35,50 +59,71 @@ export default function Register() {
             };
 
             await register(dataToSend);
-            setSuccess('Account created successfully!');
+            setSuccess(t("register.creationSuccess"));
             setTimeout(() => navigate('/login'), 1500);
         } catch (err) {
+            if (err.response?.data?.domains) {
+                setErrorParams({ domains: err.response.data.domains });
+            }
             setError(err.response?.data?.error || 'Registration failed');
         }
     };
 
     return (
-        <div style={{ maxWidth: '400px', margin: '80px auto' }}>
-            <h1>Register</h1>
+        <div className={styles.container}>
+            <h1>{t("register.registerTitle")}</h1>
 
-            {error && <p style={{ color: 'red' }}>{error}</p>}
-            {success && <p style={{ color: 'green' }}>{success}</p>}
+            {error && <p className={styles.error}>{t(error, errorParams)}</p>}
+            {success && <p className={styles.success}>{success}</p>}
 
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <input name="firstName" placeholder="First name" value={formData.firstName} onChange={handleChange} required style={{ padding: '8px' }} />
-                <input name="lastName" placeholder="Last name" value={formData.lastName} onChange={handleChange} required style={{ padding: '8px' }} />
-                <input name="email" type="email" placeholder="Email (@autonoma.cat)" value={formData.email} onChange={handleChange} required style={{ padding: '8px' }} />
-                <input name="password" type="password" placeholder="Password (min 8, 1 uppercase, 1 number)" value={formData.password} onChange={handleChange} required style={{ padding: '8px' }} />
-                <input name="niu" placeholder="NIU (7 digits)" value={formData.niu} onChange={handleChange} required style={{ padding: '8px' }} />
+            <form onSubmit={handleSubmit} className={styles.form}>
+                <div className={styles.field}>
+                    <label className={styles.label} htmlFor="firstName">{t("register.name")}</label>
+                    <input className={styles.input} name="firstName" placeholder={t("register.name")} value={formData.firstName} onChange={handleChange} required />
+                </div>
+                <div className={styles.field}>
+                    <label className={styles.label} htmlFor="lastName">{t("register.lastName")}</label>
+                    <input className={styles.input} name="lastName" placeholder={t("register.lastName")} value={formData.lastName} onChange={handleChange} required />
+                </div>
+                <div className={styles.field}>
+                    <label className={styles.label} htmlFor="email">{t("register.institutionalEmail")}</label>
+                    <input className={styles.input} name="email" type="email" placeholder={t("register.institutionalEmail")} value={formData.email} onChange={handleChange} required />
+                </div>
+                <div className={styles.field}>
+                    <label className={styles.label} htmlFor="password">{t("register.password")}</label>
+                    <input className={styles.input} name="password" type="password" placeholder={t("register.password")} value={formData.password} onChange={handleChange} required />
+                </div>
+                <div className={styles.field}>
+                    <label className={styles.label} htmlFor="niu">{t("register.niu")}</label>
+                    <input className={styles.input} name="niu" placeholder={t("register.niu")} value={formData.niu} onChange={handleChange} required />
+                </div>
 
-                <select name="role" value={formData.role} onChange={handleChange} style={{ padding: '8px' }}>
-                    <option value="STUDENT">Student</option>
-                    <option value="PROFESSOR">Professor</option>
-                    <option value="COORDINATOR">Coordinator</option>
-                </select>
+                <div className={styles.field}>
+                    <label className={styles.label} htmlFor="roleSelector">{t("register.role")}</label>
+                    <select name="role" value={formData.role} onChange={handleChange} className={styles.input}>
+                        <option value="STUDENT">{t("role.STUDENT")}</option>
+                        <option value="PROFESSOR">{t("role.PROFESSOR")}</option>
+                        <option value="COORDINATOR">{t("role.COORDINATOR")}</option>
+                    </select>
+                </div>
 
                 {formData.role === 'STUDENT' && (
-                    <select name="mentionId" value={formData.mentionId} onChange={handleChange} required style={{ padding: '8px' }}>
-                        <option value="">Select mention</option>
-                        <option value="1">Enginyeria del Software</option>
-                        <option value="2">Enginyeria de Computadors</option>
-                        <option value="3">Computació</option>
-                        <option value="4">Tecnologies de la Informació</option>
-                    </select>
+                    <div className={styles.field}>
+                        <label htmlFor="mentionId">{t("register.mention")}</label>
+                        <select name="mentionId" value={formData.mentionId} onChange={handleChange} required className={styles.input}>
+                            <option value="">{t("register.selectMention")}</option>
+                            {mentions.map((mention) => <option value={mention.id}>{mention.name}</option>)}
+                        </select>
+                    </div>
                 )}
 
-                <button type="submit" style={{ padding: '10px', backgroundColor: '#1a1a2e', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-                    Register
+                <button type="submit" className={styles.submitBtn}>
+                    {t("register.actionButton")}
                 </button>
             </form>
 
-            <p style={{ marginTop: '16px' }}>
-                Already have an account? <Link to="/login">Login</Link>
+            <p className={styles.footer}>
+                {t("register.existingAccount")} <Link to="/login">{t("register.loginButton")}</Link>
             </p>
         </div>
     );

@@ -418,3 +418,11 @@ FodyWeavers.xsd
 *.msp
 Informe de progreso I.pdf
 Planificacion_Revisada_TFG_v2.md
+Planificacion_Sprint_9_20_abril.md
+Planificacion_Sprint_24_abril_5_mayo.md
+TUTOR_PROMPT.md
+build/estado_sistema.html
+backend/prisma/migrations/20260427150807_sigma_fields/migration.sql
+backend/prisma/migrations/20260505144241_fix_average_grade_precision/migration.sql
+backend/prisma/migrations/20260506143734_add/migration.sql
+informe_sistema(1).html

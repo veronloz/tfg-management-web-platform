@@ -1,0 +1,35 @@
+.container {
+  max-width: 400px;
+  margin: 80px auto;
+}
+
+.error {
+  color: red;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.input {
+  padding: 8px;
+}
+
+.submitBtn {
+  padding: 10px;
+  background-color: #1a1a2e;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.submitBtn:disabled {
+  opacity: 0.7;
+}
+
+.footer {
+  margin-top: 16px;
+}

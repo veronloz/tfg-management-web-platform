@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { useTranslation } from 'react-i18next';
 import ProtectedRoute from './components/ProtectedRoute';
+import styles from './App.module.css';
 import Layout from './components/Layout';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -10,52 +12,48 @@ import CreateProposal from './pages/CreateProposal';
 import MyProposals from './pages/MyProposals';
 import PendingProposals from './pages/PendingProposals';
 import Dashboard from './pages/Dashboard';
+import RegisteredStudents from './pages/RegisteredStudents';
+import RegisteredProfessors from './pages/RegisteredProfessors';
+import BrowseAvailable from './pages/BrowseAvailable';
+import BrowseAvailableStudent from './pages/BrowseAvailableStudent';
 
 function Home() {
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const shortcutsByRole = {
     STUDENT: [
-      { to: '/proposals', label: 'Browse proposals' },
-      { to: '/proposals/new', label: 'Create a proposal' },
-      { to: '/my-proposals', label: 'My proposals' }
+      { to: '/proposals/available-for-selection', label: t('home.exploreProposals') },
+      { to: '/proposals/new', label: t('home.createProposal') },
+      { to: '/my-proposals', label: t('home.myProposals') }
     ],
     PROFESSOR: [
-      { to: '/proposals', label: 'Browse proposals' },
-      { to: '/proposals/new', label: 'Offer a proposal' },
-      { to: '/my-proposals', label: 'My proposals' }
+      { to: '/proposals/available', label: t('home.exploreProposals') },
+      { to: '/proposals/new', label: t('home.createProposal') },
+      { to: '/my-proposals', label: t('home.myProposals') }
     ],
     COORDINATOR: [
-      { to: '/dashboard', label: 'Dashboard' },
-      { to: '/pending-proposals', label: 'Pending validations' },
-      { to: '/proposals', label: 'All proposals' }
+      { to: '/dashboard', label: t('home.dashboard') },
+      { to: '/pending-proposals', label: t('home.pendingValidation') },
+      { to: '/proposals', label: t('home.allProposals') }
     ]
   };
 
   const shortcuts = shortcutsByRole[user.role] || [];
 
   return (
-    <div style={{ maxWidth: '720px', margin: '0 auto' }}>
-      <h1>Welcome, {user.firstName}!</h1>
-      <p style={{ color: '#666', marginBottom: '24px' }}>
-        You are signed in as <strong>{user.role}</strong>. Pick where to start:
+    <div className={styles.home}>
+      <h1>{t("home.welcome", { firstName: user.firstName })}!</h1>
+      <p className={styles.subtitle}>
+        {t("home.signedInAs", { role: t(`role.${user.role}`) })} {t("home.getStarted")}
       </p>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
+      <div className={styles.shortcutGrid}>
         {shortcuts.map((s) => (
           <Link
             key={s.to}
             to={s.to}
-            style={{
-              padding: '20px',
-              backgroundColor: 'white',
-              borderRadius: '8px',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-              textDecoration: 'none',
-              color: '#1a1a2e',
-              fontWeight: 'bold',
-              textAlign: 'center'
-            }}
+            className={styles.shortcutCard}
           >
             {s.label}
           </Link>
@@ -90,6 +88,16 @@ function AppRoutes() {
           <Layout><CreateProposal /></Layout>
         </ProtectedRoute>
       } />
+      <Route path="/proposals/available-for-selection" element={
+        <ProtectedRoute allowedRoles={['STUDENT']}>
+          <Layout><BrowseAvailableStudent /></Layout>
+        </ProtectedRoute>
+      } />
+      <Route path="/proposals/available" element={
+        <ProtectedRoute allowedRoles={['PROFESSOR']}>
+          <Layout><BrowseAvailable /></Layout>
+        </ProtectedRoute>
+      } />
       <Route path="/proposals/:id" element={
         <ProtectedRoute>
           <Layout><ProposalDetail /></Layout>
@@ -108,6 +116,16 @@ function AppRoutes() {
       <Route path="/dashboard" element={
         <ProtectedRoute allowedRoles={['COORDINATOR']}>
           <Layout><Dashboard /></Layout>
+        </ProtectedRoute>
+      } />
+      <Route path="/registered-students" element={
+        <ProtectedRoute allowedRoles={['COORDINATOR']}>
+          <Layout><RegisteredStudents /></Layout>
+        </ProtectedRoute>
+      } />
+            <Route path="/registered-professors" element={
+        <ProtectedRoute allowedRoles={['COORDINATOR']}>
+          <Layout><RegisteredProfessors /></Layout>
         </ProtectedRoute>
       } />
 

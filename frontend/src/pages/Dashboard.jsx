@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
+import styles from './Dashboard.module.css';
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
@@ -23,19 +24,8 @@ export default function Dashboard() {
   }, []);
 
   if (loading) return <p>Loading dashboard...</p>;
-  if (error) return <p style={{ color: 'red' }}>{error}</p>;
+  if (error) return <p className={styles.error}>{error}</p>;
   if (!stats) return null;
-
-  const cardStyle = {
-    padding: '24px',
-    backgroundColor: 'white',
-    borderRadius: '8px',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-    textAlign: 'center'
-  };
-
-  const numberStyle = { fontSize: '36px', fontWeight: 'bold', margin: '8px 0' };
-  const labelStyle = { color: '#666', fontSize: '14px' };
 
   const cards = [
     {
@@ -54,27 +44,33 @@ export default function Dashboard() {
       label: 'Registered students',
       value: stats.registeredStudents,
       color: '#0275d8',
-      link: null
+      link: '/registered-students'
+    },
+    {
+      label: 'Registered professors',
+      value: stats.registeredProfessors,
+      color: '#29d802',
+      link: '/registered-professors'
     }
   ];
 
   return (
     <div>
-      <h1 style={{ marginBottom: '20px' }}>Dashboard</h1>
+      <h1 className={styles.heading}>Dashboard</h1>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+      <div className={styles.grid}>
         {cards.map((card) => {
           const content = (
-            <div style={{ ...cardStyle, borderTop: `4px solid ${card.color}` }}>
-              <p style={labelStyle}>{card.label}</p>
-              <p style={{ ...numberStyle, color: card.color }}>{card.value}</p>
+            <div className={styles.card} style={{ borderTop: `4px solid ${card.color}` }}>
+              <p className={styles.cardLabel}>{card.label}</p>
+              <p className={styles.cardNumber} style={{ color: card.color }}>{card.value}</p>
             </div>
           );
           return card.link ? (
             <Link
               key={card.label}
               to={card.link}
-              style={{ textDecoration: 'none', color: 'inherit' }}
+              className={styles.cardLink}
             >
               {content}
             </Link>

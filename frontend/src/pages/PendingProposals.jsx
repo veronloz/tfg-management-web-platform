@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
+import styles from './PendingProposals.module.css';
 
 export default function PendingProposals() {
   const [proposals, setProposals] = useState([]);
@@ -73,70 +74,43 @@ export default function PendingProposals() {
     }
   };
 
-  const buttonBase = {
-    padding: '6px 12px',
-    border: 'none',
-    borderRadius: '4px',
-    color: 'white',
-    fontSize: '14px',
-    cursor: 'pointer'
-  };
-
   if (loading) return <p>Loading pending proposals...</p>;
 
   return (
     <div>
-      <h1 style={{ marginBottom: '20px' }}>Pending Validations</h1>
+      <h1 className={styles.heading}>Pending Validations</h1>
 
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {error && <p className={styles.error}>{error}</p>}
 
       {proposals.length === 0 ? (
         <p>No proposals pending validation.</p>
       ) : (
-        <div style={{ display: 'grid', gap: '16px' }}>
+        <div className={styles.proposalGrid}>
           {proposals.map((proposal) => (
-            <div
-              key={proposal.id}
-              style={{
-                padding: '16px',
-                backgroundColor: 'white',
-                borderRadius: '8px',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
+            <div key={proposal.id} className={styles.proposalCard}>
+              <div className={styles.proposalHeader}>
                 <Link
                   to={`/proposals/${proposal.id}`}
-                  style={{ textDecoration: 'none', color: 'inherit', flex: 1 }}
+                  className={styles.proposalLink}
                 >
-                  <h3 style={{ marginBottom: '4px' }}>{proposal.title}</h3>
-                  <p style={{ color: '#666', fontSize: '14px' }}>
+                  <h3 className={styles.proposalTitle}>{proposal.title}</h3>
+                  <p className={styles.proposalMeta}>
                     {proposal.mention?.name} · Created by {proposal.creator?.firstName} {proposal.creator?.lastName}
                   </p>
                 </Link>
 
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div className={styles.actions}>
                   <button
                     onClick={() => handleAccept(proposal.id)}
                     disabled={actingId === proposal.id}
-                    style={{
-                      ...buttonBase,
-                      backgroundColor: '#5cb85c',
-                      opacity: actingId === proposal.id ? 0.7 : 1,
-                      cursor: actingId === proposal.id ? 'not-allowed' : 'pointer'
-                    }}
+                    className={`${styles.actionBtn} ${styles.acceptBtn}`}
                   >
                     Accept
                   </button>
                   <button
                     onClick={() => openReject(proposal.id)}
                     disabled={actingId === proposal.id}
-                    style={{
-                      ...buttonBase,
-                      backgroundColor: '#d9534f',
-                      opacity: actingId === proposal.id ? 0.7 : 1,
-                      cursor: actingId === proposal.id ? 'not-allowed' : 'pointer'
-                    }}
+                    className={`${styles.actionBtn} ${styles.rejectBtn}`}
                   >
                     Reject
                   </button>
@@ -144,34 +118,26 @@ export default function PendingProposals() {
               </div>
 
               {rejectingId === proposal.id && (
-                <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #eee' }}>
+                <div className={styles.rejectSection}>
                   <textarea
                     placeholder="Rejection reason (required)"
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
                     rows={3}
-                    style={{ width: '100%', padding: '8px', fontFamily: 'inherit', boxSizing: 'border-box' }}
+                    className={styles.rejectTextarea}
                   />
-                  <div style={{ display: 'flex', gap: '8px', marginTop: '8px', justifyContent: 'flex-end' }}>
+                  <div className={styles.rejectActions}>
                     <button
                       onClick={cancelReject}
                       disabled={actingId === proposal.id}
-                      style={{
-                        ...buttonBase,
-                        backgroundColor: '#6c757d'
-                      }}
+                      className={`${styles.actionBtn} ${styles.cancelBtn}`}
                     >
                       Cancel
                     </button>
                     <button
                       onClick={() => handleReject(proposal.id)}
                       disabled={actingId === proposal.id}
-                      style={{
-                        ...buttonBase,
-                        backgroundColor: '#d9534f',
-                        opacity: actingId === proposal.id ? 0.7 : 1,
-                        cursor: actingId === proposal.id ? 'not-allowed' : 'pointer'
-                      }}
+                      className={`${styles.actionBtn} ${styles.confirmRejectBtn}`}
                     >
                       {actingId === proposal.id ? 'Rejecting...' : 'Confirm reject'}
                     </button>

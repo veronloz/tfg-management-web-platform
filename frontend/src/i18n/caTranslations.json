@@ -1,0 +1,105 @@
+{
+  "role" : {
+      "STUDENT": "ALUMNE",
+      "PROFESSOR": "PROFESSOR",
+      "COORDINATOR": "COORDINADOR"
+    },
+  "register": {
+    "registerTitle": "Registre",
+    "creationSuccess": "Compte creat correctament!",
+    "creationError": "Error en crear el compte.",
+    "name": "Nom",
+    "lastName": "Cognoms",
+    "institutionalEmail": "Correu electrònic",
+    "password": "Contrasenya",
+    "niu": "NIU",
+    "role": "Rol",
+    "mention": "Menció",
+    "selectMention": "Selecciona una menció",
+    "actionButton": "Registrar-se",
+    "existingAccount": "Ja tens un compte?",
+    "loginButton": "Inicia sessió",
+    "error": {
+       "requireFields": "Tots els camps són obligatoris.",
+       "namesAllowed": "Nom i cognoms només no poden contenir caràcters especials ni números.",
+       "invalidEmail": "Si us plau, utilitza una adreça de correu electrònic institucional vàlida ({{domains}}).",
+       "niu": "El NIU ha de ser un número vàlid.",
+       "password": "La contrasenya ha de tenir almenys 8 caràcters, 1 majúscula i 1 número.",
+       "existingUser": "Correu o NIU ja registrat."
+    }
+  },
+  "nav": {
+    "appName": "Plataforma de gestió de propostes de TFGs",
+    "proposals": "Totes les propostes",
+    "myProposals": "Les meves propostes",
+    "pending": "Pendents de validació",
+    "dashboard": "Dashboard",
+    "logout": "Tanca sessió"
+  },
+  "login": {
+    "title": "Inicia sessió",
+    "email": "Correu electrònic",
+    "password": "Contrasenya",
+    "submit": "Inicia sessió",
+    "submitting": "Iniciant sessió...",
+    "error": "No s'ha pogut iniciar sessió.",
+    "noAccount": "No tens un compte?",
+    "registerLink": "Registra't"
+  },
+
+  "home": {
+    "welcome": "Benvingut {{firstName}}!",
+    "signedInAs": "Has iniciat sessió com a ({{role}})",
+    "getStarted": "Escull per on vols començar",
+    "exploreProposals": "Explorar propostes",
+    "myProposals": "Les meves propostes",
+    "createProposal": "Crear nova proposta",
+    "dashboard": "Dashboard",
+    "pendingValidation": "Validacions pendents",
+    "allProposals": "Totes les propostes"
+  },
+
+  "proposalDetail": {
+    "loading": "Carregant proposta...",
+    "error": "Error en carregar la proposta",
+    "back": "Tornar a les proposes",
+    "notAssigned": "No assignat",
+    "yes": "Sí",
+    "no": "No",
+    "fields": {
+      "description": "Descripció",
+      "mention": "Menció",
+      "academicYear": "Any Acadèmic",
+      "slots": "Nombre de places",
+      "groupProposal": "Realitzar en grup",
+      "offerCode": "Codi d'oferta",
+      "offerOrigin": "Origen de l'oferta",
+      "callPeriod": "Convocatòria",
+      "period": "Període",
+      "offerPeriod": "Període de l'oferta",
+      "subjectType": "Tipus d'assignatura",
+      "requiredKnowledge": "Coneixements o formació",
+      "department1": "Departament/Àrea/Servei ",
+      "department2": "on es realitzarà la pràctica",
+      "institution": "Institució",
+      "paid": "Remunerada",
+      "creator": "Creador/a",
+      "tutor": "Tutor/a",
+      "rejectionReason": "Motiu de rebuig"
+    },
+    "status": {
+      "PENDING_VALIDATION": "Pendent de validació",
+      "REJECTED": "Rebutjada",
+      "WITHOUT_TUTOR": "Sense tutor",
+      "TUTOR_ASSIGNED": "Tutor assignat",
+      "STUDENT_ASSIGNED": "Alumne assignat"
+    }
+  },
+      "browseAvailableStudent": {
+      "title": "Explorar propostes disponibles",
+      "description": "Aquí pots veure totes les propostes disponibles per a seleccionar",
+      "availableSlots": "Places disponibles",
+      "selectButton": "Seleccionar proposta"
+
+    }
+}

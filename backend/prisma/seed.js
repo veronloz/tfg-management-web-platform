@@ -13,10 +13,10 @@ async function main() {
 
   console.log('Seeding mentions...');
   const mentions = await Promise.all([
-    prisma.mention.create({ data: { name: 'Enginyeria del Software' } }),
-    prisma.mention.create({ data: { name: 'Enginyeria de Computadors' } }),
-    prisma.mention.create({ data: { name: 'Computació' } }),
-    prisma.mention.create({ data: { name: 'Tecnologies de la Informació' } })
+    prisma.mention.create({ data: { id: 1, name: 'Enginyeria del Software' } }),
+    prisma.mention.create({ data: { id: 2, name: 'Enginyeria de Computadors' } }),
+    prisma.mention.create({ data: { id: 3, name: 'Computació' } }),
+    prisma.mention.create({ data: { id: 4, name: 'Tecnologies de la Informació' } })
   ]);
   const [mES, mEC, mComp, mTI] = mentions;
 
@@ -64,7 +64,8 @@ async function main() {
       passwordHash,
       niu: '3000001',
       role: 'STUDENT',
-      mentionId: mES.id
+      mentionId: mES.id,
+      averageGrade: 8.45
     }
   });
 
@@ -76,7 +77,8 @@ async function main() {
       passwordHash,
       niu: '3000002',
       role: 'STUDENT',
-      mentionId: mComp.id
+      mentionId: mComp.id,
+      averageGrade: 7.10
     }
   });
 
@@ -88,7 +90,21 @@ async function main() {
       passwordHash,
       niu: '3000003',
       role: 'STUDENT',
-      mentionId: mTI.id
+      mentionId: mTI.id,
+      averageGrade: 9.20
+    }
+  });
+
+  const student4 = await prisma.user.create({
+    data: {
+      firstName: 'Sergio',
+      lastName: 'Torres',
+      email: 'sergio@autonoma.cat',
+      passwordHash,
+      niu: '3000004',
+      role: 'STUDENT',
+      mentionId: mES.id,
+      averageGrade: 6.75
     }
   });
 
@@ -110,9 +126,11 @@ async function main() {
       academicYear: '2025-2026',
       maxSlots: 1,
       status: 'TUTOR_ASSIGNED',
-      offerCode: 'TFG-2025-001',
+      offerCode: 12001,
+      requiredKnowledge: 'Coneixements de JavaScript, React i bases de dades relacionals.',
+      isPaid: false,
       offerOrigin: 'Escola d\'Enginyeria',
-      call: 'Ordinària',
+      callPeriod: 'Ordinària',
       period: 'Anual',
       offerPeriod: '2025-09 / 2026-06',
       subjectType: 'Desenvolupament',
@@ -128,9 +146,11 @@ async function main() {
       academicYear: '2025-2026',
       maxSlots: 2,
       status: 'STUDENT_ASSIGNED',
-      offerCode: 'TFG-2025-002',
+      offerCode: 12002,
+      requiredKnowledge: 'Bases de dades, SQL, sistemes distribuïts.',
+      isPaid: true,
       offerOrigin: 'Escola d\'Enginyeria',
-      call: 'Ordinària',
+      callPeriod: 'Ordinària',
       period: 'Semestral',
       offerPeriod: '2026-02 / 2026-06',
       subjectType: 'Recerca',
@@ -146,9 +166,11 @@ async function main() {
       academicYear: '2025-2026',
       maxSlots: 1,
       status: 'PENDING_VALIDATION',
-      offerCode: 'TFG-2025-003',
+      offerCode: 12003,
+      requiredKnowledge: 'Python, fonaments de Machine Learning.',
+      isPaid: false,
       offerOrigin: 'Proposta d\'estudiant',
-      call: 'Ordinària',
+      callPeriod: 'Ordinària',
       period: 'Semestral',
       offerPeriod: '2025-09 / 2026-01',
       subjectType: 'Recerca',
@@ -163,9 +185,11 @@ async function main() {
       academicYear: '2025-2026',
       maxSlots: 1,
       status: 'PENDING_VALIDATION',
-      offerCode: 'TFG-2025-004',
+      offerCode: 12004,
+      requiredKnowledge: 'NLP bàsic, integració d\'APIs.',
+      isPaid: false,
       offerOrigin: 'Proposta d\'estudiant',
-      call: 'Ordinària',
+      callPeriod: 'Ordinària',
       period: 'Semestral',
       offerPeriod: '2026-02 / 2026-06',
       subjectType: 'Desenvolupament',
@@ -181,9 +205,11 @@ async function main() {
       maxSlots: 1,
       status: 'REJECTED',
       rejectionReason: 'El alcance propuesto solapa con un TFG ya aceptado del curso anterior.',
-      offerCode: 'TFG-2025-005',
+      offerCode: 12005,
+      requiredKnowledge: 'Desenvolupament mòbil multiplataforma.',
+      isPaid: false,
       offerOrigin: 'Proposta d\'estudiant',
-      call: 'Ordinària',
+      callPeriod: 'Ordinària',
       period: 'Anual',
       offerPeriod: '2025-09 / 2026-06',
       subjectType: 'Desenvolupament',
@@ -198,9 +224,11 @@ async function main() {
       academicYear: '2025-2026',
       maxSlots: 1,
       status: 'TUTOR_ASSIGNED',
-      offerCode: 'TFG-2025-006',
+      offerCode: 12006,
+      requiredKnowledge: 'JavaScript, D3.js, visualització de dades.',
+      isPaid: true,
       offerOrigin: 'Escola d\'Enginyeria',
-      call: 'Ordinària',
+      callPeriod: 'Ordinària',
       period: 'Semestral',
       offerPeriod: '2025-09 / 2026-01',
       subjectType: 'Desenvolupament',
@@ -209,6 +237,66 @@ async function main() {
       mentionId: mES.id,
       creatorId: coordinator.id,
       tutorId: coordinator.id
+    },
+    {
+      title: 'Seguretat en aplicacions web modernes',
+      description: 'Estudi de vulnerabilitats OWASP Top 10 i implementació de contramedides en una app de demostració.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'TUTOR_ASSIGNED',
+      offerCode: 12007,
+      requiredKnowledge: 'Fonaments de seguretat, HTTP, autenticació.',
+      isPaid: false,
+      offerOrigin: 'Escola d\'Enginyeria',
+      callPeriod: 'Ordinària',
+      period: 'Anual',
+      offerPeriod: '2025-09 / 2026-06',
+      subjectType: 'Recerca',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mES.id,
+      creatorId: prof1.id,
+      tutorId: prof1.id
+    },
+    {
+      title: 'Integració de LLMs en eines de suport educatiu',
+      description: 'Exploració de models de llenguatge per generar feedback automàtic en exercicis de programació.',
+      academicYear: '2025-2026',
+      maxSlots: 2,
+      status: 'TUTOR_ASSIGNED',
+      offerCode: 12008,
+      requiredKnowledge: 'Python, APIs REST, nocions de NLP.',
+      isPaid: false,
+      offerOrigin: 'Escola d\'Enginyeria',
+      callPeriod: 'Ordinària',
+      period: 'Anual',
+      offerPeriod: '2025-09 / 2026-06',
+      subjectType: 'Recerca',
+      department: 'Ciències de la Computació',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mComp.id,
+      creatorId: prof1.id,
+      tutorId: prof1.id
+    },
+    {
+      title: 'Optimització de pipelines CI/CD amb contenidors',
+      description: 'Disseny i avaluació de pipelines de desplegament continu usant Docker i GitHub Actions.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'TUTOR_ASSIGNED',
+      offerCode: 12009,
+      requiredKnowledge: 'Docker, Git, Linux bàsic.',
+      isPaid: false,
+      offerOrigin: 'Escola d\'Enginyeria',
+      callPeriod: 'Ordinària',
+      period: 'Semestral',
+      offerPeriod: '2026-02 / 2026-06',
+      subjectType: 'Desenvolupament',
+      department: 'Arquitectura de Computadors i Sistemes Operatius',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mEC.id,
+      creatorId: prof2.id,
+      tutorId: prof2.id
     }
   ];
 
@@ -225,6 +313,7 @@ async function main() {
   console.log('  - ana@autonoma.cat       (STUDENT)');
   console.log('  - bruno@autonoma.cat     (STUDENT)');
   console.log('  - clara@autonoma.cat     (STUDENT)');
+  console.log('  - sergio@autonoma.cat    (STUDENT - no proposals)');
 }
 
 main()
