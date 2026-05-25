@@ -9,6 +9,7 @@ import Register from './pages/Register';
 import ProposalList from './pages/ProposalList';
 import ProposalDetail from './pages/ProposalDetail';
 import CreateProposal from './pages/CreateProposal';
+import EditProposal from './pages/EditProposal';
 import MyProposals from './pages/MyProposals';
 import PendingProposals from './pages/PendingProposals';
 import Dashboard from './pages/Dashboard';
@@ -98,6 +99,11 @@ function AppRoutes() {
           <Layout><BrowseAvailable /></Layout>
         </ProtectedRoute>
       } />
+      <Route path="/proposals/:id/edit" element={
+        <ProtectedRoute allowedRoles={['STUDENT']}>
+          <Layout><EditProposal /></Layout>
+        </ProtectedRoute>
+      } />
       <Route path="/proposals/:id" element={
         <ProtectedRoute>
           <Layout><ProposalDetail /></Layout>
@@ -123,7 +129,7 @@ function AppRoutes() {
           <Layout><RegisteredStudents /></Layout>
         </ProtectedRoute>
       } />
-            <Route path="/registered-professors" element={
+      <Route path="/registered-professors" element={
         <ProtectedRoute allowedRoles={['COORDINATOR']}>
           <Layout><RegisteredProfessors /></Layout>
         </ProtectedRoute>

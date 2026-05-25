@@ -91,6 +91,7 @@ const register = async (req, res) => {
         lastName: user.lastName,
         email: user.email,
         role: user.role,
+        mentionId: user.mentionId,
       },
     });
   } catch (error) {
@@ -138,6 +139,7 @@ const login = async (req, res) => {
         lastName: user.lastName,
         email: user.email,
         role: user.role,
+        mentionId: user.mentionId,
       },
     });
   } catch (error) {

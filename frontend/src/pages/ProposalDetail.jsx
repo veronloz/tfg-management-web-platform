@@ -1,20 +1,23 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import styles from './ProposalDetail.module.css';
 
 const statusColors = {
-  PENDING_VALIDATION: '#f0ad4e',
+  PENDING: '#f0ad4e',
   REJECTED: '#d9534f',
-  WITHOUT_TUTOR: '#5bc0de',
-  TUTOR_ASSIGNED: '#0275d8',
-  STUDENT_ASSIGNED: '#6c757d'
+  TO_BE_CORRECTED: '#e8a317',
+  OPEN_FOR_TUTORING: '#5bc0de',
+  OPEN_FOR_INSCRIPTION: '#0275d8',
+  CLOSED: '#6c757d'
 };
 
 export default function ProposalDetail() {
   const { id } = useParams();
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [proposal, setProposal] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -26,7 +29,7 @@ export default function ProposalDetail() {
         const { data } = await api.get(`/proposals/${id}`);
         setProposal(data);
       } catch (err) {
-        setError(err.response?.data?.error || 'Failed to load proposal');
+        setError(err.response?.data?.error || t('proposalDetail.loadError'));
       } finally {
         setLoading(false);
       }
@@ -137,6 +140,16 @@ export default function ProposalDetail() {
           </div>
         )}
       </div>
+
+      {user?.role === 'STUDENT' &&
+        proposal.status === 'TO_BE_CORRECTED' &&
+        proposal.creator?.id === user.id && (
+          <p className={styles.backLink}>
+            <Link to={`/proposals/${proposal.id}/edit`} className={styles.editLink}>
+              {t('proposalDetail.editAndResubmit')}
+            </Link>
+          </p>
+        )}
 
       <p className={styles.backLink}>
         <Link to="/proposals">{t('proposalDetail.back')}</Link>

@@ -426,3 +426,13 @@ backend/prisma/migrations/20260427150807_sigma_fields/migration.sql
 backend/prisma/migrations/20260505144241_fix_average_grade_precision/migration.sql
 backend/prisma/migrations/20260506143734_add/migration.sql
 informe_sistema(1).html
+
+# Documentation
+docs/
+
+# SQLite database files
+*.db
+.db-mode
+*.db-journal
+*.db-wal
+*.db-shm

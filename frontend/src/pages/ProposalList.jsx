@@ -1,27 +1,31 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import useHasProposal from '../hooks/useHasProposal';
 import api from '../services/api';
 import styles from './ProposalList.module.css';
 
-const STATUS_OPTIONS = [
-  { value: 'PENDING_VALIDATION', label: 'Pending validation' },
-  { value: 'REJECTED', label: 'Rejected' },
-  { value: 'WITHOUT_TUTOR', label: 'Without tutor' },
-  { value: 'TUTOR_ASSIGNED', label: 'Tutor assigned' },
-  { value: 'STUDENT_ASSIGNED', label: 'Student assigned' }
+const STATUS_VALUES = [
+  'PENDING',
+  'REJECTED',
+  'TO_BE_CORRECTED',
+  'OPEN_FOR_TUTORING',
+  'OPEN_FOR_INSCRIPTION',
+  'CLOSED'
 ];
 
 const statusColors = {
-  PENDING_VALIDATION: '#f0ad4e',
+  PENDING: '#f0ad4e',
   REJECTED: '#d9534f',
-  WITHOUT_TUTOR: '#5bc0de',
-  TUTOR_ASSIGNED: '#0275d8',
-  STUDENT_ASSIGNED: '#6c757d'
+  TO_BE_CORRECTED: '#e8a317',
+  OPEN_FOR_TUTORING: '#5bc0de',
+  OPEN_FOR_INSCRIPTION: '#0275d8',
+  CLOSED: '#6c757d'
 };
 
 export default function ProposalList() {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -58,7 +62,7 @@ export default function ProposalList() {
       const { data } = await api.get('/proposals', { params });
       setProposals(data);
     } catch (err) {
-      setError('Failed to load proposals');
+      setError(t('proposalList.loadError'));
     } finally {
       setLoading(false);
     }
@@ -71,7 +75,7 @@ export default function ProposalList() {
     setSearchParams(next);
   };
 
-  if (loading) return <p>Loading proposals...</p>;
+  if (loading) return <p>{t('proposalList.loading')}</p>;
   if (error) return <p className={styles.error}>{error}</p>;
 
   return (
@@ -83,7 +87,7 @@ export default function ProposalList() {
       )}
 
       <div className={styles.header}>
-        <h1>Proposals</h1>
+        <h1>{t('proposalList.title')}</h1>
         <div className={styles.filters}>
           <select
             value={mentionFilter}
@@ -91,7 +95,7 @@ export default function ProposalList() {
             className={styles.select}
           >
             {/*Filter is broken, I need to remove this harcoded values*/}
-            <option value="">All mentions</option>
+            <option value="">{t('proposalList.allMentions')}</option>
             <option value="1">Enginyeria del Software</option>
             <option value="2">Enginyeria de Computadors</option>
             <option value="3">Computació</option>
@@ -102,31 +106,31 @@ export default function ProposalList() {
             onChange={(e) => updateFilter('status', e.target.value)}
             className={styles.select}
           >
-            <option value="">All statuses</option>
-            {STATUS_OPTIONS.map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
+            <option value="">{t('proposalList.allStatuses')}</option>
+            {STATUS_VALUES.map((s) => (
+              <option key={s} value={s}>{t(`proposalDetail.status.${s}`)}</option>
             ))}
           </select>
           {newProposalDisabled ? (
             <span
-              title="You already have a proposal created"
+              title={t('proposalList.alreadyHasProposal')}
               className={styles.newProposalBtnDisabled}
             >
-              New Proposal
+              {t('proposalList.newProposal')}
             </span>
           ) : (
             <Link
               to="/proposals/new"
               className={styles.newProposalBtn}
             >
-              New Proposal
+              {t('proposalList.newProposal')}
             </Link>
           )}
         </div>
       </div>
 
       {proposals.length === 0 ? (
-        <p>No proposals found.</p>
+        <p>{t('proposalList.noResults')}</p>
       ) : (
         <div className={styles.proposalGrid}>
           {proposals.map((proposal) => (
@@ -139,15 +143,15 @@ export default function ProposalList() {
                 <div>
                   <h3 className={styles.proposalTitle}>{proposal.title}</h3>
                   <p className={styles.proposalMeta}>
-                    {proposal.mention?.name} · Created by {proposal.creator?.firstName} {proposal.creator?.lastName}
-                    {proposal.tutor && ` · Tutor: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
+                    {proposal.mention?.name} · {t('proposalList.createdBy')} {proposal.creator?.firstName} {proposal.creator?.lastName}
+                    {proposal.tutor && ` · ${t('proposalList.tutorPrefix')}: ${proposal.tutor.firstName} ${proposal.tutor.lastName}`}
                   </p>
                 </div>
                 <span
                   className={styles.statusBadge}
                   style={{ backgroundColor: statusColors[proposal.status] || '#999' }}
                 >
-                  {proposal.status.replace(/_/g, ' ')}
+                  {t(`proposalDetail.status.${proposal.status}`)}
                 </span>
               </div>
             </Link>

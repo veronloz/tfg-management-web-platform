@@ -1,0 +1,132 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Dev local: sqlite. Prod: usa --schema prisma/schema.mysql.prisma
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  PROFESSOR
+  COORDINATOR
+}
+
+enum ProposalStatus {
+  PENDING
+  REJECTED
+  TO_BE_CORRECTED
+  OPEN_FOR_TUTORING
+  OPEN_FOR_INSCRIPTION
+  CLOSED
+}
+
+model Mention {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  students           User[]
+  proposals          Proposal[]
+  professorMentions  ProfessorMention[]
+
+  @@map("mention")
+}
+
+model User {
+  id           Int    @id @default(autoincrement())
+  firstName    String @map("first_name")
+  lastName     String @map("last_name")
+  email        String @unique
+  passwordHash String @map("password_hash")
+  niu          String @unique @map("NIU")
+  role         Role
+
+  // Only for students
+  mentionId          Int?      @map("mention_id")
+  mention            Mention?  @relation(fields: [mentionId], references: [id])
+  averageGrade       Decimal?
+
+  assignedProposalId Int?      @map("assigned_proposal_id")
+  assignedProposal   Proposal? @relation("FinalAssignment", fields: [assignedProposalId], references: [id])
+
+  // Only for students: true once they have "gravat" their selection list,
+  // making it visible to professors as candidates. Locked from edits afterwards.
+  committed          Boolean   @default(false)
+
+  // Relations
+  createdProposals   Proposal[]         @relation("ProposalCreator")
+  tutoredProposals   Proposal[]         @relation("ProposalTutor")
+  selections         TfgSelection[]
+  professorMentions  ProfessorMention[]
+
+  @@map("user")
+}
+
+model ProfessorMention {
+  professorId Int @map("professor_id")
+  mentionId   Int @map("mention_id")
+
+  professor   User    @relation(fields: [professorId], references: [id])
+  mention     Mention @relation(fields: [mentionId], references: [id])
+
+  @@id([professorId, mentionId])
+  @@map("professor_mention")
+}
+
+model Proposal {
+  id              Int             @id @default(autoincrement())
+  offerCode       Int?            @unique @map("offer_code")
+  offerOrigin     String?         @map("offer_origin")
+  callPeriod      String?         @map("call_period")
+  academicYear    String          @map("academic_year")
+  period          String?
+  offerPeriod     String?         @map("offer_period")
+  subjectType     String?         @map("subject_type")
+  title           String
+  description     String
+  requiredKnowledge String?       @map("required_knowledge")
+  maxSlots        Int             @default(1) @map("max_slots")
+  assignedSlots   Int             @default(0) @map("assigned_slots")
+  status          ProposalStatus  @default(PENDING)
+  isGroup         Boolean         @default(false) @map("is_group")
+  isPaid          Boolean         @default(false) @map("is_paid")
+  department      String?
+  institution     String?
+  rejectionReason String?         @map("rejection_reason")
+
+  mentionId       Int             @map("mention_id")
+  mention         Mention         @relation(fields: [mentionId], references: [id])
+
+  tutorId         Int?            @map("tutor_id")
+  tutor           User?           @relation("ProposalTutor", fields: [tutorId], references: [id])
+
+  creatorId       Int             @map("creator_id")
+  creator         User            @relation("ProposalCreator", fields: [creatorId], references: [id])
+
+  assignedStudents User[]         @relation("FinalAssignment")
+  selections       TfgSelection[]
+
+  @@map("proposal")
+}
+
+model TfgSelection {
+  id         Int     @id @default(autoincrement())
+  studentId  Int     @map("student_id")
+  proposalId Int     @map("proposal_id")
+  priority   Int
+  motivation    String?
+
+  student    User     @relation(fields: [studentId], references: [id])
+  proposal   Proposal @relation(fields: [proposalId], references: [id])
+
+  @@unique([studentId, proposalId])
+  @@unique([studentId, priority])
+  @@map("tfg_selection")
+}

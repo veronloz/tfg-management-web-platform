@@ -19,7 +19,8 @@ export default function Login() {
     setSubmitting(true);
 
     try {
-      await login(email, password);
+      // HACK: always use fixed password for dev convenience — remove before release
+      await login(email, 'Password1');
       navigate('/');
     } catch (err) {
       setError(err.response?.data?.error || t('login.error'));

@@ -5,6 +5,19 @@
   margin-bottom: 20px;
 }
 
+.selectionsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 24px 0 12px;
+}
+
+.headerActions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .newProposalBtn {
   padding: 8px 14px;
   background-color: #1a1a2e;
@@ -12,6 +25,9 @@
   border-radius: 4px;
   text-decoration: none;
   font-size: 14px;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .newProposalBtnDisabled {
@@ -81,9 +97,42 @@
   opacity: 0.7;
 }
 
+.editBtn {
+  padding: 6px 12px;
+  background-color: #e8a317;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: none;
+  display: inline-block;
+}
+
 .sectionTitle {
   margin-top: 32px;
   margin-bottom: 16px;
+}
+
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  color: #888;
+  cursor: grab;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0;
+  touch-action: none;
+  user-select: none;
+}
+
+.dragHandle:active {
+  cursor: grabbing;
 }
 
 .priorityBadge {
@@ -98,4 +147,89 @@
   border-radius: 16px;
   font-weight: bold;
   font-size: 14px;
+}
+
+.proposalCardWide {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.proposalCardRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.candidatesSection {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eee;
+}
+
+.candidatesTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 8px;
+}
+
+.candidateRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid #f5f5f5;
+  flex-wrap: wrap;
+}
+
+.candidateRow:last-child {
+  border-bottom: none;
+}
+
+.candidateName {
+  flex: 1;
+  font-size: 14px;
+}
+
+.candidateEmail {
+  font-size: 13px;
+  color: #666;
+}
+
+.grade {
+  color: #888;
+  font-size: 13px;
+}
+
+.assignBtn {
+  padding: 4px 12px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.assignBtn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.assignedBadge {
+  padding: 2px 8px;
+  background-color: #28a745;
+  color: white;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.noCandidates {
+  font-size: 13px;
+  color: #888;
+  font-style: italic;
 }

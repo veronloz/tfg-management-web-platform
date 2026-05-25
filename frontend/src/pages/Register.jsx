@@ -31,7 +31,7 @@ export default function Register() {
                 const { data } = await api.get('/auth/all-mentions');
                 setMentions(data);
             } catch (err) {
-                setError(err.response?.data?.error || 'Failed to load available mentions');
+                setError(err.response?.data?.error || t('register.error.loadMentions'));
             } finally {
                 setLoading(false);
             }
@@ -39,7 +39,7 @@ export default function Register() {
         fetchMentions();
     }, []);
 
-    if (loading) return <p>Loading available mentions...</p>;
+    if (loading) return <p>{t('register.loadingMentions')}</p>;
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -65,7 +65,7 @@ export default function Register() {
             if (err.response?.data?.domains) {
                 setErrorParams({ domains: err.response.data.domains });
             }
-            setError(err.response?.data?.error || 'Registration failed');
+            setError(err.response?.data?.error || t('register.error.registrationFailed'));
         }
     };
 

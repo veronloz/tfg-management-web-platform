@@ -1,11 +1,9 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// Schema para producción (MySQL). Dev local usa schema.prisma (SQLite).
+// Uso: npx prisma migrate deploy --schema prisma/schema.mysql.prisma
 
 generator client {
   provider = "prisma-client-js"
-  previewFeatures = ["nativeTypes"]
+  output   = "../node_modules/.prisma/client"
 }
 
 datasource db {
@@ -20,11 +18,12 @@ enum Role {
 }
 
 enum ProposalStatus {
-  PENDING_VALIDATION
+  PENDING
   REJECTED
-  WITHOUT_TUTOR
-  TUTOR_ASSIGNED
-  STUDENT_ASSIGNED
+  TO_BE_CORRECTED
+  OPEN_FOR_TUTORING
+  OPEN_FOR_INSCRIPTION
+  CLOSED
 }
 
 model Mention {
@@ -50,10 +49,14 @@ model User {
   // Only for students
   mentionId          Int?      @map("mention_id")
   mention            Mention?  @relation(fields: [mentionId], references: [id])
-  averageGrade  Decimal?  @db.Decimal(4, 2)
+  averageGrade       Decimal?  @db.Decimal(4, 2)
 
   assignedProposalId Int?      @map("assigned_proposal_id")
   assignedProposal   Proposal? @relation("FinalAssignment", fields: [assignedProposalId], references: [id])
+
+  // Only for students: true once they have "gravat" their selection list,
+  // making it visible to professors as candidates. Locked from edits afterwards.
+  committed          Boolean   @default(false)
 
   // Relations
   createdProposals   Proposal[]         @relation("ProposalCreator")
@@ -77,7 +80,7 @@ model ProfessorMention {
 
 model Proposal {
   id              Int             @id @default(autoincrement())
-  offerCode       Int?            @map("offer_code")
+  offerCode       Int?            @unique @map("offer_code")
   offerOrigin     String?         @db.VarChar(100) @map("offer_origin")
   callPeriod      String?         @db.VarChar(50) @map("call_period")
   academicYear    String          @db.VarChar(10) @map("academic_year")
@@ -89,7 +92,7 @@ model Proposal {
   requiredKnowledge String?       @db.Text @map("required_knowledge")
   maxSlots        Int             @default(1) @map("max_slots")
   assignedSlots   Int             @default(0) @map("assigned_slots")
-  status          ProposalStatus  @default(PENDING_VALIDATION)
+  status          ProposalStatus  @default(PENDING)
   isGroup         Boolean         @default(false) @map("is_group")
   isPaid          Boolean         @default(false) @map("is_paid")
   department      String?         @db.VarChar(150)
@@ -116,7 +119,7 @@ model TfgSelection {
   studentId  Int     @map("student_id")
   proposalId Int     @map("proposal_id")
   priority   Int
-  motivation    String? @db.Text
+  motivation String? @db.Text
 
   student    User     @relation(fields: [studentId], references: [id])
   proposal   Proposal @relation(fields: [proposalId], references: [id])
