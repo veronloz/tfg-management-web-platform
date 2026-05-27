@@ -9,11 +9,11 @@ const exportAssignments = async (req, res) => {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet("Propostes");
     worksheet.columns = [
-      { header: "Menció", key: "mention", width: 15 },
-      { header: "Codi", key: "code", width: 15 },
-      { header: "Títol", key: "title", width: 15 },
-      { header: "Professor/a", key: "professor", width: 15 },
-      { header: "Estudiants", key: "students", width: 15 },
+      { header: "Menció", key: "mention", width: 30 },
+      { header: "Codi", key: "code", width: 10 },
+      { header: "Títol", key: "title", width: 50 },
+      { header: "Professor/a", key: "professor", width: 30 },
+      { header: "Estudiants", key: "students", width: 40 },
     ];
 
     const finalProposals = await prisma.proposal.findMany({
