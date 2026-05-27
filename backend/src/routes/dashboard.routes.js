@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { verifyToken, verifyRole } = require('../middlewares/auth.middleware');
-const { getDashboard, getRegisteredStudents, getRegisteredProfessors, updateProfessorMentions } = require('../controllers/dashboard.controller');
+const { getDashboard, getRegisteredStudents, getRegisteredProfessors, updateProfessorMentions, getMentions } = require('../controllers/dashboard.controller');
 const { exportAssignments } = require('../controllers/export.controller')
 
 router.use(verifyToken);
