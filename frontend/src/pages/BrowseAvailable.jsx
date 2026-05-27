@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Dialog } from 'primereact/dialog';
+import { Button } from 'primereact/button';
 import api from '../services/api';
 import styles from './BrowseAvailable.module.css';
 
@@ -9,6 +11,8 @@ export default function BrowseAvailable() {
   const [proposals, setProposals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [proposalToTutor, setProposalToTutor] = useState(null);
+  const [tutoringId, setTutoringId] = useState(null);
 
   useEffect(() => {
     const fetchProposals = async () => {
@@ -25,8 +29,23 @@ export default function BrowseAvailable() {
     fetchProposals();
   }, [t]);
 
+  const handleTutor = async () => {
+    if (!proposalToTutor) return;
+    const { id } = proposalToTutor;
+    try {
+      setTutoringId(id);
+      setError('');
+      await api.patch(`/proposals/${id}/tutor`);
+      setProposals(proposals.filter(p => p.id !== id));
+      setProposalToTutor(null);
+    } catch (err) {
+      setError(err.response?.data?.error || t('browseAvailable.tutorError'));
+    } finally {
+      setTutoringId(null);
+    }
+  };
+
   if (loading) return <p>{t('browseAvailable.loading')}</p>;
-  if (error) return <p className={styles.error}>{error}</p>;
 
   return (
     <div>
@@ -36,6 +55,8 @@ export default function BrowseAvailable() {
           {t('browseAvailable.description')}
         </p>
       </div>
+
+      {error && <p className={styles.error}>{error}</p>}
 
       {proposals.length === 0 ? (
         <p>{t('browseAvailable.noneAvailable')}</p>
@@ -59,15 +80,9 @@ export default function BrowseAvailable() {
                 </span>
                 <button
                   className={styles.tutorBtn}
-                  onClick={async (e) => {
+                  onClick={(e) => {
                     e.preventDefault();
-                    if (!window.confirm(t('browseAvailable.confirmTutor', { title: proposal.title }))) return;
-                    try {
-                      await api.patch(`/proposals/${proposal.id}/tutor`);
-                      setProposals(proposals.filter(p => p.id !== proposal.id));
-                    } catch (err) {
-                      alert(err.response?.data?.error || t('browseAvailable.tutorError'));
-                    }
+                    setProposalToTutor({ id: proposal.id, title: proposal.title });
                   }}
                 >
                   {t('browseAvailable.tutorButton')}
@@ -77,6 +92,39 @@ export default function BrowseAvailable() {
           ))}
         </div>
       )}
+
+      <Dialog
+        header={t('browseAvailable.tutorButton')}
+        visible={proposalToTutor !== null}
+        style={{ width: '32rem' }}
+        headerStyle={{ padding: '1.25rem 1.5rem' }}
+        contentStyle={{ padding: '0 1.5rem 1rem' }}
+        onHide={() => {
+          if (tutoringId !== null) return;
+          setProposalToTutor(null);
+        }}
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '0.5rem 1.5rem 1rem' }}>
+            <Button
+              label={t('browseAvailable.cancel')}
+              icon="pi pi-times"
+              text
+              style={{ fontWeight: 'normal' }}
+              disabled={tutoringId !== null}
+              onClick={() => setProposalToTutor(null)}
+            />
+            <Button
+              label={tutoringId !== null ? t('browseAvailable.tutoring') : t('browseAvailable.tutorButton')}
+              icon="pi pi-check"
+              style={{ fontWeight: 'normal' }}
+              disabled={tutoringId !== null}
+              onClick={handleTutor}
+            />
+          </div>
+        }
+      >
+        <p>{t('browseAvailable.confirmTutor', { title: proposalToTutor?.title ?? '' })}</p>
+      </Dialog>
     </div>
   );
 }

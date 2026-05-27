@@ -120,7 +120,9 @@
       "withoutTutor": "SENSE TUTOR",
       "tutorButton": "Tutoritzar",
       "confirmTutor": "Segur que vols tutoritzar \"{{title}}\"?",
-      "tutorError": "No s'ha pogut tutoritzar aquesta proposta."
+      "tutorError": "No s'ha pogut tutoritzar aquesta proposta.",
+      "cancel": "Cancel·lar",
+      "tutoring": "Tutoritzant..."
     },
       "myProposals": {
       "titleWhenCreated": "Propostes creades",
