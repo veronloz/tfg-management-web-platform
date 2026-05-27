@@ -1,9 +1,21 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
+const ExcelJS = require("exceljs");
 
 // GET /api/export
 const exportAssignments = async (req, res) => {
   try {
+    // Create the workbook and worksheet
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet("Propostes");
+    worksheet.columns = [
+      { header: "Menció", key: "mention", width: 15 },
+      { header: "Codi", key: "code", width: 15 },
+      { header: "Títol", key: "title", width: 15 },
+      { header: "Professor/a", key: "professor", width: 15 },
+      { header: "Estudiants", key: "students", width: 15 },
+    ];
+
     const finalProposals = await prisma.proposal.findMany({
       where: { assignedStudents: { some: {} } },
       select: {
@@ -15,7 +27,38 @@ const exportAssignments = async (req, res) => {
       },
     });
 
-    res.json({ finalProposals });
+    if (finalProposals.length === 0) {
+      return res.status(404).json({ error: "No hi ha propostes amb assignacions finals" });
+    }
+
+    // Add rows to the worksheet
+    finalProposals.forEach((proposal) => {
+      // Professor name
+      const professorName = proposal.tutor
+        ? `${proposal.tutor.firstName} ${proposal.tutor.lastName}`
+        : "Sense tutor";
+      //Student name
+      const studentNames = proposal.assignedStudents
+        .map((s) => `${s.firstName} ${s.lastName}`)
+        .join(", ");
+
+      // The other columns
+      worksheet.addRow({
+        mention: proposal.mention.name,
+        code: proposal.id,
+        title: proposal.title,
+        professor: professorName,
+        students: studentNames,
+      });
+    });
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Disposition", "attachment; filename=propostes.xlsx");
+    await workbook.xlsx.write(res);
+    res.end();
   } catch (error) {
     console.error("Export document error:", error);
     res.status(500).json({ error: "Internal server error" });
