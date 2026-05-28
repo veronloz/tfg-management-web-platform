@@ -73,15 +73,13 @@ export default function Dashboard() {
 
   return (
     <div>
-      <span className={styles.headingContainer}>
+      <div className={styles.headingContainer}>
         <h1 className={styles.heading}>{t('dashboard.title')}</h1>
-        <div>
-          <button className={styles.exportButton} onClick={downloadExcel}>
-            {t('dashboard.exportExcel')}
-          </button>
-          {exportError && <p className={styles.exportError}>{exportError}</p>}
-        </div>
-      </span>
+        <button className={styles.exportButton} onClick={downloadExcel}>
+          {t('dashboard.exportExcel')}
+        </button>
+      </div>
+      {exportError && <p className={styles.exportError}>{exportError}</p>}
 
       <div className={styles.grid}>
         {cards.map((card) => {
