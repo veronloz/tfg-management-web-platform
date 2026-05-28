@@ -29,6 +29,16 @@ export default function Dashboard() {
   if (error) return <p className={styles.error}>{error}</p>;
   if (!stats) return null;
 
+  const downloadExcel = async () => {
+    const res = await api.get('/dashboard/export', { responseType: 'blob' });
+    const url = URL.createObjectURL(new Blob([res.data]));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'assignacions_tfg.xlsx';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const cards = [
     {
       label: t('dashboard.pendingProposals'),
@@ -58,7 +68,12 @@ export default function Dashboard() {
 
   return (
     <div>
-      <h1 className={styles.heading}>{t('dashboard.title')}</h1>
+      <span className={styles.headingContainer}>
+        <h1 className={styles.heading}>{t('dashboard.title')}</h1>
+        <button className={styles.exportButton} onClick={downloadExcel}>
+          {t('dashboard.exportExcel')}
+        </button>
+      </span>
 
       <div className={styles.grid}>
         {cards.map((card) => {

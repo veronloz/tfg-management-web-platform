@@ -56,7 +56,7 @@ const exportAssignments = async (req, res) => {
       "Content-Type",
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     );
-    res.setHeader("Content-Disposition", "attachment; filename=propostes.xlsx");
+    res.setHeader("Content-Disposition", "attachment");
     await workbook.xlsx.write(res);
     res.end();
   } catch (error) {

@@ -105,6 +105,7 @@
       "title": "Dashboard",
       "loading": "Carregant dashboard...",
       "loadError": "No s'ha pogut carregar el dashboard.",
+      "exportExcel": "Exportar assignacions ",
       "pendingProposals": "Propostes pendents de validació",
       "withoutTutorProposals": "Propostes sense tutor",
       "registeredStudents": "Alumnes registrats",
