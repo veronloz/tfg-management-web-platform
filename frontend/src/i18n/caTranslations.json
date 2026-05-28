@@ -106,6 +106,7 @@
       "loading": "Carregant dashboard...",
       "loadError": "No s'ha pogut carregar el dashboard.",
       "exportExcel": "Exportar assignacions ",
+      "exportError": "No hi ha assignacions disponibles per exportar.",
       "pendingProposals": "Propostes pendents de validació",
       "withoutTutorProposals": "Propostes sense tutor",
       "registeredStudents": "Alumnes registrats",
