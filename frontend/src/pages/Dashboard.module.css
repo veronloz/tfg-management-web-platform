@@ -1,5 +1,12 @@
-.heading {
+.headingContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 20px;
+}
+
+.heading {
+  margin: 0;
 }
 
 .grid {
@@ -34,4 +41,21 @@
 
 .error {
   color: red;
+}
+
+.exportButton {
+  padding: 8px 14px;
+  background-color: #d9534f;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.exportError {
+  color: red;
+  font-size: 14px;
+  margin-top: 4px;
 }

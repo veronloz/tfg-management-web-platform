@@ -9,6 +9,7 @@ export default function Dashboard() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [exportError, setExportError] = useState('');
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -28,6 +29,20 @@ export default function Dashboard() {
   if (loading) return <p>{t('dashboard.loading')}</p>;
   if (error) return <p className={styles.error}>{error}</p>;
   if (!stats) return null;
+
+  const downloadExcel = async () => {
+    try {
+      const res = await api.get('/dashboard/export', { responseType: 'blob' });
+      const url = URL.createObjectURL(new Blob([res.data]));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'assignacions_tfg.xlsx';
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setExportError(err.response?.data?.error || t('dashboard.exportError'));
+    }
+  };
 
   const cards = [
     {
@@ -58,7 +73,13 @@ export default function Dashboard() {
 
   return (
     <div>
-      <h1 className={styles.heading}>{t('dashboard.title')}</h1>
+      <div className={styles.headingContainer}>
+        <h1 className={styles.heading}>{t('dashboard.title')}</h1>
+        <button className={styles.exportButton} onClick={downloadExcel}>
+          {t('dashboard.exportExcel')}
+        </button>
+      </div>
+      {exportError && <p className={styles.exportError}>{exportError}</p>}
 
       <div className={styles.grid}>
         {cards.map((card) => {
