@@ -34,9 +34,7 @@ const exportAssignments = async (req, res) => {
     // Add rows to the worksheet
     finalProposals.forEach((proposal) => {
       // Professor name
-      const professorName = proposal.tutor
-        ? `${proposal.tutor.firstName} ${proposal.tutor.lastName}`
-        : "Sense tutor";
+      const professorName = `${proposal.tutor.firstName} ${proposal.tutor.lastName}`;
       //Student name
       const studentNames = proposal.assignedStudents
         .map((s) => `${s.firstName} ${s.lastName}`)
