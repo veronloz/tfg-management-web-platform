@@ -1,3 +1,53 @@
+:root {
+  /* Colores principales */
+  --color-primary: #005cad;
+  --color-primary-action: #0275d8;      /* botones/ links activos, */
+  --color-on-primary: #ffffff;
+  --color-secondary: #00677d;           /* éxito / estados positivos */
+  --color-on-secondary: #ffffff;
+  --color-tertiary: #be5602;            /* advertencia / editar */
+  --color-on-tertiary: #ffffff;
+  --color-error: #ba1a1a;               /* errores */
+  --color-on-error: #ffffff;
+
+  /* Superficies y fondos */
+  --color-background: #f9f9ff;
+  --color-surface: #ffffff;
+  --color-surface-low: #f1f3fc;
+  --color-surface-container: #ecedf6;
+
+  /* Texto */
+  --color-on-surface: #181c22;
+  --color-on-surface-variant: #414753;
+
+  /* Bordes */
+  --color-outline: #717784;
+  --color-outline-variant: #c1c6d5;
+
+  /* Sombra */
+  --card-shadow: 0px 4px 12px rgba(0, 0, 0, 0.05);
+
+  /* Border-radius */
+  --radius-sm: 0.25rem;    /* botones, inputs */
+  --radius-md: 0.5rem;     /* cards, paneles */
+  --radius-full: 9999px;   /* chips / badges  */
+
+  /* Tipografía */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 30px;
+
+  /* Espaciado */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+}
+
 * {
   margin: 0;
   padding: 0;
