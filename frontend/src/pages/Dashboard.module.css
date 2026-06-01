@@ -22,15 +22,15 @@
 
 .card {
   padding: 24px;
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--card-shadow);
   text-align: center;
 }
 
 .cardLabel {
-  color: #666;
-  font-size: 14px;
+  color: var(--color-on-surface-variant);
+  font-size: var(--font-size-sm);
 }
 
 .cardNumber {
@@ -40,22 +40,22 @@
 }
 
 .error {
-  color: red;
+  color: var(--color-error);
 }
 
 .exportButton {
   padding: 8px 14px;
-  background-color: #d9534f;
+  background-color: var(--color-export-action);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   font-family: inherit;
 }
 
 .exportError {
-  color: red;
-  font-size: 14px;
-  margin-top: 4px;
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-xs);
 }

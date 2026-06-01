@@ -9,6 +9,7 @@
   --color-tertiary: #be5602;            /* advertencia / editar */
   --color-on-tertiary: #ffffff;
   --color-error: #ba1a1a;               /* errores */
+  --color-export-action: #007d20;       /* botón exportar */
   --color-on-error: #ffffff;
 
   /* Superficies y fondos */
