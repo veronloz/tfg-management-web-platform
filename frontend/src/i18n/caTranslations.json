@@ -1,8 +1,8 @@
 {
   "role" : {
-      "STUDENT": "ALUMNE",
-      "PROFESSOR": "PROFESSOR",
-      "COORDINATOR": "COORDINADOR"
+      "STUDENT": "Alumne",
+      "PROFESSOR": "Professor",
+      "COORDINATOR": "Coordinador"
     },
   "register": {
     "registerTitle": "Registre",
@@ -11,7 +11,9 @@
     "name": "Nom",
     "lastName": "Cognoms",
     "institutionalEmail": "Correu electrònic",
+    "emailPlaceholder": "exemple@universitat.cat",
     "password": "Contrasenya",
+    "passwordPlaceholder": "Mínim 8 caràcters, 1 majúscula i 1 número",
     "niu": "NIU",
     "role": "Rol",
     "mention": "Menció",
@@ -52,7 +54,7 @@
 
   "home": {
     "welcome": "Benvingut {{firstName}}!",
-    "signedInAs": "Has iniciat sessió com a ({{role}})",
+    "signedInAs": "Has iniciat sessió com a ({{role}}).",
     "getStarted": "Escull per on vols començar",
     "exploreProposals": "Explorar propostes",
     "myProposals": "Les meves propostes",

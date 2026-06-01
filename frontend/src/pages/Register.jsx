@@ -79,23 +79,23 @@ export default function Register() {
             <form onSubmit={handleSubmit} className={styles.form}>
                 <div className={styles.field}>
                     <label className={styles.label} htmlFor="firstName">{t("register.name")}</label>
-                    <input className={styles.input} name="firstName" placeholder={t("register.name")} value={formData.firstName} onChange={handleChange} required />
+                    <input className={styles.input} name="firstName"  value={formData.firstName} onChange={handleChange} required />
                 </div>
                 <div className={styles.field}>
                     <label className={styles.label} htmlFor="lastName">{t("register.lastName")}</label>
-                    <input className={styles.input} name="lastName" placeholder={t("register.lastName")} value={formData.lastName} onChange={handleChange} required />
+                    <input className={styles.input} name="lastName" value={formData.lastName} onChange={handleChange} required />
                 </div>
                 <div className={styles.field}>
                     <label className={styles.label} htmlFor="email">{t("register.institutionalEmail")}</label>
-                    <input className={styles.input} name="email" type="email" placeholder={t("register.institutionalEmail")} value={formData.email} onChange={handleChange} required />
+                    <input className={styles.input} name="email" type="email" placeholder={t("register.emailPlaceholder")} value={formData.email} onChange={handleChange} required />
                 </div>
                 <div className={styles.field}>
                     <label className={styles.label} htmlFor="password">{t("register.password")}</label>
-                    <input className={styles.input} name="password" type="password" placeholder={t("register.password")} value={formData.password} onChange={handleChange} required />
+                    <input className={styles.input} name="password" type="password" placeholder={t("register.passwordPlaceholder")} value={formData.password} onChange={handleChange} required />
                 </div>
                 <div className={styles.field}>
                     <label className={styles.label} htmlFor="niu">{t("register.niu")}</label>
-                    <input className={styles.input} name="niu" placeholder={t("register.niu")} value={formData.niu} onChange={handleChange} required />
+                    <input className={styles.input} name="niu" value={formData.niu} onChange={handleChange} required />
                 </div>
 
                 <div className={styles.field}>
