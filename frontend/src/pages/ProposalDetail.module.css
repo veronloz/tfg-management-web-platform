@@ -20,17 +20,34 @@
   box-shadow: var(--card-shadow);
 }
 
-.row {
-  display: flex;
-  gap: 12px;
-  padding: 8px 0;
+.detailTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.detailTable tr {
   border-bottom: 1px solid var(--color-outline-variant);
 }
 
-.rowLabel {
-  font-weight: bold;
-  min-width: 140px;
+.detailTable tr:last-child {
+  border-bottom: none;
+}
+
+.detailTable th {
+  width: 220px;
+  padding: 12px 16px 12px 0;
+  text-align: left;
+  font-weight: 600;
   color: var(--color-on-surface-variant);
+  vertical-align: top;
+  word-wrap: break-word;
+}
+
+.detailTable td {
+  padding: 12px 0;
+  color: var(--color-on-surface);
+  vertical-align: top;
+  line-height: 1.5;
 }
 
 .error {
