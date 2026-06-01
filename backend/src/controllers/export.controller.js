@@ -16,6 +16,10 @@ const exportAssignments = async (req, res) => {
       { header: "Estudiants", key: "students", width: 40 },
     ];
 
+    // Formating
+    worksheet.getRow(1).font = { bold: true };
+    worksheet.getColumn(2).alignment = { horizontal: 'center' };
+
     const finalProposals = await prisma.proposal.findMany({
       where: { assignedStudents: { some: {} } },
       select: {
