@@ -48,7 +48,7 @@ export default function ProposalDetail() {
         <span
           className={styles.statusBadge}
           style={{ backgroundColor: statusColors[proposal.status] || '#999' }}
-        >
+          >
           {t(`proposalDetail.status.${proposal.status}`)}
         </span>
       </div>
@@ -56,6 +56,12 @@ export default function ProposalDetail() {
       <div className={styles.detailCard}>
         <table className={styles.detailTable}>
           <tbody>
+          {proposal.rejectionReason && (
+            <tr>
+              <th>{t('proposalDetail.fields.rejectionReason')}</th>
+              <td>{proposal.rejectionReason}</td>
+            </tr>
+          )}
             <tr>
               <th>{t('proposalDetail.fields.offerCode')}</th>
               <td>{proposal.offerCode ?? '—'}</td>
@@ -86,11 +92,11 @@ export default function ProposalDetail() {
             </tr>
             <tr>
               <th>{t('proposalDetail.fields.description')}</th>
-              <td>{proposal.description}</td>
+              <td dangerouslySetInnerHTML={{ __html: proposal.description }} />
             </tr>
             <tr>
               <th>{t('proposalDetail.fields.requiredKnowledge')}</th>
-              <td>{proposal.requiredKnowledge || '—'}</td>
+              <td dangerouslySetInnerHTML={{ __html: proposal.requiredKnowledge || '—' }} />
             </tr>
             <tr>
               <th>{t('proposalDetail.fields.slots')}</th>
@@ -132,12 +138,6 @@ export default function ProposalDetail() {
                   : t('proposalDetail.notAssigned')}
               </td>
             </tr>
-            {proposal.rejectionReason && (
-              <tr>
-                <th>{t('proposalDetail.fields.rejectionReason')}</th>
-                <td>{proposal.rejectionReason}</td>
-              </tr>
-            )}
           </tbody>
         </table>
       </div>
