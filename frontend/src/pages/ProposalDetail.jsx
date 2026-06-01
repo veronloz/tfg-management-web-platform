@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import DOMPurify from 'dompurify';
 import styles from './ProposalDetail.module.css';
 
 const statusColors = {
@@ -92,11 +93,11 @@ export default function ProposalDetail() {
             </tr>
             <tr>
               <th>{t('proposalDetail.fields.description')}</th>
-              <td dangerouslySetInnerHTML={{ __html: proposal.description }} />
+              <td dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(proposal.description) }} />
             </tr>
             <tr>
               <th>{t('proposalDetail.fields.requiredKnowledge')}</th>
-              <td dangerouslySetInnerHTML={{ __html: proposal.requiredKnowledge || '—' }} />
+              <td dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(proposal.requiredKnowledge || '—') }} />
             </tr>
             <tr>
               <th>{t('proposalDetail.fields.slots')}</th>
