@@ -3,6 +3,7 @@
   --color-primary: #005cad;
   --color-primary-action: #0275d8;      /* botones/ links activos, */
   --color-on-primary: #ffffff;
+  --color-on-primary-muted: rgba(255, 255, 255, 0.7); /* textos en fondos oscuros */
   --color-secondary: #00677d;           /* éxito / estados positivos */
   --color-on-secondary: #ffffff;
   --color-tertiary: #be5602;            /* advertencia / editar */
@@ -93,9 +94,9 @@ button:disabled {
 }
 
 h1 {
-  font-size: 28px;
+  font-size: var(--font-size-xl);
 }
 
 h3 {
-  font-size: 18px;
+  font-size: var(--font-size-lg);
 }
