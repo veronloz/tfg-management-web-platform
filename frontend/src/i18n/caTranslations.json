@@ -259,7 +259,7 @@
       "openInscriptions": "Alumnes amb sol·licituds obertes",
       "noMentions": "Sense mencions associades",
       "edit": "Editar",
-      "editTitle": "Editar mencions — {{firstName}} {{lastName}}",
+      "editTitle": "Editar mencions - {{firstName}} {{lastName}}",
       "cancel": "Cancel·lar",
       "save": "Desar"
     },
