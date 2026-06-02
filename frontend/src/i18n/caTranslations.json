@@ -33,12 +33,19 @@
     },
     "loadingMentions": "Carregant mencions disponibles..."
   },
+  "common": {
+    "back": "Tornar"
+  },
   "nav": {
-    "appName": "Plataforma de gestió de propostes de TFGs",
-    "proposals": "Totes les propostes",
-    "myProposals": "Les meves propostes",
-    "pending": "Pendents de validació",
+    "appName": "Assigna TFG",
+    "explore": "Explorar",
+    "create": "Crear",
+    "myProposals": "Meves propostes",
     "dashboard": "Dashboard",
+    "pending": "Pendents",
+    "allProposals": "Propostes",
+    "students": "Alumnes",
+    "professors": "Professors",
     "logout": "Tanca sessió"
   },
   "login": {
@@ -288,7 +295,7 @@
       "browseAvailableStudent": {
       "title": "Explorar propostes disponibles",
       "description": "Aquí pots veure totes les propostes disponibles per a seleccionar",
-      "availableSlots": "Places disponibles",
+      "availableSlots": "Places: {{available}}/{{total}}",
       "selectButton": "Seleccionar proposta",
       "loading": "Carregant propostes disponibles...",
       "loadError": "No s'han pogut carregar les propostes disponibles a les teves mencions.",
