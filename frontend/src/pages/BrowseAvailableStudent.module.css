@@ -40,6 +40,32 @@
   font-size: var(--font-size-sm);
 }
 
+.cardActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.addBtn {
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  transition: opacity 0.15s;
+}
+
+.addBtn i {
+  font-size: 25px;
+}
+
+.addBtn:hover {
+  opacity: 0.7;
+}
+
 .availabilityBadge {
   padding: 4px 12px;
   border-radius: var(--radius-full);
