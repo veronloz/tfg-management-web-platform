@@ -6,6 +6,7 @@ import useHasProposal from '../hooks/useHasProposal';
 import api from '../services/api';
 import ProposalForm from '../components/ProposalForm';
 import styles from './CreateProposal.module.css';
+import BackButton from '../components/BackButton';
 
 export default function CreateProposal() {
   const { t } = useTranslation();
@@ -39,7 +40,7 @@ export default function CreateProposal() {
       />
 
       <p className={styles.footer}>
-        <Link to="/my-proposals">{t('createProposal.back')}</Link>
+        <BackButton />
       </p>
     </div>
   );

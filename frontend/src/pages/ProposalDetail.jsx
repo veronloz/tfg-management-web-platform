@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import DOMPurify from 'dompurify';
 import styles from './ProposalDetail.module.css';
+import BackButton from '../components/BackButton';
 
 const statusColors = {
   PENDING: '#f0ad4e',
@@ -154,7 +155,7 @@ export default function ProposalDetail() {
         )}
 
       <p className={styles.backLink}>
-        <Link to="/proposals">{t('proposalDetail.back')}</Link>
+        <BackButton />
       </p>
     </div>
   );
