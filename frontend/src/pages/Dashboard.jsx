@@ -49,24 +49,28 @@ export default function Dashboard() {
       label: t('dashboard.pendingProposals'),
       value: stats.pendingProposals,
       color: '#f0ad4e',
+      icon: 'pi-clock',
       link: '/pending-proposals'
     },
     {
       label: t('dashboard.withoutTutorProposals'),
       value: stats.withoutTutorProposals,
       color: '#5bc0de',
+      icon: 'pi-user-minus',
       link: '/proposals?status=OPEN_FOR_TUTORING'
     },
     {
       label: t('dashboard.registeredStudents'),
       value: stats.registeredStudents,
       color: '#0275d8',
+      icon: 'pi-users',
       link: '/registered-students'
     },
     {
       label: t('dashboard.registeredProfessors'),
       value: stats.registeredProfessors,
       color: '#29d802',
+      icon: 'pi-user',
       link: '/registered-professors'
     }
   ];
@@ -76,6 +80,7 @@ export default function Dashboard() {
       <div className={styles.headingContainer}>
         <h1 className={styles.heading}>{t('dashboard.title')}</h1>
         <button className={styles.exportButton} onClick={downloadExcel}>
+          <i className="pi pi-download" />
           {t('dashboard.exportExcel')}
         </button>
       </div>
@@ -85,8 +90,9 @@ export default function Dashboard() {
         {cards.map((card) => {
           const content = (
             <div className={styles.card} style={{ borderTop: `4px solid ${card.color}` }}>
-              <p className={styles.cardLabel}>{card.label}</p>
+              <i className={`pi ${card.icon} ${styles.cardIcon}`} style={{ color: card.color }} />
               <p className={styles.cardNumber} style={{ color: card.color }}>{card.value}</p>
+              <p className={styles.cardLabel}>{card.label}</p>
             </div>
           );
           return card.link ? (
