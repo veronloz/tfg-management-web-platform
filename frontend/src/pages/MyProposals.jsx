@@ -356,6 +356,12 @@ export default function MyProposals() {
                               >
                                 {assigningId === sel.student.id ? t('myProposals.assigning') : t('myProposals.assign')}
                               </button>
+                              {sel.motivation && (
+                                <div className={styles.motivation}>
+                                  <p className={styles.motivationLabel}>{t('myProposals.motivation')}</p>
+                                  <div dangerouslySetInnerHTML={{ __html: sel.motivation }} />
+                                </div>
+                              )}
                             </div>
                           ))
                         )}
@@ -414,6 +420,12 @@ export default function MyProposals() {
                                 ? t('myProposals.deleting')
                                 : t('myProposals.delete')}
                             </button>
+                          )}
+                          {selection.motivation && (
+                            <div className={styles.motivation}>
+                              <p className={styles.motivationLabel}>{t('myProposals.motivation')}</p>
+                              <div dangerouslySetInnerHTML={{ __html: selection.motivation }} />
+                            </div>
                           )}
                         </SortableSelectionCard>
                       );

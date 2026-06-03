@@ -58,6 +58,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px;
+  flex-wrap: wrap;
 }
 
 .proposalLink {
@@ -196,6 +197,26 @@
 .candidateEmail {
   font-size: var(--font-size-xs);
   color: var(--color-on-surface-variant);
+}
+
+.motivation {
+  width: 100%;
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface-variant);
+  border-top: 1px solid var(--color-outline-variant);
+  padding-top: 8px;
+  margin-top: 4px;
+}
+
+.motivation p {
+  margin: 0;
+}
+
+.motivationLabel {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+  margin-bottom: 4px;
 }
 
 .grade {

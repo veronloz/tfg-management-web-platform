@@ -113,7 +113,7 @@
       "title": "Dashboard",
       "loading": "Carregant dashboard...",
       "loadError": "No s'ha pogut carregar el dashboard.",
-      "exportExcel": "Exportar assignacions ",
+      "exportExcel": "Exportar",
       "exportError": "No hi ha assignacions disponibles per exportar.",
       "pendingProposals": "Propostes pendents de validació",
       "withoutTutorProposals": "Propostes sense tutor",
@@ -169,7 +169,8 @@
       "commitDialogTitle": "Gravar la teva selecció",
       "commitDialogBody": "Estàs a punt de gravar {{count}} proposta(es). A partir d'ara els professors podran veure't com a candidat.",
       "commitDialogWarning": "Atenció: un cop gravada, ja no podràs afegir ni eliminar propostes de la teva selecció.",
-      "commitError": "No s'ha pogut gravar la selecció."
+      "commitError": "No s'ha pogut gravar la selecció.",
+      "motivation": "Motivació"
     },
       "proposalList": {
       "title": "Propostes",
