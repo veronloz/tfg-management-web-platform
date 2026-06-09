@@ -5,6 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { Dialog } from 'primereact/dialog';
 import { Button } from 'primereact/button';
+import CommitDialog from '../components/CommitDialog';
+import DeleteDialog from '../components/DeleteDialog';
 import {
   DndContext,
   closestCenter,
@@ -220,7 +222,7 @@ export default function MyProposals() {
         {/* TODO: Fix for when there is no proposal created */}
         <h1>{hasCreatedProposal ? t('myProposals.titleWhenCreated') : t('myProposals.titleWhenSelected')}</h1>
         <div className={styles.headerActions}>
-          {isStudent && hasSelectedProposal && ! isCommitted && (
+          {isStudent && hasSelectedProposal && !isCommitted && (
             <button
               type="button"
               className={styles.newProposalBtn}
@@ -354,6 +356,12 @@ export default function MyProposals() {
                               >
                                 {assigningId === sel.student.id ? t('myProposals.assigning') : t('myProposals.assign')}
                               </button>
+                              {sel.motivation && (
+                                <div className={styles.motivation}>
+                                  <p className={styles.motivationLabel}>{t('myProposals.motivation')}</p>
+                                  <div dangerouslySetInnerHTML={{ __html: sel.motivation }} />
+                                </div>
+                              )}
                             </div>
                           ))
                         )}
@@ -413,6 +421,12 @@ export default function MyProposals() {
                                 : t('myProposals.delete')}
                             </button>
                           )}
+                          {selection.motivation && (
+                            <div className={styles.motivation}>
+                              <p className={styles.motivationLabel}>{t('myProposals.motivation')}</p>
+                              <div dangerouslySetInnerHTML={{ __html: selection.motivation }} />
+                            </div>
+                          )}
                         </SortableSelectionCard>
                       );
                     })}
@@ -424,75 +438,21 @@ export default function MyProposals() {
         )
       }
 
-      <Dialog
-        header={t('myProposals.commitDialogTitle')}
+      <CommitDialog
         visible={commitDialogVisible}
-        style={{ width: '32rem' }}
-        headerStyle={{ padding: '1.25rem 1.5rem' }}
-        contentStyle={{ padding: '0 1.5rem 1rem' }}
-        onHide={() => {
-          if (committing) return;
-          setCommitDialogVisible(false);
-        }}
-        footer={
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '0.5rem 1.5rem 1rem' }}>
-            <Button
-              label={t('myProposals.cancel')}
-              icon="pi pi-times"
-              text
-              style={{ fontWeight: 'normal' }}
-              disabled={committing}
-              onClick={() => setCommitDialogVisible(false)}
-            />
-            <Button
-              label={committing ? t('myProposals.committing') : t('myProposals.commitConfirm')}
-              icon="pi pi-check"
-              style={{ fontWeight: 'normal' }}
-              disabled={committing}
-              onClick={handleCommit}
-            />
-          </div>
-        }
-      >
-        <p>{t('myProposals.commitDialogBody', { count: selections.length })}</p>
-        <p style={{ marginTop: '0.75rem', color: '#a00', fontSize: '0.9rem' }}>
-          {t('myProposals.commitDialogWarning')}
-        </p>
-      </Dialog>
+        onHide={() => { if (committing) return; setCommitDialogVisible(false); }}
+        onConfirm={handleCommit}
+        committing={committing}
+        selectionCount={selections.length}
+      />
 
-      <Dialog
-        header={t('myProposals.deleteDialogTitle')}
+      <DeleteDialog
         visible={proposalToDelete !== null}
-        style={{ width: '32rem' }}
-        headerStyle={{ padding: '1.25rem 1.5rem' }}
-        contentStyle={{ padding: '0 1.5rem 1rem' }}
-        onHide={() => {
-          if (deletingId !== null) return;
-          setProposalToDelete(null);
-        }}
-        footer={
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '0.5rem 1.5rem 1rem' }}>
-            <Button
-              label={t('myProposals.cancel')}
-              icon="pi pi-times"
-              text
-              style={{ fontWeight: 'normal' }}
-              disabled={deletingId !== null}
-              onClick={() => setProposalToDelete(null)}
-            />
-            <Button
-              label={deletingId !== null ? t('myProposals.deleting') : t('myProposals.delete')}
-              icon="pi pi-trash"
-              severity="danger"
-              style={{ fontWeight: 'normal' }}
-              disabled={deletingId !== null}
-              onClick={handleDelete}
-            />
-          </div>
-        }
-      >
-        <p>{t('myProposals.deleteConfirm', { title: proposalToDelete?.title ?? '' })}</p>
-      </Dialog>
+        onHide={() => { if (deletingId !== null) return; setProposalToDelete(null); }}
+        onConfirm={handleDelete}
+        deleting={deletingId !== null}
+        title={proposalToDelete?.title}
+      />
 
       <Dialog
         header={t('myProposals.deleteSelectionDialogTitle')}

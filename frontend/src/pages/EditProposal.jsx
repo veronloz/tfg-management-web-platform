@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import ProposalForm from '../components/ProposalForm';
+import BackButton from '../components/BackButton';
 import styles from './CreateProposal.module.css';
 
 export default function EditProposal() {
@@ -47,9 +48,7 @@ export default function EditProposal() {
     return (
       <div className={styles.container}>
         <p className={styles.error}>{t('editProposal.notEditable')}</p>
-        <p className={styles.footer}>
-          <Link to="/my-proposals">{t('createProposal.back')}</Link>
-        </p>
+        <BackButton />
       </div>
     );
   }
@@ -66,9 +65,7 @@ export default function EditProposal() {
         submittingLabel={t('editProposal.submitting')}
       />
 
-      <p className={styles.footer}>
-        <Link to="/my-proposals">{t('createProposal.back')}</Link>
-      </p>
+      <BackButton />
     </div>
   );
 }

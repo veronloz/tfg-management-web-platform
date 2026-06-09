@@ -7,34 +7,51 @@
 
 .statusBadge {
   padding: 4px 12px;
-  border-radius: 12px;
-  font-size: 12px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
   font-weight: bold;
   color: white;
 }
 
 .detailCard {
   padding: 20px;
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--card-shadow);
 }
 
-.row {
-  display: flex;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid #eee;
+.detailTable {
+  width: 100%;
+  border-collapse: collapse;
 }
 
-.rowLabel {
-  font-weight: bold;
-  min-width: 140px;
-  color: #555;
+.detailTable tr {
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.detailTable tr:last-child {
+  border-bottom: none;
+}
+
+.detailTable th {
+  width: 220px;
+  padding: 12px 16px 12px 0;
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+  vertical-align: top;
+  word-wrap: break-word;
+}
+
+.detailTable td {
+  padding: 12px 0;
+  color: var(--color-on-surface);
+  vertical-align: top;
+  line-height: 1.5;
 }
 
 .error {
-  color: red;
+  color: var(--color-error);
 }
 
 .backLink {
@@ -44,9 +61,9 @@
 .editLink {
   display: inline-block;
   padding: 8px 14px;
-  background-color: #e8a317;
-  color: white;
-  border-radius: 4px;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-sm);
   text-decoration: none;
   font-weight: 500;
 }

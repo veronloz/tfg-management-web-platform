@@ -20,11 +20,11 @@
 
 .newProposalBtn {
   padding: 8px 14px;
-  background-color: #1a1a2e;
-  color: white;
-  border-radius: 4px;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-sm);
   text-decoration: none;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   border: none;
   cursor: pointer;
   font-family: inherit;
@@ -32,16 +32,16 @@
 
 .newProposalBtnDisabled {
   padding: 8px 14px;
-  background-color: #1a1a2e;
-  color: white;
-  border-radius: 4px;
-  font-size: 14px;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
   opacity: 0.5;
   cursor: not-allowed;
 }
 
 .error {
-  color: red;
+  color: var(--color-error);
 }
 
 .proposalGrid {
@@ -51,13 +51,14 @@
 
 .proposalCard {
   padding: 16px;
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--card-shadow);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
+  flex-wrap: wrap;
 }
 
 .proposalLink {
@@ -71,26 +72,26 @@
 }
 
 .proposalMeta {
-  color: #666;
-  font-size: 14px;
+  color: var(--color-on-surface-variant);
+  font-size: var(--font-size-sm);
 }
 
 .statusBadge {
   padding: 4px 12px;
-  border-radius: 12px;
-  font-size: 12px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
   font-weight: bold;
   color: white;
 }
 
 .deleteBtn {
   padding: 6px 12px;
-  background-color: #d9534f;
-  color: white;
+  background-color: var(--color-error);
+  color: var(--color-on-error);
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
 }
 
 .deleteBtn:disabled {
@@ -99,12 +100,12 @@
 
 .editBtn {
   padding: 6px 12px;
-  background-color: #e8a317;
-  color: white;
+  background-color: var(--color-tertiary);
+  color: var(--color-on-tertiary);
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   text-decoration: none;
   display: inline-block;
 }
@@ -122,7 +123,7 @@
   height: 32px;
   background: transparent;
   border: none;
-  color: #888;
+  color: var(--color-on-surface-variant);
   cursor: grab;
   font-size: 18px;
   line-height: 1;
@@ -142,11 +143,11 @@
   min-width: 32px;
   height: 32px;
   padding: 0 8px;
-  background-color: #1a1a2e;
-  color: white;
-  border-radius: 16px;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-full);
   font-weight: bold;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
 }
 
 .proposalCardWide {
@@ -165,13 +166,13 @@
 .candidatesSection {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--color-outline-variant);
 }
 
 .candidatesTitle {
-  font-size: 13px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
-  color: #444;
+  color: var(--color-on-surface-variant);
   margin-bottom: 8px;
 }
 
@@ -180,7 +181,7 @@
   align-items: center;
   gap: 10px;
   padding: 6px 0;
-  border-bottom: 1px solid #f5f5f5;
+  border-bottom: 1px solid var(--color-outline-variant);
   flex-wrap: wrap;
 }
 
@@ -190,27 +191,46 @@
 
 .candidateName {
   flex: 1;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
 }
 
 .candidateEmail {
-  font-size: 13px;
-  color: #666;
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-variant);
+}
+
+.motivation {
+  width: 100%;
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface-variant);
+  padding-top: 8px;
+  margin-top: 4px;
+}
+
+.motivation p {
+  margin: 0;
+}
+
+.motivationLabel {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+  margin-bottom: 4px;
 }
 
 .grade {
-  color: #888;
-  font-size: 13px;
+  color: var(--color-on-surface-variant);
+  font-size: var(--font-size-xs);
 }
 
 .assignBtn {
   padding: 4px 12px;
-  background-color: #28a745;
-  color: white;
+  background-color: var(--color-secondary);
+  color: var(--color-on-secondary);
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--font-size-xs);
   white-space: nowrap;
 }
 
@@ -221,15 +241,15 @@
 
 .assignedBadge {
   padding: 2px 8px;
-  background-color: #28a745;
-  color: white;
-  border-radius: 10px;
-  font-size: 12px;
+  background-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
   font-weight: bold;
 }
 
 .noCandidates {
-  font-size: 13px;
-  color: #888;
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-variant);
   font-style: italic;
 }

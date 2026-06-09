@@ -3,7 +3,7 @@
 }
 
 .subtitle {
-  color: #666;
+  color: var(--color-on-surface-variant);
   margin-bottom: 16px;
 }
 
@@ -15,23 +15,23 @@
 
 .tab {
   padding: 6px 12px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background-color: white;
-  color: #1a1a2e;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-primary);
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
 }
 
 .tabActive {
-  background-color: #1a1a2e;
-  color: white;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .tableWrapper {
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--card-shadow);
   overflow: hidden;
 }
 
@@ -41,53 +41,70 @@
 }
 
 .thead {
-  background-color: #f7f7f9;
+  background-color: var(--color-surface-low);
 }
 
 .th {
   text-align: left;
   padding: 10px 16px;
-  font-size: 13px;
-  color: #666;
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-variant);
 }
 
 .td {
   padding: 10px 16px;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
 }
 
 .tdEmail {
-  color: #555;
+  color: var(--color-on-surface-variant);
 }
 
 .tr {
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--color-outline-variant);
 }
 
 .badge {
   display: inline-block;
   padding: 2px 8px;
-  border-radius: 12px;
-  font-size: 12px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
   font-weight: bold;
 }
 
 .badgeAssigned {
-  background-color: #dff0d8;
-  color: #3c763d;
+  background-color: var(--color-surface-low);
+  color: var(--color-secondary);
 }
 
 .badgeUnassigned {
-  background-color: #fcf8e3;
-  color: #8a6d3b;
+  background-color: var(--color-surface-container);
+  color: var(--color-tertiary);
 }
 
 .proposalLink {
-  color: #0275d8;
+  color: var(--color-primary-action);
   text-decoration: none;
   margin-left: 6px;
 }
 
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+
+.mentionsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.mentionItem {
+  display: block;
+}
+
 .error {
-  color: red;
+  color: var(--color-error);
 }

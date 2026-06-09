@@ -3,7 +3,9 @@ import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import DOMPurify from 'dompurify';
 import styles from './ProposalDetail.module.css';
+import BackButton from '../components/BackButton';
 
 const statusColors = {
   PENDING: '#f0ad4e',
@@ -48,97 +50,98 @@ export default function ProposalDetail() {
         <span
           className={styles.statusBadge}
           style={{ backgroundColor: statusColors[proposal.status] || '#999' }}
-        >
+          >
           {t(`proposalDetail.status.${proposal.status}`)}
         </span>
       </div>
 
       <div className={styles.detailCard}>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.description')}</span>
-          <span>{proposal.description}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.mention')}</span>
-          <span>{proposal.mention?.name || '—'}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.academicYear')}</span>
-          <span>{proposal.academicYear}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.slots')}</span>
-          <span>{proposal.assignedSlots ?? 0} / {proposal.maxSlots}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.groupProposal')}</span>
-          <span>{proposal.isGroup ? t('proposalDetail.yes') : t('proposalDetail.no')}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.offerCode')}</span>
-          <span>{proposal.offerCode ?? '—'}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.offerOrigin')}</span>
-          <span>{proposal.offerOrigin || '—'}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.callPeriod')}</span>
-          <span>{proposal.callPeriod || '—'}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.period')}</span>
-          <span>{proposal.period || '—'}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.offerPeriod')}</span>
-          <span>{proposal.offerPeriod || '—'}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.subjectType')}</span>
-          <span>{proposal.subjectType || '—'}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.requiredKnowledge')}</span>
-          <span>{proposal.requiredKnowledge || '—'}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.department1')}
-            <br />
-            {t('proposalDetail.fields.department2')}
-          </span>
-          <span>{proposal.department || '—'}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.institution')}</span>
-          <span>{proposal.institution || '—'}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.paid')}</span>
-          <span>{proposal.isPaid ? t('proposalDetail.yes') : t('proposalDetail.no')}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.creator')}</span>
-          <span>
-            {proposal.creator
-              ? `${proposal.creator.firstName} ${proposal.creator.lastName}${proposal.creator.email ? ` (${proposal.creator.email})` : ''}`
-              : '—'}
-          </span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('proposalDetail.fields.tutor')}</span>
-          <span>
-            {proposal.tutor
-              ? `${proposal.tutor.firstName} ${proposal.tutor.lastName}${proposal.tutor.email ? ` (${proposal.tutor.email})` : ''}`
-              : t('proposalDetail.notAssigned')}
-          </span>
-        </div>
-        {proposal.rejectionReason && (
-          <div className={styles.row}>
-            <span className={styles.rowLabel}>{t('proposalDetail.fields.rejectionReason')}</span>
-            <span>{proposal.rejectionReason}</span>
-          </div>
-        )}
+        <table className={styles.detailTable}>
+          <tbody>
+          {proposal.rejectionReason && (
+            <tr>
+              <th>{t('proposalDetail.fields.rejectionReason')}</th>
+              <td>{proposal.rejectionReason}</td>
+            </tr>
+          )}
+            <tr>
+              <th>{t('proposalDetail.fields.offerCode')}</th>
+              <td>{proposal.offerCode ?? '—'}</td>
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.offerOrigin')}</th>
+              <td>{proposal.offerOrigin || '—'}</td>
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.callPeriod')}</th>
+              <td>{proposal.callPeriod || '—'}</td>
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.academicYear')}</th>
+              <td>{proposal.academicYear}</td>
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.period')}</th>
+              <td>{proposal.period || '—'}</td>
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.offerPeriod')}</th>
+              <td>{proposal.offerPeriod || '—'}</td>
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.subjectType')}</th>
+              <td>{proposal.subjectType || '—'}</td>
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.description')}</th>
+              <td dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(proposal.description) }} />
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.requiredKnowledge')}</th>
+              <td dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(proposal.requiredKnowledge || '—') }} />
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.slots')}</th>
+              <td>{proposal.assignedSlots ?? 0} / {proposal.maxSlots}</td>
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.groupProposal')}</th>
+              <td>{proposal.isGroup ? t('proposalDetail.yes') : t('proposalDetail.no')}</td>
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.department1')} {t('proposalDetail.fields.department2')}</th>
+              <td>{proposal.department || '—'}</td>
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.institution')}</th>
+              <td>{proposal.institution || '—'}</td>
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.paid')}</th>
+              <td>{proposal.isPaid ? t('proposalDetail.yes') : t('proposalDetail.no')}</td>
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.mention')}</th>
+              <td>{proposal.mention?.name || '—'}</td>
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.creator')}</th>
+              <td>
+                {proposal.creator
+                  ? `${proposal.creator.firstName} ${proposal.creator.lastName}${proposal.creator.email ? ` (${proposal.creator.email})` : ''}`
+                  : '—'}
+              </td>
+            </tr>
+            <tr>
+              <th>{t('proposalDetail.fields.tutor')}</th>
+              <td>
+                {proposal.tutor
+                  ? `${proposal.tutor.firstName} ${proposal.tutor.lastName}${proposal.tutor.email ? ` (${proposal.tutor.email})` : ''}`
+                  : t('proposalDetail.notAssigned')}
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       {user?.role === 'STUDENT' &&
@@ -152,7 +155,7 @@ export default function ProposalDetail() {
         )}
 
       <p className={styles.backLink}>
-        <Link to="/proposals">{t('proposalDetail.back')}</Link>
+        <BackButton />
       </p>
     </div>
   );

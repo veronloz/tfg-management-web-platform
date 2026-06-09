@@ -70,8 +70,8 @@ export default function RegisteredProfessors() {
 
   const modalFooter = (
     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '0.5rem 1.5rem 1rem' }}>
-      <Button label={t('registeredProfessors.cancel')} icon="pi pi-times" text style={{ fontWeight: 'normal' }} onClick={() => setEditingProfessor(null)} disabled={saving} />
-      <Button label={t('registeredProfessors.save')} icon="pi pi-check" style={{ fontWeight: 'normal' }} onClick={handleSave} loading={saving} />
+      <Button label={t('registeredProfessors.cancel')} icon="pi pi-times" text style={{ fontWeight: 'normal', padding: '6px' }} onClick={() => setEditingProfessor(null)} disabled={saving} />
+      <Button label={t('registeredProfessors.save')} icon="pi pi-check" style={{ fontWeight: 'normal', padding: '6px' }} onClick={handleSave} loading={saving} />
     </div>
   );
 
@@ -135,7 +135,7 @@ export default function RegisteredProfessors() {
         header={editingProfessor ? t('registeredProfessors.editTitle', { firstName: editingProfessor.firstName, lastName: editingProfessor.lastName }) : ''}
         footer={modalFooter}
         onHide={() => setEditingProfessor(null)}
-        style={{ width: '400px' }}
+        style={{ width: '500px' }}
         headerStyle={{ padding: '1.25rem 1.5rem' }}
         contentStyle={{ padding: '0 1.5rem 1rem' }}
       >

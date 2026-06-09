@@ -90,20 +90,22 @@ export default function BrowseAvailableStudent() {
                     {proposal.mention?.name} · {t('browseAvailableStudent.createdBy')} {proposal.creator?.firstName} {proposal.creator?.lastName}
                   </p>
                 </div>
-                <span className={styles.availabilityBadge}>
-                  {t('browseAvailableStudent.availableSlots')} {proposal.maxSlots - proposal.assignedSlots}
-                </span>
-                <Button
-                  label={t('browseAvailableStudent.selectButton')}
-                  severity="danger"
-                  size="small"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setMotivation('');
-                    setSelectedProposal(proposal);
-                    setVisible(true);
-                  }}
-                />
+                <div className={styles.cardActions}>
+                  <span className={styles.availabilityBadge}>
+                    {t('browseAvailableStudent.availableSlots', { available: proposal.assignedSlots, total: proposal.maxSlots })}
+                  </span>
+                  <button
+                    className={styles.addBtn}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setMotivation('');
+                      setSelectedProposal(proposal);
+                      setVisible(true);
+                    }}
+                  >
+                    <i className="pi pi-plus-circle" />
+                  </button>
+                </div>
               </div>
             </Link>
           ))}

@@ -5,12 +5,13 @@
 }
 
 .subtitle {
-  color: #666;
-  font-size: 14px;
+  color: var(--color-on-surface-variant);
+  font-size: var(--font-size-sm);
+  padding-bottom: var(--space-sm);
 }
 
 .error {
-  color: red;
+  color: var(--color-error);
 }
 
 .form {
@@ -27,7 +28,7 @@
 
 .label {
   font-weight: 500;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
 }
 
 .input {
@@ -45,10 +46,10 @@
 
 .submitBtn {
   padding: 10px;
-  background-color: #1a1a2e;
-  color: white;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   margin-top: 8px;
 }

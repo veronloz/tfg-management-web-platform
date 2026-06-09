@@ -1,8 +1,8 @@
 {
   "role" : {
-      "STUDENT": "ALUMNE",
-      "PROFESSOR": "PROFESSOR",
-      "COORDINATOR": "COORDINADOR"
+      "STUDENT": "Alumne",
+      "PROFESSOR": "Professor",
+      "COORDINATOR": "Coordinador"
     },
   "register": {
     "registerTitle": "Registre",
@@ -11,7 +11,9 @@
     "name": "Nom",
     "lastName": "Cognoms",
     "institutionalEmail": "Correu electrònic",
+    "emailPlaceholder": "exemple@universitat.cat",
     "password": "Contrasenya",
+    "passwordPlaceholder": "Mínim 8 caràcters, 1 majúscula i 1 número",
     "niu": "NIU",
     "role": "Rol",
     "mention": "Menció",
@@ -31,12 +33,19 @@
     },
     "loadingMentions": "Carregant mencions disponibles..."
   },
+  "common": {
+    "back": "Tornar"
+  },
   "nav": {
-    "appName": "Plataforma de gestió de propostes de TFGs",
-    "proposals": "Totes les propostes",
-    "myProposals": "Les meves propostes",
-    "pending": "Pendents de validació",
+    "appName": "Assigna TFG",
+    "explore": "Explorar",
+    "create": "Crear",
+    "myProposals": "Meves propostes",
     "dashboard": "Dashboard",
+    "pending": "Pendents",
+    "allProposals": "Propostes",
+    "students": "Alumnes",
+    "professors": "Professors",
     "logout": "Tanca sessió"
   },
   "login": {
@@ -52,7 +61,7 @@
 
   "home": {
     "welcome": "Benvingut {{firstName}}!",
-    "signedInAs": "Has iniciat sessió com a ({{role}})",
+    "signedInAs": "Has iniciat sessió com a ({{role}}).",
     "getStarted": "Escull per on vols començar",
     "exploreProposals": "Explorar propostes",
     "myProposals": "Les meves propostes",
@@ -66,7 +75,6 @@
     "loading": "Carregant proposta...",
     "error": "Error en carregar la proposta",
     "loadError": "No s'ha pogut carregar la proposta.",
-    "back": "Tornar a les proposes",
     "editAndResubmit": "Corregir i reenviar",
     "notAssigned": "No assignat",
     "yes": "Sí",
@@ -105,7 +113,7 @@
       "title": "Dashboard",
       "loading": "Carregant dashboard...",
       "loadError": "No s'ha pogut carregar el dashboard.",
-      "exportExcel": "Exportar assignacions ",
+      "exportExcel": "Exportar",
       "exportError": "No hi ha assignacions disponibles per exportar.",
       "pendingProposals": "Propostes pendents de validació",
       "withoutTutorProposals": "Propostes sense tutor",
@@ -161,7 +169,8 @@
       "commitDialogTitle": "Gravar la teva selecció",
       "commitDialogBody": "Estàs a punt de gravar {{count}} proposta(es). A partir d'ara els professors podran veure't com a candidat.",
       "commitDialogWarning": "Atenció: un cop gravada, ja no podràs afegir ni eliminar propostes de la teva selecció.",
-      "commitError": "No s'ha pogut gravar la selecció."
+      "commitError": "No s'ha pogut gravar la selecció.",
+      "motivation": "Motivació"
     },
       "proposalList": {
       "title": "Propostes",
@@ -185,7 +194,6 @@
       "successOther": "Proposta creada i validada.",
       "submit": "Crear proposta",
       "submitting": "Creant...",
-      "back": "← Tornar a les teves propostes",
       "selectOrigin": "Selecciona un origen",
       "selectCallPeriod": "Selecciona una convocatòria",
       "selectMention": "Selecciona una menció",
@@ -257,7 +265,7 @@
       "openInscriptions": "Alumnes amb sol·licituds obertes",
       "noMentions": "Sense mencions associades",
       "edit": "Editar",
-      "editTitle": "Editar mencions — {{firstName}} {{lastName}}",
+      "editTitle": "Editar mencions - {{firstName}} {{lastName}}",
       "cancel": "Cancel·lar",
       "save": "Desar"
     },
@@ -286,7 +294,7 @@
       "browseAvailableStudent": {
       "title": "Explorar propostes disponibles",
       "description": "Aquí pots veure totes les propostes disponibles per a seleccionar",
-      "availableSlots": "Places disponibles",
+      "availableSlots": "Places: {{available}}/{{total}}",
       "selectButton": "Seleccionar proposta",
       "loading": "Carregant propostes disponibles...",
       "loadError": "No s'han pogut carregar les propostes disponibles a les teves mencions.",
