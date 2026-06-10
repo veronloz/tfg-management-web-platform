@@ -179,6 +179,7 @@ export default function ProposalForm({
           >
             <option value="">{t('createProposal.selectCallPeriod')}</option>
             {HARDCODED_CALL_PERIODS.map((cp) => <option key={cp} value={cp}>{cp}</option>)}
+            <option value="Anual">{t('createProposal.periodAnnual')}</option>
           </select>
         </div>
 
@@ -206,6 +207,7 @@ export default function ProposalForm({
           >
             <option value="Primer semestre">{t('createProposal.periodFirst')}</option>
             <option value="Segon semestre">{t('createProposal.periodSecond')}</option>
+            <option value="Anual">{t('createProposal.periodAnnual')}</option>
           </select>
         </div>
 
