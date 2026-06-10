@@ -18,7 +18,8 @@ const exportAssignments = async (req, res) => {
 
     // Formating
     worksheet.getRow(1).font = { bold: true };
-    worksheet.getColumn(2).alignment = { horizontal: 'center' };
+    worksheet.getColumn(2).alignment = { horizontal: "center" };
+    worksheet.getColumn(5).alignment = { wrapText: true, vertical: "top" };
 
     const finalProposals = await prisma.proposal.findMany({
       where: { assignedStudents: { some: {} } },
@@ -32,7 +33,9 @@ const exportAssignments = async (req, res) => {
     });
 
     if (finalProposals.length === 0) {
-      return res.status(404).json({ error: "No hi ha propostes amb assignacions finals" });
+      return res
+        .status(404)
+        .json({ error: "No hi ha propostes amb assignacions finals" });
     }
 
     // Add rows to the worksheet
@@ -42,7 +45,7 @@ const exportAssignments = async (req, res) => {
       //Student name
       const studentNames = proposal.assignedStudents
         .map((s) => `${s.firstName} ${s.lastName}`)
-        .join(", ");
+        .join("\n");
 
       // The other columns
       worksheet.addRow({
@@ -52,13 +55,24 @@ const exportAssignments = async (req, res) => {
         professor: professorName,
         students: studentNames,
       });
+
+      // Add a bit of formatting
+      worksheet.columns.forEach((column) => {
+        column.alignment = {
+          ...(column.alignment || {}),
+          vertical: "top",
+        };
+      });
     });
 
     res.setHeader(
       "Content-Type",
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     );
-    res.setHeader("Content-Disposition", 'attachment; filename="asignaciones_tfg.xlsx"');
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="assignacions_tfg.xlsx"',
+    );
     await workbook.xlsx.write(res);
     res.end();
   } catch (error) {
