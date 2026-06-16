@@ -153,7 +153,7 @@ describe('POST /api/auth/login', () => {
     expect(res.body.user.email).toBe('testcoord@autonoma.cat');
   });
 
-  it('ana@autonoma.cat puede loguearse con el password del seed', async () => {
+  it('ana@autonoma.cat can login with the seed\'s password', async () => {
     const res = await request(app)
       .post('/api/auth/login')
       .send({ email: 'ana@autonoma.cat', password: 'Password1' });
