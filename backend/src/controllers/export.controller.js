@@ -22,7 +22,7 @@ const exportAssignments = async (req, res) => {
     worksheet.getColumn(5).alignment = { wrapText: true, vertical: "top" };
 
     const finalProposals = await prisma.proposal.findMany({
-      where: { assignedStudents: { some: {} } },
+      where: { assignedStudents: { some: {} }, tutorId: { not: null } },
       select: {
         id: true,
         title: true,
