@@ -68,10 +68,10 @@ async function main() {
     }
   });
 
+  // Pablo only belongs to ES.
   await prisma.professorMention.createMany({
     data: [
       { professorId: prof1.id, mentionId: mES.id },
-      { professorId: prof1.id, mentionId: mComp.id },
       { professorId: prof2.id, mentionId: mEC.id },
       { professorId: prof2.id, mentionId: mTI.id }
     ]
@@ -124,7 +124,7 @@ async function main() {
     }
   });
 
-  // Scenario 4: student has no proposal at all (first)
+  // Scenario 4: student has no proposal at all (first) — ES, can choose
   const studentNoProposalWithSelection = await prisma.user.create({
     data: {
       firstName: 'student_no_proposal',
@@ -138,7 +138,7 @@ async function main() {
     }
   });
 
-  // Scenario 5: student has no proposal at all (second)
+  // Scenario 5: student has no proposal at all (second) — ES, can choose
   const studentNoProposalWithoutSelection = await prisma.user.create({
     data: {
       firstName: 'student_no_proposal',
@@ -147,7 +147,7 @@ async function main() {
       passwordHash,
       niu: '3001005',
       role: 'STUDENT',
-      mentionId: mEC.id,
+      mentionId: mES.id,
       averageGrade: 8.90
     }
   });
@@ -200,22 +200,28 @@ async function main() {
   });
 
   // ── Professor / coordinator proposals ─────────────────────────────────────
+  // Field constraints from ProposalForm:
+  //   offerOrigin  → VALID_ORIGINS: ['Alumne', 'Professor', 'Empresa', 'Altres']
+  //   callPeriod   → HARDCODED_CALL_PERIODS or 'Anual'
+  //   offerPeriod  → 'Primer semestre' | 'Segon semestre'
+  //   period       → 'Primer semestre' | 'Segon semestre'
+  //   subjectType  → '19' (TFG) | '' (other)
   console.log('Seeding professor proposals...');
   const professorProposals = [
     {
-      title: 'Plataforma web para gestión de TFGs',
-      description: 'Diseño y desarrollo de una plataforma web para la gestión del ciclo de vida de los TFGs en la Escola.',
+      title: 'Plataforma web per a la gestió de TFGs',
+      description: 'Disseny i desenvolupament d\'una plataforma web per a la gestió del cicle de vida dels TFGs a l\'Escola.',
       academicYear: '2025-2026',
       maxSlots: 1,
       status: 'OPEN_FOR_INSCRIPTION',
       offerCode: 12001,
       requiredKnowledge: 'Coneixements de JavaScript, React i bases de dades relacionals.',
       isPaid: false,
-      offerOrigin: "Escola d'Enginyeria",
-      callPeriod: 'Ordinària',
-      period: 'Anual',
-      offerPeriod: '2025-09 / 2026-06',
-      subjectType: 'Desenvolupament',
+      offerOrigin: 'Professor',
+      callPeriod: 'Anual',
+      period: 'Primer semestre',
+      offerPeriod: 'Primer semestre',
+      subjectType: '19',
       department: 'Enginyeria de la Informació i de les Comunicacions',
       institution: 'Universitat Autònoma de Barcelona',
       mentionId: mES.id,
@@ -231,11 +237,11 @@ async function main() {
       offerCode: 12002,
       requiredKnowledge: 'Fonaments de seguretat, HTTP, autenticació.',
       isPaid: false,
-      offerOrigin: "Escola d'Enginyeria",
-      callPeriod: 'Ordinària',
-      period: 'Anual',
-      offerPeriod: '2025-09 / 2026-06',
-      subjectType: 'Recerca',
+      offerOrigin: 'Professor',
+      callPeriod: 'Anual',
+      period: 'Primer semestre',
+      offerPeriod: 'Primer semestre',
+      subjectType: '19',
       department: 'Enginyeria de la Informació i de les Comunicacions',
       institution: 'Universitat Autònoma de Barcelona',
       mentionId: mES.id,
@@ -243,22 +249,24 @@ async function main() {
       tutorId: prof1.id
     },
     {
+      // 2 plazas
       title: 'Integració de LLMs en eines de suport educatiu',
       description: 'Exploració de models de llenguatge per generar feedback automàtic en exercicis de programació.',
       academicYear: '2025-2026',
       maxSlots: 2,
+      isGroup: true,
       status: 'OPEN_FOR_INSCRIPTION',
       offerCode: 12003,
       requiredKnowledge: 'Python, APIs REST, nocions de NLP.',
       isPaid: false,
-      offerOrigin: "Escola d'Enginyeria",
-      callPeriod: 'Ordinària',
-      period: 'Anual',
-      offerPeriod: '2025-09 / 2026-06',
-      subjectType: 'Recerca',
-      department: 'Ciències de la Computació',
+      offerOrigin: 'Professor',
+      callPeriod: 'Anual',
+      period: 'Primer semestre',
+      offerPeriod: 'Primer semestre',
+      subjectType: '19',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
       institution: 'Universitat Autònoma de Barcelona',
-      mentionId: mComp.id,
+      mentionId: mES.id,
       creatorId: prof1.id,
       tutorId: prof1.id
     },
@@ -271,11 +279,11 @@ async function main() {
       offerCode: 12004,
       requiredKnowledge: 'Docker, Git, Linux bàsic.',
       isPaid: false,
-      offerOrigin: "Escola d'Enginyeria",
-      callPeriod: 'Ordinària',
-      period: 'Semestral',
-      offerPeriod: '2026-02 / 2026-06',
-      subjectType: 'Desenvolupament',
+      offerOrigin: 'Professor',
+      callPeriod: 'GEI Enginyeria de Computadors - 2n semestre',
+      period: 'Segon semestre',
+      offerPeriod: 'Segon semestre',
+      subjectType: '19',
       department: 'Arquitectura de Computadors i Sistemes Operatius',
       institution: 'Universitat Autònoma de Barcelona',
       mentionId: mEC.id,
@@ -291,16 +299,138 @@ async function main() {
       offerCode: 12005,
       requiredKnowledge: 'JavaScript, D3.js, visualització de dades.',
       isPaid: true,
-      offerOrigin: "Escola d'Enginyeria",
-      callPeriod: 'Ordinària',
-      period: 'Semestral',
-      offerPeriod: '2025-09 / 2026-01',
-      subjectType: 'Desenvolupament',
+      offerOrigin: 'Professor',
+      callPeriod: 'GEI Enginyeria del Software - 1r semestre',
+      period: 'Primer semestre',
+      offerPeriod: 'Primer semestre',
+      subjectType: '19',
       department: 'Enginyeria de la Informació i de les Comunicacions',
       institution: 'Universitat Autònoma de Barcelona',
       mentionId: mES.id,
       creatorId: coordinator.id,
       tutorId: coordinator.id
+    },
+    {
+      title: 'Arquitectura de microserveis per a aplicacions de salut',
+      description: 'Disseny d\'una arquitectura de microserveis per gestionar dades de salut amb alta disponibilitat i seguretat.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'OPEN_FOR_INSCRIPTION',
+      offerCode: 12020,
+      requiredKnowledge: 'Java/Spring Boot, Docker, REST APIs.',
+      isPaid: false,
+      offerOrigin: 'Professor',
+      callPeriod: 'Anual',
+      period: 'Primer semestre',
+      offerPeriod: 'Primer semestre',
+      subjectType: '19',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mES.id,
+      creatorId: prof1.id,
+      tutorId: prof1.id
+    },
+    {
+      title: 'Framework de testing automatitzat per a aplicacions React',
+      description: 'Creació d\'un framework de proves automatitzades per a aplicacions frontend amb React i TypeScript.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'OPEN_FOR_INSCRIPTION',
+      offerCode: 12021,
+      requiredKnowledge: 'React, TypeScript, Jest, Cypress.',
+      isPaid: false,
+      offerOrigin: 'Professor',
+      callPeriod: 'Anual',
+      period: 'Primer semestre',
+      offerPeriod: 'Primer semestre',
+      subjectType: '19',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mES.id,
+      creatorId: prof1.id,
+      tutorId: prof1.id
+    },
+    {
+      title: 'Eina de refactorització de codi assistida per IA',
+      description: 'Desenvolupament d\'una eina que utilitza IA per suggerir i aplicar refactoritzacions de codi automàticament.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'OPEN_FOR_INSCRIPTION',
+      offerCode: 12022,
+      requiredKnowledge: 'Python, AST, models de llenguatge.',
+      isPaid: false,
+      offerOrigin: 'Professor',
+      callPeriod: 'Anual',
+      period: 'Primer semestre',
+      offerPeriod: 'Primer semestre',
+      subjectType: '19',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mES.id,
+      creatorId: prof1.id,
+      tutorId: prof1.id
+    },
+    {
+      // 3 plazas
+      title: 'Sistema de control de versions per a documents acadèmics col·laboratius',
+      description: 'Disseny d\'un sistema de control de versions adaptat a documents acadèmics amb suport per a col·laboració en temps real.',
+      academicYear: '2025-2026',
+      maxSlots: 3,
+      isGroup: true,
+      status: 'OPEN_FOR_INSCRIPTION',
+      offerCode: 12023,
+      requiredKnowledge: 'Node.js, WebSockets, Git internals.',
+      isPaid: false,
+      offerOrigin: 'Professor',
+      callPeriod: 'Anual',
+      period: 'Primer semestre',
+      offerPeriod: 'Primer semestre',
+      subjectType: '19',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mES.id,
+      creatorId: prof1.id,
+      tutorId: prof1.id
+    },
+    {
+      title: 'Aplicació de patrons de disseny en sistemes legacy',
+      description: 'Estudi i aplicació de patrons de disseny de software per modernitzar sistemes legacy en entorns empresarials.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'OPEN_FOR_INSCRIPTION',
+      offerCode: 12024,
+      requiredKnowledge: 'Java, UML, disseny orientat a objectes.',
+      isPaid: false,
+      offerOrigin: 'Professor',
+      callPeriod: 'Anual',
+      period: 'Primer semestre',
+      offerPeriod: 'Primer semestre',
+      subjectType: '19',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mES.id,
+      creatorId: prof1.id,
+      tutorId: prof1.id
+    },
+    {
+      title: 'Plataforma de revisió de codi col·laborativa entre iguals',
+      description: 'Implementació d\'una plataforma web per fer revisió de codi entre iguals amb suport de comentaris i suggeriments.',
+      academicYear: '2025-2026',
+      maxSlots: 1,
+      status: 'OPEN_FOR_INSCRIPTION',
+      offerCode: 12025,
+      requiredKnowledge: 'JavaScript, Git API, Docker.',
+      isPaid: false,
+      offerOrigin: 'Professor',
+      callPeriod: 'Anual',
+      period: 'Primer semestre',
+      offerPeriod: 'Primer semestre',
+      subjectType: '19',
+      department: 'Enginyeria de la Informació i de les Comunicacions',
+      institution: 'Universitat Autònoma de Barcelona',
+      mentionId: mES.id,
+      creatorId: prof1.id,
+      tutorId: prof1.id
     }
   ];
 
@@ -322,11 +452,11 @@ async function main() {
       offerCode: 12006,
       requiredKnowledge: 'Bases de dades, SQL, sistemes distribuïts.',
       isPaid: true,
-      offerOrigin: "Escola d'Enginyeria",
-      callPeriod: 'Ordinària',
-      period: 'Semestral',
-      offerPeriod: '2026-02 / 2026-06',
-      subjectType: 'Recerca',
+      offerOrigin: 'Professor',
+      callPeriod: 'GEI Enginyeria de Computadors - 2n semestre',
+      period: 'Segon semestre',
+      offerPeriod: 'Segon semestre',
+      subjectType: '19',
       department: 'Arquitectura de Computadors i Sistemes Operatius',
       institution: 'Universitat Autònoma de Barcelona',
       mentionId: mEC.id,
@@ -356,11 +486,11 @@ async function main() {
       offerCode: 12010,
       requiredKnowledge: 'Python, fonaments de Machine Learning.',
       isPaid: false,
-      offerOrigin: "Proposta d'estudiant",
-      callPeriod: 'Ordinària',
-      period: 'Semestral',
-      offerPeriod: '2025-09 / 2026-01',
-      subjectType: 'Recerca',
+      offerOrigin: 'Alumne',
+      callPeriod: 'GEI Enginyeria del Software - 1r semestre',
+      period: 'Primer semestre',
+      offerPeriod: 'Primer semestre',
+      subjectType: '19',
       department: 'Ciències de la Computació',
       institution: 'Universitat Autònoma de Barcelona',
       mentionId: mES.id,
@@ -380,11 +510,11 @@ async function main() {
       offerCode: 12011,
       requiredKnowledge: 'NLP bàsic, integració d\'APIs.',
       isPaid: false,
-      offerOrigin: "Proposta d'estudiant",
-      callPeriod: 'Ordinària',
-      period: 'Semestral',
-      offerPeriod: '2026-02 / 2026-06',
-      subjectType: 'Desenvolupament',
+      offerOrigin: 'Alumne',
+      callPeriod: 'GEI Computació - 2n semestre',
+      period: 'Segon semestre',
+      offerPeriod: 'Segon semestre',
+      subjectType: '19',
       department: 'Enginyeria de la Informació i de les Comunicacions',
       institution: 'Universitat Autònoma de Barcelona',
       mentionId: mComp.id,
@@ -405,11 +535,11 @@ async function main() {
       offerCode: 12012,
       requiredKnowledge: 'Desenvolupament mòbil multiplataforma.',
       isPaid: false,
-      offerOrigin: "Proposta d'estudiant",
-      callPeriod: 'Ordinària',
-      period: 'Anual',
-      offerPeriod: '2025-09 / 2026-06',
-      subjectType: 'Desenvolupament',
+      offerOrigin: 'Alumne',
+      callPeriod: 'GEI Tecnologies de la Informació - 1r semestre',
+      period: 'Primer semestre',
+      offerPeriod: 'Primer semestre',
+      subjectType: '19',
       department: 'Enginyeria de la Informació i de les Comunicacions',
       institution: 'Universitat Autònoma de Barcelona',
       mentionId: mTI.id,
@@ -429,11 +559,11 @@ async function main() {
       offerCode: 12013,
       requiredKnowledge: 'Python, algorismes de recomanació, bases de dades.',
       isPaid: false,
-      offerOrigin: "Proposta d'estudiant",
-      callPeriod: 'Ordinària',
-      period: 'Anual',
-      offerPeriod: '2025-09 / 2026-06',
-      subjectType: 'Recerca',
+      offerOrigin: 'Alumne',
+      callPeriod: 'Anual',
+      period: 'Primer semestre',
+      offerPeriod: 'Primer semestre',
+      subjectType: '19',
       department: 'Ciències de la Computació',
       institution: 'Universitat Autònoma de Barcelona',
       mentionId: mES.id,
@@ -442,7 +572,6 @@ async function main() {
     }
   });
 
-  
   await prisma.user.update({
     where: { id: studentTutorAssignedProposal.id },
     data: { assignedProposalId: proposalWithTutorAssigned.id }
@@ -482,25 +611,23 @@ async function main() {
       motivation: motivationText[index],
     })),
   });
-  
-
-
-
-
 
   // ── Summary ────────────────────────────────────────────────────────────────
   console.log('\nSeed completed. All accounts use password: Password1\n');
   console.log('Staff:');
   console.log('  coord@autonoma.cat                          (COORDINATOR)');
-  console.log('  pablo@autonoma.cat                          (PROFESSOR)');
-  console.log('  paula@autonoma.cat                          (PROFESSOR)');
+  console.log('  pablo@autonoma.cat                          (PROFESSOR, ES)');
+  console.log('  paula@autonoma.cat                          (PROFESSOR, EC + TI)');
+  console.log('\nES proposals (OPEN_FOR_INSCRIPTION): 10 total');
+  console.log('  offerCode 12003 - 2 places (isGroup)');
+  console.log('  offerCode 12023 - 3 places (isGroup)');
   console.log('\nScenario students:');
   console.log('  student_pending_proposal@autonoma.cat              proposal: PENDING');
   console.log('  student_validated_proposal@autonoma.cat            proposal: OPEN_FOR_TUTORING (validated)');
   console.log('  student_rejected_proposal@autonoma.cat             proposal: TO_BE_CORRECTED');
-  console.log('  student_no_proposal_with_selection@autonoma.cat    no proposal, has TFG selections (NOT committed)');
+  console.log('  student_no_proposal_with_selection@autonoma.cat    no proposal, has TFG selections (NOT committed) [ES]');
+  console.log('  student_no_proposal_without_selection@autonoma.cat no proposal, no selections [ES]');
   console.log('  student_committed_selection@autonoma.cat           no proposal, has TFG selections (COMMITTED)');
-  console.log('  student_no_proposal_without_selection@autonoma.cat no proposal, no selections');
   console.log('  student_tutor_assigned_proposal@autonoma.cat       proposal: CLOSED (tutor assigned) (bonus)');
   console.log('  student_final_assigned_proposal@autonoma.cat       assigned to CLOSED proposal (bonus)');
 }
