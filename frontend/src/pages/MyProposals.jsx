@@ -73,6 +73,7 @@ export default function MyProposals() {
   const { user } = useAuth();
   const [proposals, setProposals] = useState([]);
   const [selections, setSelections] = useState([]);
+  const [assignedProposal, setAssignedProposal] = useState(null);
   const [committed, setCommitted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -104,6 +105,7 @@ export default function MyProposals() {
       if (selectionsRes) {
         setSelections(selectionsRes.data.selections ?? []);
         setCommitted(Boolean(selectionsRes.data.committed));
+        setAssignedProposal(selectionsRes.data.assignedProposal ?? null);
       }
     } catch (err) {
       setError(t('myProposals.loadError'));
@@ -215,54 +217,88 @@ export default function MyProposals() {
   const newProposalDisabled = isStudent && proposals.length > 0 || selections.length > 0;
   const hasCreatedProposal = proposals.length > 0;
   const hasSelectedProposal = selections.length > 0;
+  // The student's final proposal: the one they are assigned to that already has a tutor,
+  // regardless of whether they created it or were assigned to it after selecting.
+  const finalProposal = isStudent && assignedProposal?.tutor ? assignedProposal : null;
 
   return (
     <div>
       <div className={styles.header}>
         {/* TODO: Fix for when there is no proposal created */}
-        <h1>{hasCreatedProposal ? t('myProposals.titleWhenCreated') : t('myProposals.titleWhenSelected')}</h1>
-        <div className={styles.headerActions}>
-          {isStudent && hasSelectedProposal && !isCommitted && (
-            <button
-              type="button"
-              className={styles.newProposalBtn}
-              onClick={() => setCommitDialogVisible(true)}
-            >
-              {t('myProposals.commit')}
-            </button>
-          )}
-          {newProposalDisabled ? (
-            <>
-              {isCommitted && (
+        <h1>
+          {finalProposal
+            ? t('myProposals.titleFinalAssigned')
+            : hasCreatedProposal
+              ? t('myProposals.titleWhenCreated')
+              : t('myProposals.titleWhenSelected')}
+        </h1>
+        {!finalProposal && (
+          <div className={styles.headerActions}>
+            {isStudent && hasSelectedProposal && !isCommitted && (
+              <button
+                type="button"
+                className={styles.newProposalBtn}
+                onClick={() => setCommitDialogVisible(true)}
+              >
+                {t('myProposals.commit')}
+              </button>
+            )}
+            {newProposalDisabled ? (
+              <>
+                {isCommitted && (
+                  <span
+                    title={t('myProposals.alreadyHasCommittedSelection')}
+                    className={styles.newProposalBtnDisabled}
+                  >
+                    {t('myProposals.commit')}
+                  </span>
+                )}
                 <span
-                  title={t('myProposals.alreadyHasCommittedSelection')}
+                  title={hasSelectedProposal ? t('myProposals.alreadyHasSelections') : t('myProposals.alreadyHasProposal')}
                   className={styles.newProposalBtnDisabled}
                 >
-                  {t('myProposals.commit')}
+                  {t('myProposals.newProposal')}
                 </span>
-              )}
-              <span
-                title={hasSelectedProposal ? t('myProposals.alreadyHasSelections') : t('myProposals.alreadyHasProposal')}
-                className={styles.newProposalBtnDisabled}
+              </>
+            ) : (
+              <Link
+                to="/proposals/new"
+                className={styles.newProposalBtn}
               >
                 {t('myProposals.newProposal')}
-              </span>
-            </>
-          ) : (
-            <Link
-              to="/proposals/new"
-              className={styles.newProposalBtn}
-            >
-              {t('myProposals.newProposal')}
-            </Link>
-          )}
-        </div>
+              </Link>
+            )}
+          </div>
+        )}
       </div>
 
       {error && <p className={styles.error}>{error}</p>}
 
       {
-        proposals.length === 0 && selections.length === 0 ? (
+        finalProposal ? (
+          <div className={styles.proposalGrid}>
+            <div className={`${styles.proposalCard} ${styles.proposalCardFinal}`}>
+              <div className={styles.proposalCardRow}>
+                <Link
+                  to={`/proposals/${finalProposal.id}`}
+                  className={styles.proposalLink}
+                >
+                  <h3 className={styles.proposalTitle}>{finalProposal.title}</h3>
+                  <p className={styles.proposalMeta}>
+                    {finalProposal.mention?.name}
+                    {finalProposal.tutor && ` · ${t('myProposals.tutorPrefix')}: ${finalProposal.tutor.firstName} ${finalProposal.tutor.lastName}`}
+                  </p>
+                </Link>
+                <span
+                  className={styles.statusBadge}
+                  style={{ backgroundColor: statusColors[finalProposal.status] || '#999' }}
+                >
+                  {t(`proposalDetail.status.${finalProposal.status}`)}
+                </span>
+              </div>
+            </div>
+          </div>
+        ) : proposals.length === 0 && selections.length === 0 ? (
           <p>{t('myProposals.empty')}</p>
         ) : (
           <>

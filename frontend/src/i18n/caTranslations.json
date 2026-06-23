@@ -137,6 +137,7 @@
       "myProposals": {
       "titleWhenCreated": "Propostes creades",
       "titleWhenSelected": "Propostes seleccionades",
+      "titleFinalAssigned": "Proposta final assignada",
       "loading": "Carregant les teves propostes...",
       "loadError": "No s'han pogut carregar les propostes.",
       "newProposal": "Crear proposta",

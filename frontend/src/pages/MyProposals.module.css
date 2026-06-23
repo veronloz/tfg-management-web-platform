@@ -61,6 +61,10 @@
   flex-wrap: wrap;
 }
 
+.proposalCardFinal {
+  border: 2px solid var(--color-export-action);
+}
+
 .proposalLink {
   text-decoration: none;
   color: inherit;

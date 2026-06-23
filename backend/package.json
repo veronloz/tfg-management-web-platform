@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon src/index.js",
+    "dev": "prisma generate --schema=prisma/schema.prisma && nodemon src/index.js",
     "test": "jest",
     "db:sqlite": "node scripts/db-mode.js sqlite",
     "db:mysql": "node scripts/db-mode.js mysql",

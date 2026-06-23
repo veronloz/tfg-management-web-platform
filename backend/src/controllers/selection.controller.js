@@ -112,10 +112,23 @@ const getMySelections = async (req, res) => {
       }),
       prisma.user.findUnique({
         where: { id: req.user.id },
-        select: { committed: true },
+        select: {
+          committed: true,
+          assignedProposal: {
+            include: {
+              mention: true,
+              tutor: { select: { id: true, firstName: true, lastName: true } },
+              creator: { select: { id: true, firstName: true, lastName: true } },
+            },
+          },
+        },
       }),
     ]);
-    res.json({ committed: student?.committed ?? false, selections });
+    res.json({
+      committed: student?.committed ?? false,
+      selections,
+      assignedProposal: student?.assignedProposal ?? null,
+    });
   } catch (error) {
     console.error("Get my selections error:", error);
     res.status(500).json({ error: "Internal server error" });
