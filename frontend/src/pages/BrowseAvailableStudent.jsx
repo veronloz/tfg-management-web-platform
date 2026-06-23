@@ -14,6 +14,7 @@ export default function BrowseAvailableStudent() {
   const [selectedProposal, setSelectedProposal] = useState(null);
   const [visible, setVisible] = useState(false);
   const [motivation, setMotivation] = useState('');
+  const [selectError, setSelectError] = useState('');
 
   const fetchProposals = async () => {
     try {
@@ -57,7 +58,7 @@ export default function BrowseAvailableStudent() {
             setMotivation('');
             setVisible(false);
           } catch (err) {
-            alert(err.response?.data?.error || t('browseAvailableStudent.selectError'));
+            setSelectError(err.response?.data?.error || t('browseAvailableStudent.selectError'));
           }
         }}
       />
@@ -130,6 +131,27 @@ export default function BrowseAvailableStudent() {
           placeholder={t('browseAvailableStudent.motivationPlaceholder')}
           style={{ height: '160px' }}
         />
+      </Dialog>
+
+      <Dialog
+        header={t('browseAvailableStudent.errorTitle')}
+        visible={!!selectError}
+        style={{ width: '32rem' }}
+        headerStyle={{ padding: '1.25rem 1.5rem' }}
+        contentStyle={{ padding: '0 1.5rem 1rem' }}
+        onHide={() => setSelectError('')}
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '0.5rem 1.5rem 1rem' }}>
+            <Button
+              label={t('browseAvailableStudent.accept')}
+              icon="pi pi-check"
+              style={{ fontWeight: 'normal' }}
+              onClick={() => setSelectError('')}
+            />
+          </div>
+        }
+      >
+        <p>{selectError}</p>
       </Dialog>
     </div>
   );

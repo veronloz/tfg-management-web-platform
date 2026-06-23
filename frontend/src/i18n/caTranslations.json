@@ -302,6 +302,7 @@
       "noneAvailable": "Ara mateix no hi ha propostes disponibles a les teves mencions.",
       "createdBy": "Creada per",
       "selectError": "No s'ha pogut seleccionar aquesta proposta.",
+      "errorTitle": "Error",
       "motivationPlaceholder": "Insereix la teva motivació",
       "cancel": "Cancel·la",
       "accept": "Accepta"
