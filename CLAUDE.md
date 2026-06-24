@@ -14,27 +14,29 @@ TFG Management Platform — a full-stack web app for managing Final Year Project
 # Install dependencies
 npm install
 
-# First-time setup: migrate SQLite schema, generate client, and seed data
+# First-time setup (MySQL — the default): migrate schema, generate client, and seed data
 npm run db:setup
 
 # Or run steps individually:
-npm run migrate:sqlite   # apply schema changes to dev.db
-npm run generate:sqlite  # regenerate Prisma client
+npm run migrate:mysql    # apply schema changes
+npm run generate:mysql   # regenerate Prisma client
 npm run seed             # seed mentions, professors, students, proposals
 
 # Start dev server (default port 3000)
 node src/index.js
 
-# Run tests (Jest + Supertest, isolated test.db)
+# Run tests (Jest + Supertest, isolated SQLite test.db — no MySQL needed)
 npm test
 ```
 
 Requires a `.env` file with:
 ```
-DATABASE_URL="file:./prisma/sqlite/dev.db"
+DATABASE_URL="mysql://user:password@localhost:3306/tfg_platform"
 JWT_SECRET="your_secret"
 STUDENT_EMAIL_DOMAINS="uab.cat,autonoma.cat"
 ```
+
+> **Default DB is MySQL.** SQLite is an optional, zero-setup alternative for local dev (used by the test suite and by contributors who don't want to provision MySQL). For SQLite, point `DATABASE_URL` at a file (e.g. `file:./prisma/sqlite/dev.db`) and use the `*:sqlite` scripts instead (`migrate:sqlite`, `generate:sqlite`, `studio:sqlite`).
 
 ### Frontend (`/frontend`)
 
@@ -52,7 +54,7 @@ Tests use Jest + Supertest. Run with `npm test`. Each run creates an isolated `t
 This is a monorepo with two independent packages:
 
 ```
-/backend   — Express 5 + Prisma (SQLite local / MySQL prod)
+/backend   — Express 5 + Prisma (MySQL by default; SQLite optional, for tests & quick local dev)
 /frontend  — React 19 + Vite + React Router 7
 ```
 
@@ -79,28 +81,31 @@ Entry point: [frontend/src/App.jsx](frontend/src/App.jsx) defines all React Rout
 
 Two schema files — same models, different providers:
 
-- **[backend/prisma/schema.prisma](backend/prisma/schema.prisma)** — `provider = "sqlite"`, for local dev. No `@db.*` native-type annotations.
-- **[backend/prisma/schema.mysql.prisma](backend/prisma/schema.mysql.prisma)** — `provider = "mysql"`, for production. Includes all `@db.*` annotations.
-
-Local dev workflow (SQLite, no migration files):
-
-```bash
-npx prisma db push          # apply schema changes to dev.db
-npx prisma generate         # regenerate client after schema changes
-```
-
-Production workflow (MySQL):
-
-```bash
-npx prisma migrate deploy --schema prisma/schema.mysql.prisma
-```
+- **[backend/prisma/schema.prisma](backend/prisma/schema.prisma)** — `provider = "mysql"`. **This is the main schema**, used for both local dev and production. Includes `@db.*` native-type annotations and migration files under `prisma/migrations/`.
+- **[backend/prisma/sqlite/schema.prisma](backend/prisma/sqlite/schema.prisma)** — `provider = "sqlite"`. Optional; used by the test suite and as a lightweight local-dev alternative. Its own migrations live under `prisma/sqlite/migrations/`.
 
 When changing the schema, update **both** files to keep them in sync.
 
-Local `.env`:
+Default dev/prod workflow (MySQL):
+
+```bash
+npm run db:setup                                        # migrate + generate + seed (first run)
+npx prisma migrate deploy --schema prisma/schema.prisma # apply migrations (production)
+```
+
+Optional SQLite workflow:
+
+```bash
+npm run migrate:sqlite    # apply schema changes to the SQLite db
+npm run generate:sqlite   # regenerate client against the SQLite schema
+```
+
+> `scripts/db-mode.js` (`npm run db:mysql` / `npm run db:sqlite`) switches the generated Prisma client between providers.
+
+Local `.env` (MySQL):
 
 ```env
-DATABASE_URL="file:./dev.db"
+DATABASE_URL="mysql://user:password@localhost:3306/tfg_platform"
 JWT_SECRET="your_secret"
 ```
 
