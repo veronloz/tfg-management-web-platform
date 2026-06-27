@@ -67,6 +67,7 @@ const createProposal = async (req, res) => {
             description,
             mentionId,
             maxSlots: maxSlots || 1,
+            assignedSlots: isStudent ? 1 : 0,
             academicYear,
             isGroup: isGroup || false,
             isPaid: isPaid || false,
@@ -385,6 +386,7 @@ const tutorProposal = async (req, res) => {
 
     const proposal = await prisma.proposal.findUnique({
       where: { id: parseInt(id) },
+      include: { creator: { select: { id: true, role: true } } },
     });
 
     if (!proposal) {
@@ -398,11 +400,23 @@ const tutorProposal = async (req, res) => {
       });
     }
 
+    // A proposal created by a student is that student's own TFG: tutoring it
+    // assigns it to its creator and closes it (it never opens for others to
+    // inscribe). Any other proposal opens for student inscription.
+    const isStudentProposal = proposal.creator?.role === "STUDENT";
+    const newStatus = isStudentProposal ? "CLOSED" : "OPEN_FOR_INSCRIPTION";
+
     const updated = await prisma.proposal.update({
       where: { id: parseInt(id) },
       data: {
         tutorId: parseInt(tutorId),
-        status: "OPEN_FOR_INSCRIPTION",
+        status: newStatus,
+        // For a student proposal, make its creator the final assignee (sets
+        // their assignedProposalId). Idempotent: in the live flow createProposal
+        // already linked them.
+        ...(isStudentProposal
+          ? { assignedStudents: { connect: [{ id: proposal.creatorId }] } }
+          : {}),
       },
       include: {
         mention: true,

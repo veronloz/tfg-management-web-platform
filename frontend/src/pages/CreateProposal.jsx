@@ -25,7 +25,7 @@ export default function CreateProposal() {
     const successMessage = user?.role === 'STUDENT'
       ? t('createProposal.successStudent')
       : t('createProposal.successOther');
-    navigate('/proposals', { state: { flash: successMessage } });
+    navigate('/my-proposals', { state: { flash: successMessage } });
   };
 
   return (

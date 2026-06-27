@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -71,6 +71,9 @@ const statusColors = {
 export default function MyProposals() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [flash, setFlash] = useState(location.state?.flash || '');
   const [proposals, setProposals] = useState([]);
   const [selections, setSelections] = useState([]);
   const [assignedProposal, setAssignedProposal] = useState(null);
@@ -90,6 +93,14 @@ export default function MyProposals() {
 
   useEffect(() => {
     fetchData();
+  }, []);
+
+  useEffect(() => {
+    if (location.state?.flash) {
+      navigate(location.pathname, { replace: true, state: {} });
+      const timer = setTimeout(() => setFlash(''), 4000);
+      return () => clearTimeout(timer);
+    }
   }, []);
 
   const fetchData = async (silent = false) => {
@@ -223,6 +234,12 @@ export default function MyProposals() {
 
   return (
     <div>
+      {flash && (
+        <div className={styles.flash}>
+          {flash}
+        </div>
+      )}
+
       <div className={styles.header}>
         {/* TODO: Fix for when there is no proposal created */}
         <h1>
