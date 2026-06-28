@@ -29,13 +29,20 @@ export default function RegisteredStudents() {
   if (loading) return <p>{t('registeredStudents.loading')}</p>;
   if (error) return <p className={styles.error}>{error}</p>;
 
+  // A student counts as assigned only when their proposal reached a final
+  // assigned state (tutor + inscription). A self-created proposal without a
+  // tutor (e.g. PENDING / OPEN_FOR_TUTORING) does not count.
+  const isFinallyAssigned = (s) =>
+    s.assignedProposal?.status === 'OPEN_FOR_INSCRIPTION' ||
+    s.assignedProposal?.status === 'CLOSED';
+
   const visible = students.filter((s) => {
-    if (filter === 'ASSIGNED') return !!s.assignedProposal;
-    if (filter === 'UNASSIGNED') return !s.assignedProposal;
+    if (filter === 'ASSIGNED') return isFinallyAssigned(s);
+    if (filter === 'UNASSIGNED') return !isFinallyAssigned(s);
     return true;
   });
 
-  const assignedCount = students.filter((s) => s.assignedProposal).length;
+  const assignedCount = students.filter(isFinallyAssigned).length;
   const unassignedCount = students.length - assignedCount;
 
   return (
@@ -88,7 +95,7 @@ export default function RegisteredStudents() {
                   <td className={`${styles.td} ${styles.tdEmail}`}>{s.email}</td>
                   <td className={styles.td}>{s.mention?.name || '—'}</td>
                   <td className={styles.td}>
-                    {s.assignedProposal && s.assignedProposal.status === 'CLOSED' || s.assignedProposal?.status === 'OPEN_FOR_INSCRIPTION' ? (
+                    {isFinallyAssigned(s) ? (
                       <span>
                         <span className={`${styles.badge} ${styles.badgeAssigned}`}>{t('registeredStudents.assigned')}</span>{' '}
                         <Link to={`/proposals/${s.assignedProposal.id}`} className={styles.proposalLink}>
