@@ -10,7 +10,7 @@ module.exports = async () => {
   // Remove stale test DB so db push starts from a clean slate (no --force-reset needed)
   if (fs.existsSync(testDbPath)) fs.unlinkSync(testDbPath);
 
-  execSync("npx prisma db push --schema=prisma/sqlite/schema.prisma", {
+  execSync("npx prisma db push --schema=prisma/schema.sqlite.prisma", {
     cwd: backendDir,
     env: { ...process.env, DATABASE_URL: testDbUrl },
     stdio: "inherit",

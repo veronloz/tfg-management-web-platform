@@ -36,7 +36,7 @@ JWT_SECRET="your_secret"
 STUDENT_EMAIL_DOMAINS="uab.cat,autonoma.cat"
 ```
 
-> **Default DB is MySQL.** SQLite is an optional, zero-setup alternative for local dev (used by the test suite and by contributors who don't want to provision MySQL). For SQLite, point `DATABASE_URL` at a file (e.g. `file:./prisma/sqlite/dev.db`) and use the `*:sqlite` scripts instead (`migrate:sqlite`, `generate:sqlite`, `studio:sqlite`).
+> **Default DB is MySQL.** SQLite is an optional, zero-setup alternative for local dev (used by the test suite and by contributors who don't want to provision MySQL). For SQLite, point `DATABASE_URL` at a file (e.g. `file:./dev.db`) and use the `*:sqlite` scripts instead (`migrate:sqlite`, `generate:sqlite`, `studio:sqlite`).
 
 ### Frontend (`/frontend`)
 
@@ -82,7 +82,7 @@ Entry point: [frontend/src/App.jsx](frontend/src/App.jsx) defines all React Rout
 Two schema files — same models, different providers:
 
 - **[backend/prisma/schema.prisma](backend/prisma/schema.prisma)** — `provider = "mysql"`. **This is the main schema**, used for both local dev and production. Includes `@db.*` native-type annotations and migration files under `prisma/migrations/`.
-- **[backend/prisma/sqlite/schema.prisma](backend/prisma/sqlite/schema.prisma)** — `provider = "sqlite"`. Optional; used by the test suite and as a lightweight local-dev alternative. Its own migrations live under `prisma/sqlite/migrations/`.
+- **[backend/prisma/schema.sqlite.prisma](backend/prisma/schema.sqlite.prisma)** — `provider = "sqlite"`. Optional; used by the test suite and as a lightweight local-dev alternative. The test suite provisions it with `prisma db push` (no migration history).
 
 When changing the schema, update **both** files to keep them in sync.
 

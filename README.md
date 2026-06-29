@@ -87,7 +87,7 @@ npm run preview    # Preview the production build
 The project runs on **MySQL** by default. Prisma is configured with two schema files that share the same models but target different providers:
 
 - **`prisma/schema.prisma`** — `provider = "mysql"`. **This is the main schema** used for both local development and production. Includes `@db.*` native-type annotations.
-- **`prisma/sqlite/schema.prisma`** — `provider = "sqlite"`. Optional; used by the test suite and as a lightweight local-dev alternative (see below).
+- **`prisma/schema.sqlite.prisma`** — `provider = "sqlite"`. Optional; used by the test suite and as a lightweight local-dev alternative (see below).
 
 > If you change the schema, update **both** files to keep them in sync.
 
@@ -124,7 +124,7 @@ make dev                  # migrate (MySQL) + start the server
 
 ### Optional: SQLite for local dev
 
-SQLite is **not required**. It exists as a zero-setup option for contributors who want to run the app without provisioning MySQL. To use it, point `DATABASE_URL` at a file (e.g. `file:./prisma/sqlite/dev.db`) and run:
+SQLite is **not required**. It exists as a zero-setup option for contributors who want to run the app without provisioning MySQL. To use it, point `DATABASE_URL` at a file (e.g. `file:./dev.db`) and run:
 
 ```bash
 npm run migrate:sqlite    # apply schema changes to dev.db

@@ -15,6 +15,7 @@ describe('PATCH /api/proposals/:id/tutor', () => {
   let studentToken;
   let profId;
   let openForTutoringId;
+  let coordProposalId;
   let pendingProposalId;
 
   beforeAll(async () => {
@@ -38,6 +39,7 @@ describe('PATCH /api/proposals/:id/tutor', () => {
     const prof = await prisma.user.findUnique({ where: { email: 'testprof@autonoma.cat' } });
     profId = prof.id;
 
+    // Created by a student: tutoring it is the student's own TFG, so it CLOSES.
     const openForTutoring = await prisma.proposal.create({
       data: {
         title: 'Tutor proposal OPEN_FOR_TUTORING',
@@ -50,6 +52,21 @@ describe('PATCH /api/proposals/:id/tutor', () => {
       },
     });
     openForTutoringId = openForTutoring.id;
+
+    // Created by a coordinator: tutoring it opens it for student inscription.
+    const coordinator = await prisma.user.findUnique({ where: { email: 'testcoord@autonoma.cat' } });
+    const coordProposal = await prisma.proposal.create({
+      data: {
+        title: 'Coordinator proposal OPEN_FOR_TUTORING',
+        description: 'desc',
+        academicYear: '2025-2026',
+        maxSlots: 1,
+        status: 'OPEN_FOR_TUTORING',
+        mentionId: 1,
+        creatorId: coordinator.id,
+      },
+    });
+    coordProposalId = coordProposal.id;
 
     const pending = await prisma.proposal.create({
       data: {
@@ -95,12 +112,21 @@ describe('PATCH /api/proposals/:id/tutor', () => {
     expect(res.status).toBe(400);
   });
 
-  it('professor assigns tutoring → status becomes OPEN_FOR_INSCRIPTION', async () => {
+  it('professor tutors a coordinator proposal → status becomes OPEN_FOR_INSCRIPTION', async () => {
+    const res = await request(app)
+      .patch(`/api/proposals/${coordProposalId}/tutor`)
+      .set('Authorization', `Bearer ${profToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('OPEN_FOR_INSCRIPTION');
+    expect(res.body.tutor.id).toBe(profId);
+  });
+
+  it('professor tutors a student proposal → status becomes CLOSED', async () => {
     const res = await request(app)
       .patch(`/api/proposals/${openForTutoringId}/tutor`)
       .set('Authorization', `Bearer ${profToken}`);
     expect(res.status).toBe(200);
-    expect(res.body.status).toBe('OPEN_FOR_INSCRIPTION');
+    expect(res.body.status).toBe('CLOSED');
     expect(res.body.tutor.id).toBe(profId);
   });
 });

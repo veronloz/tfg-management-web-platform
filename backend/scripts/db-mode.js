@@ -8,7 +8,7 @@ const path = require('path');
 const MODES = {
   sqlite: {
     url: 'file:./dev.db',
-    schema: 'prisma/sqlite/schema.prisma',
+    schema: 'prisma/schema.sqlite.prisma',
   },
   mysql: {
     schema: 'prisma/schema.prisma',
